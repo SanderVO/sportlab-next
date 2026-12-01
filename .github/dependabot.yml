@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Dependabot's "npm" ecosystem also handles pnpm (it reads pnpm-lock.yaml)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Payload packages are pinned to the same version and must move together
+      payload:
+        patterns:
+          - payload
+          - "@payloadcms/*"
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
