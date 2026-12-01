@@ -11,10 +11,10 @@ updates:
         patterns:
           - payload
           - "@payloadcms/*"
-      minor-and-patch:
-        update-types:
-          - minor
-          - patch
+      # Everything else (including majors) in one PR
+      all-dependencies:
+        patterns:
+          - "*"
   - package-ecosystem: github-actions
     directory: /
     schedule:
