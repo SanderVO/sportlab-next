@@ -1,3 +1,4 @@
+import { backgroundColorField, eyebrowField, titleStyleField } from "@/fields/blockFields";
 import type { Block, Field } from "payload";
 
 const galleryImageFields: Field[] = [
@@ -29,27 +30,9 @@ export const MediaCarousel: Block = {
         plural: { en: "Media carousels", nl: "Media carousels" },
     },
     fields: [
-        {
-            label: { en: "Background color", nl: "Achtergrondkleur" },
-            name: "backgroundColor",
-            type: "select",
-            defaultValue: "backgroundLight",
-            required: true,
-            options: [
-                {
-                    label: { en: "Black", nl: "Zwart" },
-                    value: "backgroundDark",
-                },
-                {
-                    label: { en: "Beige", nl: "Beige" },
-                    value: "backgroundLight",
-                },
-                {
-                    label: { en: "White", nl: "Wit" },
-                    value: "backgroundWhite",
-                },
-            ],
-        },
+        backgroundColorField("backgroundLight"),
+        eyebrowField,
+        titleStyleField,
         {
             label: { en: "Title", nl: "Titel" },
             name: "title",

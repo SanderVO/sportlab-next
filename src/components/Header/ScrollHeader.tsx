@@ -1,10 +1,16 @@
 "use client";
 
+import { cn } from "@/utilities/ui";
 import { useEffect, useRef, useState } from "react";
 import { useHeaderState } from "./HeaderContext";
 
+/**
+ * SiteChrome header (`.hp-site-header.hp-on-dark`): always dark. Over a hero
+ * it is transparent until the page has scrolled 10px, then solid charcoal;
+ * pages without a hero use the solid state. No drop shadow.
+ */
 export function ScrollHeader({ children }: { children: React.ReactNode }) {
-    const { hasHero, mobileMenuOpen } = useHeaderState();
+    const { hasHero } = useHeaderState();
     const [scrolled, setScrolled] = useState(false);
     const [top, setTop] = useState(0);
     const adminBarHeightRef = useRef(0);
@@ -42,6 +48,7 @@ export function ScrollHeader({ children }: { children: React.ReactNode }) {
             }
         };
 
+        onScroll();
         window.addEventListener("scroll", onScroll, { passive: true });
 
         return () => {
@@ -50,14 +57,15 @@ export function ScrollHeader({ children }: { children: React.ReactNode }) {
         };
     }, []);
 
-    const transparent = hasHero && !scrolled && !mobileMenuOpen;
+    const transparent = hasHero && !scrolled;
 
     return (
         <header
             style={{ top }}
-            className={`fixed z-30 w-full text-warm-white py-6 transition-colors duration-300 ${
-                transparent ? "bg-transparent" : "bg-charcoal shadow-md"
-            }`}
+            className={cn(
+                "tone-chrome fixed inset-x-0 z-30 text-white transition-colors duration-300 motion-reduce:transition-none",
+                transparent ? "bg-transparent" : "bg-charcoal",
+            )}
         >
             {children}
         </header>

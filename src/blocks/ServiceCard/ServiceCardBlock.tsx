@@ -1,143 +1,123 @@
 "use client";
 
-import { Media } from "@/components/Media";
 import RichText from "@/components/RichText";
+import { BlockTitle, Eyebrow, Photo } from "@/components/site/Block";
+import {
+    CarouselControls,
+    CarouselTrack,
+    SwipeHint,
+    useSnapCarousel,
+} from "@/components/site/SnapCarousel";
 import { CMSLink } from "@/components/ui/Link";
 import type { ServiceCardBlock as ServiceCardBlockProps } from "@/payload-types";
 import { cn } from "@/utilities/ui";
-import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
-import React from "react";
+import React, { useId } from "react";
 
+const priceFormat = (price: number) =>
+    new Intl.NumberFormat("nl-NL", {
+        minimumFractionDigits: Number.isInteger(price) ? 0 : 2,
+        maximumFractionDigits: 2,
+    }).format(price);
+
+// A card on its own ground; "Wit" is the plain card of the block's ground.
+const cardGround = {
+    white: "bg-tone-card",
+    beige: "tone-sand",
+    black: "tone-dark",
+} as const;
+
+/**
+ * The Service block inside Content ("Sportlab page blocks", Pricing): an
+ * eyebrow and title with the arrows, then the cards three per view: a 3:2
+ * photo, the text, and a price row with the period, the price and a button.
+ */
 export const ServiceCardBlock: React.FC<ServiceCardBlockProps> = (props) => {
-    const { columns, arrowBackgroundColor, footerText } = props;
+    const { eyebrow, title, columns, footerText } = props;
+    const trackId = useId();
+    const total = columns?.length ?? 0;
+    const { trackRef, state, page } = useSnapCarousel(total);
 
-    const [emblaRef, emblaApi] = useEmblaCarousel({
-        loop: true,
-        align: "start",
-        containScroll: "trimSnaps",
-        active: true,
-    });
+    if (!columns?.length) return null;
 
     return (
-        <>
-            <div className="w-full overflow-hidden" ref={emblaRef}>
-                <div className="flex flex-row items-stretch gap-4 sm:gap-8">
-                    {columns?.map((column, index) => (
-                        <div
-                            key={index}
-                            className={cn(
-                                "flex flex-col w-64 shrink-0 self-stretch sm:w-96 last:mr-4 sm:last:mr-8",
-                                column.backgroundColor === "black" &&
-                                    "bg-background",
-                                column.backgroundColor === "beige" && "bg-sand",
-                                column.backgroundColor === "white" &&
-                                    "bg-warm-white",
-                            )}
-                        >
-                            <div className="w-full h-64 relative">
-                                <Media
-                                    fill
-                                    size="(max-width: 640px) 256px, 384px"
-                                    resource={column.image}
-                                    imgClassName="object-cover object-center w-full"
-                                />
-                            </div>
+        <div className="not-first:mt-space-32">
+            <div className="mb-space-32 flex flex-wrap items-end justify-between gap-space-24 md:mb-space-60">
+                {(eyebrow || title) && (
+                    <div className="flex max-w-[640px] flex-col items-start gap-space-16">
+                        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+                        {title && <BlockTitle style="warm">{title}</BlockTitle>}
+                    </div>
+                )}
+                <div className="md:ml-auto">
+                    <CarouselControls
+                        state={state}
+                        page={page}
+                        total={total}
+                        trackId={trackId}
+                    />
+                </div>
+            </div>
 
-                            <div className="w-full min-h-96 flex-1 container py-4 flex flex-col justify-between">
+            <CarouselTrack
+                trackRef={trackRef}
+                id={trackId}
+                label={title || "Abonnementen en tarieven"}
+                layout="three"
+            >
+                {columns.map((column, index) => (
+                    <article
+                        key={column.id ?? index}
+                        className={cn(
+                            "flex h-full flex-col gap-space-24 rounded-card p-3 pb-space-24",
+                            cardGround[column.backgroundColor] ?? "bg-tone-card",
+                        )}
+                    >
+                        <Photo
+                            resource={column.image}
+                            ratio="3/2"
+                            sizes="(max-width: 768px) 86vw, 380px"
+                        />
+
+                        {column.content && (
+                            <div className="flex flex-col items-start gap-space-16 px-3">
                                 <RichText
                                     data={column.content}
                                     enableProse={false}
                                     enableGutter={false}
+                                    bodyClassName="type-b-small text-tone-body"
+                                    scale="card"
                                 />
-
-                                <div
-                                    className={cn(
-                                        "flex flex-row items-center",
-                                        column.priceAlignment === "center" &&
-                                            "justify-center",
-                                        column.priceAlignment === "right" &&
-                                            "justify-end",
-                                    )}
-                                >
-                                    <div
-                                        className={cn(
-                                            "flex flex-col",
-                                            column.priceAlignment ===
-                                                "center" && "items-center",
-                                            column.priceAlignment === "right" &&
-                                                "items-end",
-                                        )}
-                                    >
-                                        <div className="text-gray-800 text-xs font-normal italic">
-                                            {column.priceType}
-                                        </div>
-
-                                        <div className="text-black text-xl font-bold">
-                                            € {column.price}
-                                        </div>
-                                    </div>
-
-                                    <CMSLink
-                                        {...column.link}
-                                        variant="service"
-                                        className={cn(
-                                            column.priceAlignment === "left" &&
-                                                "ml-auto",
-                                            column.priceAlignment ===
-                                                "center" && "ml-4",
-                                        )}
-                                    />
-                                </div>
                             </div>
+                        )}
+
+                        <div className="mt-auto flex flex-wrap items-end justify-between gap-space-16 border-t border-tone-line px-3 pt-space-24">
+                            <div className="flex flex-col gap-1">
+                                {column.priceType && (
+                                    <span className="type-b-eb text-tone-eyebrow">
+                                        {column.priceType}
+                                    </span>
+                                )}
+                                {column.price != null && (
+                                    <span className="type-b-price text-tone-strong">
+                                        € {priceFormat(column.price)}
+                                    </span>
+                                )}
+                            </div>
+
+                            {column.link && (
+                                <CMSLink {...column.link} variant="secondary" />
+                            )}
                         </div>
-                    ))}
-                </div>
-            </div>
+                    </article>
+                ))}
+            </CarouselTrack>
+            <SwipeHint count={total} noun="abonnementen" />
 
-            <div
-                className={cn(
-                    "flex flex-col gap-5 sm:gap-0 sm:flex-row items-center mt-4",
-                    footerText && "justify-between",
-                    !footerText && "justify-end",
-                )}
-            >
-                {footerText && (
-                    <p className="text-sm text-steel">{footerText}</p>
-                )}
-
-                <div className="flex flex-row gap-6 items-center justify-end">
-                    <div
-                        className={cn(
-                            "flex justify-center items-center w-14 h-14 rounded-full cursor-pointer",
-                            arrowBackgroundColor === "black" &&
-                                "bg-background text-sand",
-                            arrowBackgroundColor === "beige" &&
-                                "bg-sand text-background",
-                            arrowBackgroundColor === "white" &&
-                                "bg-warm-white text-background",
-                        )}
-                        onClick={() => emblaApi?.scrollPrev()}
-                    >
-                        <ArrowLeftIcon width={32} height={32} />
-                    </div>
-
-                    <div
-                        className={cn(
-                            "flex justify-center items-center w-14 h-14 rounded-full cursor-pointer",
-                            arrowBackgroundColor === "black" &&
-                                "bg-background text-sand",
-                            arrowBackgroundColor === "beige" &&
-                                "bg-sand text-background",
-                            arrowBackgroundColor === "white" &&
-                                "bg-warm-white text-background",
-                        )}
-                        onClick={() => emblaApi?.scrollNext()}
-                    >
-                        <ArrowRightIcon width={32} height={32} />
-                    </div>
-                </div>
-            </div>
-        </>
+            {footerText && (
+                <p className="type-b-small m-0 mt-space-24 text-tone-muted">
+                    {footerText}
+                </p>
+            )}
+        </div>
     );
 };

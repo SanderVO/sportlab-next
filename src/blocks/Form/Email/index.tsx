@@ -6,6 +6,7 @@ import type {
     FieldValues,
     UseFormRegister,
 } from "react-hook-form";
+import { controlClass } from "../controlClasses";
 import { Error } from "../Error";
 import { Width } from "../Width";
 
@@ -20,9 +21,9 @@ export const Email: React.FC<
         <Width width={width}>
             <Label htmlFor={name}>
                 {label}
-                {required && (
-                    <span className="required">
-                        * <span className="sr-only">(required)</span>
+                {!required && (
+                    <span className="font-normal text-tone-muted">
+                        {" "}(optioneel)
                     </span>
                 )}
             </Label>
@@ -33,11 +34,8 @@ export const Email: React.FC<
                 id={name}
                 defaultValue={defaultValue ?? ""}
                 aria-invalid={!!errors[name]}
-                className="
-                    w-full rounded-md border border-gray-300
-                    bg-white px-3 py-2 text-sm
-                    focus:outline-none focus:ring-2 focus:ring-blue-500
-                "
+                aria-required={required || undefined}
+                className={controlClass}
                 {...register(name, {
                     required,
                     setValueAs: (v) => v || undefined,

@@ -1,3 +1,5 @@
+import { backgroundColorField, titleStyleField } from "@/fields/blockFields";
+import { link } from "@/fields/link";
 import type { Block, Field } from "payload";
 
 const carouselItemFields: Field[] = [
@@ -39,32 +41,33 @@ export const Carousel: Block = {
             required: true,
         },
         {
-            label: { en: "Subtitle", nl: "Subtitel" },
+            label: { en: "Eyebrow", nl: "Eyebrow" },
             name: "subtitle",
             type: "text",
             required: true,
+            admin: {
+                description: {
+                    en: 'The short label above the title (e.g. "Eerlijke verhalen").',
+                    nl: 'Het korte label boven de titel (bijv. "Eerlijke verhalen").',
+                },
+            },
         },
+        titleStyleField,
+        backgroundColorField(),
         {
-            label: { en: "Background color", nl: "Achtergrondkleur" },
-            name: "backgroundColor",
-            type: "select",
-            defaultValue: "backgroundDark",
-            required: true,
-            options: [
-                {
-                    label: { en: "Black", nl: "Zwart" },
-                    value: "backgroundDark",
-                },
-                {
-                    label: { en: "Beige", nl: "Beige" },
-                    value: "backgroundLight",
-                },
-                {
-                    label: { en: "White", nl: "Wit" },
-                    value: "backgroundWhite",
-                },
-            ],
+            label: { en: "Has a link", nl: "Heeft een link" },
+            name: "enableLink",
+            type: "checkbox",
         },
+        link({
+            admin: {
+                condition: (_data, siblingData) => Boolean(siblingData?.enableLink),
+                description: {
+                    en: 'Shown next to the title (e.g. "Alle reviews op Google →").',
+                    nl: 'Staat naast de titel (bijv. "Alle reviews op Google →").',
+                },
+            },
+        }),
         {
             name: "carouselItems",
             type: "array",

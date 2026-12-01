@@ -85,62 +85,37 @@ export const FAQBlock: React.FC<FAQBlockProps> = ({ id, items }) => {
                 />
             )}
 
-            <div className="w-full divide-y divide-white/20">
-                {items.map((item, index) => {
-                    const colorClass =
-                        item.questionColor === "black"
-                            ? "text-ink"
-                            : item.questionColor === "beige"
-                              ? "text-sand"
-                              : item.questionColor === "orange"
-                                ? "text-cta"
-                                : "text-warm-white";
-
-                    const iconColorClass =
-                        item.iconColor === "black"
-                            ? "text-ink"
-                            : item.iconColor === "beige"
-                              ? "text-sand"
-                              : item.iconColor === "orange"
-                                ? "text-cta"
-                                : "text-warm-white";
-
-                    return (
-                        <details key={item.id ?? index} className="group">
-                            <summary
-                                className={`flex cursor-pointer items-center justify-between gap-4 py-4 font-sl-bebas text-2xl tracking-wide list-none ${colorClass}`}
+            {/* Questions and answers ("Sportlab page blocks", .b-faq): native
+                <details>, the first one open. The +/– marker is a 36px ring that
+                fills with the ground's button colour when open. */}
+            <div className="w-full border-b border-tone-line">
+                {items.map((item, index) => (
+                    <details
+                        key={item.id ?? index}
+                        open={index === 0}
+                        className="group border-t border-tone-line"
+                    >
+                        <summary className="type-b-question flex cursor-pointer list-none items-center justify-between gap-space-24 py-space-16 text-tone-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring md:py-space-22 [&::-webkit-details-marker]:hidden">
+                            {item.question}
+                            <span
+                                aria-hidden="true"
+                                className="inline-flex size-9 flex-none items-center justify-center rounded-full border-[1.5px] border-tone-strong type-b-marker text-tone-strong group-open:border-tone-secondary group-open:bg-tone-secondary group-open:text-tone-on-secondary"
                             >
-                                {item.question}
-                                <span
-                                    className={`shrink-0 ${iconColorClass} transition-transform duration-200 group-open:rotate-45`}
-                                    aria-hidden="true"
-                                >
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width="20"
-                                        height="20"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2.5"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <line x1="12" y1="5" x2="12" y2="19" />
-                                        <line x1="5" y1="12" x2="19" y2="12" />
-                                    </svg>
+                                <span className="group-open:hidden">+</span>
+                                <span className="hidden group-open:inline">
+                                    –
                                 </span>
-                            </summary>
+                            </span>
+                        </summary>
 
-                            <RichText
-                                className="pb-4"
-                                data={item.answer}
-                                enableGutter={false}
-                                enableProse={false}
-                            />
-                        </details>
-                    );
-                })}
+                        <RichText
+                            className="pb-space-24 md:pr-space-60"
+                            data={item.answer}
+                            enableGutter={false}
+                            enableProse={false}
+                        />
+                    </details>
+                ))}
             </div>
         </>
     );

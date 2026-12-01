@@ -1,36 +1,31 @@
-/* sportlab-theme.css holds the One More Reason tokens and already imports tailwindcss.
+/* sportlab-theme.css holds the Sportlab Design System tokens and already imports tailwindcss.
    It provides the brand colours (ink, charcoal, sand, warm-white, cta, steel, olive, orange-*,
-   surface-*, text-*), spacing, radii and the display/sans/label fonts. */
+   surface-*, text-*), spacing, radii, the display/sans/label fonts, the type styles and the
+   website layer (tone-* grounds, photo overlays, hp-* type). */
 @import "./sportlab-theme.css";
 
 @plugin "@tailwindcss/typography";
 
+/* Legacy aliases, kept for anything outside the website that still names them.
+   New UI uses font-display, font-sans and font-label. */
 @theme {
-    /* Legacy: hover state for existing buttons; not part of the design system */
-    --color-cta-dark: #d7741f;
-
-    --font-sl-montserrat: var(--font-montserrat), sans-serif;
-    --font-sl-open-sans: var(--font-open-sans), sans-serif;
-    --font-sl-bebas: var(--font-bebas), sans-serif;
     --font-sl-anton: var(--font-anton), sans-serif;
     --font-sl-archivo: var(--font-archivo), sans-serif;
     --font-sl-poppins: var(--font-poppins), sans-serif;
 }
 
-:root {
-    --background: var(--color-charcoal);
-    --foreground: var(--color-charcoal);
-}
-
-@theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-}
-
+/* The website sits on the light page ground (surface-page) in Poppins. /tv draws its own dark stage. */
 body {
-    background: var(--background);
-    color: white;
-    font-family: var(--font-sl-montserrat);
+    background: var(--surface-page);
+    color: var(--text-body);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 }
 
 .container {

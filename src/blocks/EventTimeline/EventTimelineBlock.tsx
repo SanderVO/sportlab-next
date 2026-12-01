@@ -1,4 +1,4 @@
-import { Media } from "@/components/Media";
+import { BlockHead, Photo, PhotoWordmark, Wrap } from "@/components/site/Block";
 import type {
     Event,
     EventTimelineBlock as EventTimelineBlockProps,
@@ -30,14 +30,14 @@ const eventTypeLabels: Record<Event["eventType"], string> = {
     special: "Special",
 };
 
-const darkGlow =
-    "bg-ink bg-[radial-gradient(120%_120%_at_100%_0%,var(--panel-glow)_0%,var(--charcoal)_45%,var(--panel-deep)_100%)]";
-
-export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
-    backgroundColor,
-    title,
-    subtitle,
-}) => {
+/**
+ * The Event timeline block ("Sportlab page blocks", DS EventTimeline on every
+ * ground): eyebrow, title and lead, then the upcoming events on one line
+ * with the date on the left and photos stepping between two lanes.
+ */
+export const EventTimelineBlock: React.FC<
+    EventTimelineBlockProps & { panel?: boolean }
+> = async ({ backgroundColor, eyebrow, title, titleStyle, subtitle, panel }) => {
     const payload = await getPayload({ config: configPromise });
     const now = new Date().toISOString();
 
@@ -63,175 +63,107 @@ export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
     });
 
     const isDark = backgroundColor === "backgroundDark";
-    const strong = isDark ? "text-text-on-panel" : "text-text-strong";
-    const body = isDark ? "text-text-on-panel-muted" : "text-text-body";
-    const muted = isDark ? "text-text-on-panel-muted" : "text-text-muted";
-    const rule = isDark ? "bg-sand" : "bg-ink";
+    // One continuous line: the strong colour on light grounds, sand on dark.
+    const rule = isDark ? "bg-sand" : "bg-tone-strong";
 
     return (
-        <div className={cn("w-full lg:-my-12", isDark && darkGlow)}>
-            <div className="container mx-auto py-space-60 lg:py-space-80">
-                <div className="mx-auto">
-                    <header className="mb-space-32 lg:mb-space-60">
-                        <h2
-                            className={cn(
-                                "type-web-display max-lg:text-[56px]",
-                                strong,
-                            )}
+        <Wrap panel={panel}>
+            <BlockHead
+                eyebrow={eyebrow}
+                title={title}
+                titleStyle={titleStyle}
+                intro={
+                    subtitle ? (
+                        <p className="type-b-lead m-0 text-tone-body">
+                            {subtitle}
+                        </p>
+                    ) : undefined
+                }
+            />
+
+            <ol className="peer m-0 list-none p-0">
+                {events.map((event, index) => {
+                    const start = new Date(event.startsAt);
+
+                    return (
+                        <UpcomingOnly
+                            key={event.id}
+                            until={event.endsAt ?? event.startsAt}
                         >
-                            {title}
-                        </h2>
-                        {subtitle && (
-                            <p className={cn("type-web-lead mt-3", body)}>
-                                {subtitle}
-                            </p>
-                        )}
-                    </header>
+                            <li className="relative pb-12 pl-5 md:grid md:min-h-[200px] md:grid-cols-[133px_minmax(0,1fr)_200px] md:pb-0 md:pl-0 lg:min-h-[256px] lg:grid-cols-[133px_minmax(0,1fr)_256px_256px]">
+                                <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                        "absolute inset-y-0 left-0 w-px md:left-[132px]",
+                                        rule,
+                                    )}
+                                />
+                                <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                        "absolute top-3.5 -left-1 size-[9px] rounded-pill md:top-9 md:left-[128px]",
+                                        rule,
+                                    )}
+                                />
 
-                    <ol className="peer">
-                        {events.map((event, index) => {
-                            const start = new Date(event.startsAt);
-
-                            return (
-                                <UpcomingOnly
-                                    key={event.id}
-                                    until={event.endsAt ?? event.startsAt}
+                                <time
+                                    dateTime={event.startsAt}
+                                    className="flex items-center gap-3 text-tone-strong md:block md:pt-space-24"
                                 >
-                                    <li className="relative pb-12 pl-5 lg:grid lg:min-h-[200px] lg:grid-cols-[133px_minmax(0,1fr)_200px_200px] lg:pb-0 lg:pl-0 xl:min-h-[256px] xl:grid-cols-[133px_minmax(0,1fr)_256px_256px]">
-                                        <span
-                                            aria-hidden="true"
-                                            className={cn(
-                                                "absolute inset-y-0 left-0 w-px lg:left-[132px]",
-                                                rule,
-                                            )}
-                                        />
-                                        <span
-                                            aria-hidden="true"
-                                            className={cn(
-                                                "absolute top-3.5 -left-1 size-[9px] rounded-pill lg:top-9 lg:left-[128px]",
-                                                rule,
-                                            )}
-                                        />
+                                    <span className="type-b-display-l block">
+                                        {dayFormat.format(start)}
+                                    </span>
+                                    <span className="block md:mt-3">
+                                        <span className="type-b-eb block">
+                                            {monthFormat.format(start)}
+                                        </span>
+                                        <span className="type-b-small block text-tone-muted">
+                                            {weekdayFormat.format(start)} ·{" "}
+                                            {timeFormat.format(start)}
+                                        </span>
+                                    </span>
+                                </time>
 
-                                        <time
-                                            dateTime={event.startsAt}
-                                            className="flex items-center gap-3 lg:block lg:pt-space-24"
-                                        >
-                                            <span
-                                                className={cn(
-                                                    "type-app-number lg:type-display-l",
-                                                    strong,
-                                                )}
-                                            >
-                                                {dayFormat.format(start)}
-                                            </span>
-                                            <span className="block lg:mt-3">
-                                                <span
-                                                    className={cn(
-                                                        "type-web-meta block uppercase",
-                                                        strong,
-                                                    )}
-                                                >
-                                                    {monthFormat.format(start)}
-                                                </span>
-                                                <span
-                                                    className={cn(
-                                                        "type-web-small block",
-                                                        muted,
-                                                    )}
-                                                >
-                                                    {weekdayFormat.format(
-                                                        start,
-                                                    )}{" "}
-                                                    · {timeFormat.format(start)}
-                                                </span>
-                                            </span>
-                                        </time>
+                                <Photo
+                                    resource={event.bannerImage}
+                                    className={cn(
+                                        "mt-space-16 aspect-16/10 md:row-start-1 md:mt-0 md:aspect-auto md:col-start-3",
+                                        index % 2 === 0
+                                            ? "lg:col-start-4"
+                                            : "lg:col-start-3",
+                                    )}
+                                    sizes="(min-width: 1024px) 256px, (min-width: 768px) 200px, 100vw"
+                                >
+                                    {!event.bannerImage && <PhotoWordmark />}
+                                </Photo>
 
-                                        <div
-                                            className={cn(
-                                                "relative mt-4 aspect-[16/10] overflow-hidden rounded-card lg:row-start-1 lg:mt-0 lg:aspect-auto",
-                                                index % 2 === 0
-                                                    ? "lg:col-start-4"
-                                                    : "lg:col-start-3",
-                                                !event.bannerImage && darkGlow,
-                                            )}
-                                        >
-                                            {event.bannerImage ? (
-                                                <Media
-                                                    fill
-                                                    imgClassName="object-cover"
-                                                    resource={event.bannerImage}
-                                                    size="(min-width: 1366px) 256px, (min-width: 1024px) 200px, 100vw"
-                                                />
-                                            ) : (
-                                                <span
-                                                    aria-hidden="true"
-                                                    className="type-wordmark absolute inset-0 flex items-center justify-center text-line-panel"
-                                                >
-                                                    SPORTLAB
-                                                </span>
-                                            )}
-                                        </div>
+                                <div className="pt-space-16 md:col-start-2 md:row-start-1 md:px-space-28 md:py-space-24">
+                                    <h3 className="type-b-h3 md:type-b-h2 m-0 text-tone-strong">
+                                        {event.title}
+                                    </h3>
+                                    {event.description && (
+                                        <p className="type-b-small mt-space-8 mb-0 whitespace-pre-line text-tone-body">
+                                            {event.description}
+                                        </p>
+                                    )}
+                                    <span className="type-b-tag mt-3 inline-block rounded-pill border border-tone-line px-3 py-[5px] text-tone-body">
+                                        {eventTypeLabels[event.eventType]}
+                                    </span>
+                                </div>
+                            </li>
+                        </UpcomingOnly>
+                    );
+                })}
+            </ol>
 
-                                        <div className="mt-4 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:px-space-28 lg:py-space-24">
-                                            <h3
-                                                className={cn(
-                                                    "type-web-h3 lg:type-web-h2",
-                                                    strong,
-                                                )}
-                                            >
-                                                {event.title}
-                                            </h3>
-                                            {event.description && (
-                                                <p
-                                                    className={cn(
-                                                        "type-web-small mt-space-8 whitespace-pre-line",
-                                                        body,
-                                                    )}
-                                                >
-                                                    {event.description}
-                                                </p>
-                                            )}
-                                            <span
-                                                className={cn(
-                                                    "type-eyebrow mt-3 inline-block rounded-pill border px-3 py-[5px] uppercase",
-                                                    isDark
-                                                        ? "border-line-panel text-text-on-panel"
-                                                        : "border-line text-text-body",
-                                                )}
-                                            >
-                                                {
-                                                    eventTypeLabels[
-                                                        event.eventType
-                                                    ]
-                                                }
-                                            </span>
-                                        </div>
-                                    </li>
-                                </UpcomingOnly>
-                            );
-                        })}
-                    </ol>
-
-                    <div
-                        className={cn(
-                            "hidden rounded-card p-space-32 peer-empty:block",
-                            isDark && "bg-charcoal",
-                            backgroundColor === "backgroundLight" &&
-                                "bg-warm-white",
-                            backgroundColor === "backgroundWhite" && "bg-sand",
-                        )}
-                    >
-                        <p className={cn("type-web-h3", strong)}>
-                            Er staan nog geen evenementen gepland.
-                        </p>
-                        <p className={cn("type-web-small mt-1", body)}>
-                            Kijk binnenkort nog eens.
-                        </p>
-                    </div>
-                </div>
+            <div className="hidden flex-col gap-1 rounded-card bg-tone-card p-space-32 peer-empty:flex">
+                <p className="type-b-body m-0 font-semibold text-tone-strong">
+                    Er staan nog geen evenementen gepland.
+                </p>
+                <p className="type-b-small m-0 text-tone-muted">
+                    Kijk binnenkort nog eens.
+                </p>
             </div>
-        </div>
+        </Wrap>
     );
 };

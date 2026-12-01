@@ -82,26 +82,58 @@ Pagina · drafts
 - `hero` (group)
   - `media` (upload, required, → media): Afbeelding / Video
   - `text` (richText): Content
+  - `links` (array): Links
+    - `link` (group): Link
+      - `type` (radio, one of: reference, custom, default "reference"): Link type
+      - `newTab` (checkbox): Openen in nieuw tabblad
+      - `addLabel` (checkbox): Label toevoegen
+      - `reference` (relationship, required, → pages | posts | users): Interne link
+      - `url` (text, required): Externe URL
+      - `label` (text, required): Label
+    - `id` (text): ID
   - `contentPosition` (select, one of: left, center, default "left"): Content positie
 - `layout` (blocks, required): Layout
   - block `content`
-    - `backgroundColor` (select, required, one of: backgroundDark, backgroundLight, backgroundWhite, default "backgroundDark"): Achtergrondkleur
+    - `backgroundColor` (select, required, one of: backgroundPage, backgroundLight, backgroundWhite, backgroundDark, default "backgroundPage"): Achtergrondkleur
+    - `layoutWidth` (select, required, one of: full, panel, default "full"): Weergave
     - `blockHeight` (select, required, one of: fixed, auto, default "fixed"): Hoogte
+    - `eyebrow` (text): Eyebrow
+    - `titleStyle` (select, required, one of: display, warm, default "display"): Titelstijl
     - `title` (text): Titel
     - `introduction` (richText): Introductie
+    - `links` (array): Links
+      - `link` (group): Link
+        - `type` (radio, one of: reference, custom, default "reference"): Link type
+        - `newTab` (checkbox): Openen in nieuw tabblad
+        - `addLabel` (checkbox): Label toevoegen
+        - `reference` (relationship, required, → pages | posts | users): Interne link
+        - `url` (text, required): Externe URL
+        - `label` (text, required): Label
+      - `id` (text): ID
     - `columns` (array): Kolommen
-      - `backgroundColor` (select, one of: backgroundDark, backgroundLight, backgroundWhite): Achtergrondkleur
+      - `backgroundColor` (select, one of: backgroundPage, backgroundDark, backgroundLight, backgroundWhite): Achtergrondkleur
       - `contentPosition` (select, required, one of: contentOnly, contentBottom, contentRight, contentLeft, default "contentRight"): Content Type
       - `media` (upload, required, → media): Afbeelding
       - `imageSize` (select, required, one of: imageTopCut, imageFull, imageCenter, default "imageCenter"): Afbeeldingsgrootte
+      - `sticker` (text): Sticker
+      - `stickerStyle` (select, required, one of: ink, sand, default "ink"): Stickerkleur
       - `richText` (richText, required): Content
       - `id` (text): ID
     - `id` (text): ID
     - `blockName` (text): Block Name
   - block `carousel`
     - `title` (text, required): Titel
-    - `subtitle` (text, required): Subtitel
-    - `backgroundColor` (select, required, one of: backgroundDark, backgroundLight, backgroundWhite, default "backgroundDark"): Achtergrondkleur
+    - `subtitle` (text, required): Eyebrow
+    - `titleStyle` (select, required, one of: display, warm, default "display"): Titelstijl
+    - `backgroundColor` (select, required, one of: backgroundPage, backgroundLight, backgroundWhite, backgroundDark, default "backgroundPage"): Achtergrondkleur
+    - `enableLink` (checkbox): Heeft een link
+    - `link` (group): Link
+      - `type` (radio, one of: reference, custom, default "reference"): Link type
+      - `newTab` (checkbox): Openen in nieuw tabblad
+      - `addLabel` (checkbox): Label toevoegen
+      - `reference` (relationship, required, → pages | posts | users): Interne link
+      - `url` (text, required): Externe URL
+      - `label` (text, required): Label
     - `carouselItems` (array): Carousel Items
       - `media` (upload, → media): Avatar
       - `text` (textarea, required): Tekst
@@ -111,11 +143,14 @@ Pagina · drafts
     - `id` (text): ID
     - `blockName` (text): Block Name
   - block `team`
+    - `eyebrow` (text): Eyebrow
+    - `titleStyle` (select, required, one of: display, warm, default "display"): Titelstijl
     - `title` (text, required): Titel
+    - `description` (textarea): Omschrijving
     - `limit` (number, default 0): Limiet
     - `sortBy` (select, required, one of: name, -name, -createdAt, createdAt, position, default "name"): Sortering
     - `type` (select, required, one of: carousel, grid, default "carousel"): Type
-    - `backgroundColor` (select, required, one of: backgroundDark, backgroundLight, backgroundWhite, default "backgroundDark"): Achtergrondkleur
+    - `backgroundColor` (select, required, one of: backgroundPage, backgroundLight, backgroundWhite, backgroundDark, default "backgroundPage"): Achtergrondkleur
     - `selectedCoaches` (relationship, many, → users): Geselecteerde coaches
     - `enableLink` (checkbox): Heeft een link
     - `link` (group): Link
@@ -125,14 +160,14 @@ Pagina · drafts
       - `reference` (relationship, required, → pages | posts | users): Interne link
       - `url` (text, required): Externe URL
       - `label` (text, required): Label
-      - `labelColor` (select, one of: default, beige, orange, neutral, white, default "default"): Label kleur
     - `id` (text): ID
     - `blockName` (text): Block Name
   - block `instagram`
+    - `eyebrow` (text): Eyebrow
     - `title` (text, required): Titel
     - `content` (richText, required): Content
     - `type` (select, required, one of: carousel, grid, default "carousel"): Type
-    - `backgroundColor` (select, required, one of: backgroundDark, backgroundLight, backgroundWhite, default "backgroundDark"): Achtergrondkleur
+    - `backgroundColor` (select, required, one of: backgroundPage, backgroundLight, backgroundWhite, backgroundDark, default "backgroundPage"): Achtergrondkleur
     - `images` (array): Foto's
       - `media` (upload, → media): Afbeelding
       - `enableLink` (checkbox): Heeft een link
@@ -143,14 +178,18 @@ Pagina · drafts
         - `reference` (relationship, required, → pages | posts | users): Interne link
         - `url` (text, required): Externe URL
         - `label` (text, required): Label
-        - `labelColor` (select, one of: default, beige, orange, neutral, white, default "default"): Label kleur
       - `id` (text): ID
     - `id` (text): ID
     - `blockName` (text): Block Name
   - block `cycleTimeline`
-    - `backgroundColor` (select, required, one of: backgroundDark, backgroundLight, backgroundWhite, default "backgroundDark"): Achtergrondkleur
+    - `backgroundColor` (select, required, one of: backgroundPage, backgroundLight, backgroundWhite, backgroundDark, default "backgroundDark"): Achtergrondkleur
+    - `layoutWidth` (select, required, one of: full, panel, default "full"): Weergave
+    - `eyebrow` (text): Eyebrow
+    - `titleStyle` (select, required, one of: display, warm, default "display"): Titelstijl
     - `title` (text, required): Titel
     - `subtitle` (text): Subtitel
+    - `showImages` (checkbox, default false): Toon foto's bij de fases
+    - `startDate` (date): Startdatum cyclus
     - `stages` (array, required): Fases
       - `image` (upload, → media): Afbeelding
       - `weekLabel` (text, required): Weeklabel
@@ -162,13 +201,17 @@ Pagina · drafts
     - `id` (text): ID
     - `blockName` (text): Block Name
   - block `eventTimeline`
-    - `backgroundColor` (select, required, one of: backgroundDark, backgroundLight, backgroundWhite, default "backgroundWhite"): Achtergrondkleur
+    - `backgroundColor` (select, required, one of: backgroundPage, backgroundLight, backgroundWhite, backgroundDark, default "backgroundWhite"): Achtergrondkleur
+    - `eyebrow` (text): Eyebrow
+    - `titleStyle` (select, required, one of: display, warm, default "display"): Titelstijl
     - `title` (text, required): Titel
     - `subtitle` (text): Ondertitel
     - `id` (text): ID
     - `blockName` (text): Block Name
   - block `mediaCarousel`
-    - `backgroundColor` (select, required, one of: backgroundDark, backgroundLight, backgroundWhite, default "backgroundLight"): Achtergrondkleur
+    - `backgroundColor` (select, required, one of: backgroundPage, backgroundLight, backgroundWhite, backgroundDark, default "backgroundLight"): Achtergrondkleur
+    - `eyebrow` (text): Eyebrow
+    - `titleStyle` (select, required, one of: display, warm, default "display"): Titelstijl
     - `title` (text, required): Titel
     - `mainMedia` (upload, required, → media): Hoofdmedia (video of afbeelding)
     - `galleryImages` (array, required): Carousel afbeeldingen
@@ -618,7 +661,6 @@ Formulier Submissie
     - `reference` (relationship, required, → pages | posts | users): Interne link
     - `url` (text, required): Externe URL
     - `label` (text, required): Label
-    - `labelColor` (select, one of: default, beige, orange, neutral, white, default "default"): Label kleur
   - `id` (text): ID
 - `updatedAt` (date)
 - `createdAt` (date)
@@ -634,7 +676,6 @@ Formulier Submissie
   - `reference` (relationship, required, → pages | posts | users): Interne link
   - `url` (text, required): Externe URL
   - `label` (text, required): Label
-  - `labelColor` (select, one of: default, beige, orange, neutral, white, default "default"): Label kleur
 - `footerLogo` (upload, required, → media): Logo
 - `contactText` (richText): Contact Informatie
 - `socialMediaLinks` (array): Social Media Links
@@ -652,7 +693,6 @@ Formulier Submissie
       - `reference` (relationship, required, → pages | posts | users): Interne link
       - `url` (text, required): Externe URL
       - `label` (text, required): Label
-      - `labelColor` (select, one of: default, beige, orange, neutral, white, default "default"): Label kleur
     - `id` (text): ID
   - `richText` (richText): Rich Text
   - `id` (text): ID

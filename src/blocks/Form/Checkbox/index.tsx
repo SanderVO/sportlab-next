@@ -18,25 +18,21 @@ export const Checkbox: React.FC<
 > = ({ name, defaultValue, errors, label, register, required, width }) => {
     return (
         <Width width={width}>
-            <div className="flex items-center gap-2">
+            <div className="flex min-h-11 items-start gap-space-16">
                 <input
                     type="checkbox"
                     id={name}
                     defaultChecked={!!defaultValue}
                     aria-invalid={!!errors[name]}
-                    className="
-                        h-4 w-4 rounded border-gray-300
-                        text-blue-600 focus:ring-blue-500
-                    "
+                aria-required={required || undefined}
+                    className="mt-px size-[22px] flex-none cursor-pointer accent-tone-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                     {...register(name, { required })}
                 />
 
-                <Label htmlFor={name}>
+                <Label htmlFor={name} className="type-b-small mb-0 cursor-pointer text-tone-body">
                     {label}
-                    {required && (
-                        <span className="required">
-                            * <span className="sr-only">(required)</span>
-                        </span>
+                    {!required && (
+                        <span className="text-tone-muted"> (optioneel)</span>
                     )}
                 </Label>
             </div>

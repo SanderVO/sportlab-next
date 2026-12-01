@@ -1,79 +1,53 @@
-"use client";
-
 import RichText from "@/components/RichText";
+import { BlockHead, Wrap } from "@/components/site/Block";
 import type { InstagramBlock as InstagramBlockProps } from "@/payload-types";
-import { cn } from "@/utilities/ui";
-import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import React from "react";
 import { InstagramBlockCarousel } from "./InstagramBlockCarousel";
 
-export const InstagramBlock: React.FC<InstagramBlockProps> = (props) => {
-    const { title, content, backgroundColor } = props;
+/**
+ * The Instagram block ("Sportlab page blocks"): eyebrow, the handle in
+ * display-l and the block's text (with its button), then square photo links.
+ * Grid: a row of six (three per row on phones). Carousel: a strip that runs
+ * from the container to the edge of the screen.
+ */
+export const InstagramBlock: React.FC<
+    InstagramBlockProps & { panel?: boolean }
+> = (props) => {
+    const { eyebrow, title, content, type, panel } = props;
 
-    const [emblaRef, emblaApi] = useEmblaCarousel({
-        loop: true,
-        align: "start",
-        containScroll: "trimSnaps",
-        active: true,
-    });
+    const intro = content ? (
+        <RichText
+            data={content}
+            enableProse={false}
+            enableGutter={false}
+            bodyClassName="type-b-small text-tone-body"
+            className="max-w-[640px]"
+        />
+    ) : undefined;
+
+    const head = (
+        <BlockHead
+            eyebrow={eyebrow}
+            title={title}
+            titleSize="display-l"
+            intro={intro}
+            leftClassName="max-w-[640px] [&_h2]:break-words"
+        />
+    );
+
+    if (type === "carousel") {
+        return (
+            <>
+                <Wrap panel={panel}>{head}</Wrap>
+                <InstagramBlockCarousel {...props} strip />
+            </>
+        );
+    }
 
     return (
-        <div className="container mx-auto flex flex-col h-full justify-center py-8 md:py-0 gap-6">
-            <div className="flex flex-row h-auto">
-                <InstagramBlockCarousel emblaRef={emblaRef} {...props} />
-            </div>
-
-            <div className="flex flex-row justify-between">
-                <div className="flex flex-col">
-                    <div className="border-b-4 border-background w-[100px]"></div>
-
-                    <h2
-                        className={cn(
-                            "text-4xl md:text-7xl font-sl-bebas mt-2",
-                            backgroundColor === "backgroundDark"
-                                ? "text-sand"
-                                : "text-background",
-                        )}
-                    >
-                        {title}
-                    </h2>
-
-                    <div className="text-sm md:text-md">
-                        <RichText
-                            data={content}
-                            enableProse={false}
-                            enableGutter={false}
-                        />
-                    </div>
-                </div>
-
-                <div className="hidden md:flex flex-row gap-6 items-center justify-end">
-                    <div
-                        className={cn(
-                            "flex justify-center items-center w-14 h-14 rounded-full cursor-pointer",
-                            backgroundColor === "backgroundDark"
-                                ? "bg-sand text-background"
-                                : "bg-background text-sand",
-                        )}
-                        onClick={() => emblaApi?.scrollPrev()}
-                    >
-                        <ArrowLeftIcon width={32} height={32} />
-                    </div>
-
-                    <div
-                        className={cn(
-                            "flex justify-center items-center w-14 h-14 rounded-full cursor-pointer",
-                            backgroundColor === "backgroundDark"
-                                ? "bg-sand text-background"
-                                : "bg-background text-sand",
-                        )}
-                        onClick={() => emblaApi?.scrollNext()}
-                    >
-                        <ArrowRightIcon width={32} height={32} />
-                    </div>
-                </div>
-            </div>
-        </div>
+        <Wrap panel={panel}>
+            {head}
+            <InstagramBlockCarousel {...props} />
+        </Wrap>
     );
 };

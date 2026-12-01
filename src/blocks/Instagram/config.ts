@@ -1,3 +1,4 @@
+import { backgroundColorField, eyebrowField } from "@/fields/blockFields";
 import { defaultLexical } from "@/fields/defaultLexical";
 import { link } from "@/fields/link";
 import type { Block, Field } from "payload";
@@ -32,6 +33,7 @@ export const Instagram: Block = {
     },
     interfaceName: "InstagramBlock",
     fields: [
+        eyebrowField,
         {
             label: { en: "Title", nl: "Titel" },
             name: "title",
@@ -62,27 +64,7 @@ export const Instagram: Block = {
                 },
             ],
         },
-        {
-            label: { en: "Background color", nl: "Achtergrondkleur" },
-            name: "backgroundColor",
-            type: "select",
-            defaultValue: "backgroundDark",
-            required: true,
-            options: [
-                {
-                    label: { en: "Black", nl: "Zwart" },
-                    value: "backgroundDark",
-                },
-                {
-                    label: { en: "Beige", nl: "Beige" },
-                    value: "backgroundLight",
-                },
-                {
-                    label: { en: "White", nl: "Wit" },
-                    value: "backgroundWhite",
-                },
-            ],
-        },
+        backgroundColorField(),
         {
             label: { en: "Photos", nl: "Foto's" },
             name: "images",

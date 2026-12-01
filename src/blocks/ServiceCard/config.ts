@@ -1,3 +1,4 @@
+import { eyebrowField } from "@/fields/blockFields";
 import { defaultLexicalFeatures } from "@/fields/defaultLexicalFeatures";
 import { link } from "@/fields/link";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
@@ -51,18 +52,6 @@ const fields: Field[] = [
         label: { en: "Price", nl: "Prijs" },
         required: true,
     },
-    {
-        name: "priceAlignment",
-        type: "select",
-        label: { en: "Price section alignment", nl: "Uitlijning prijssectie" },
-        options: [
-            { label: { en: "Left", nl: "Links" }, value: "left" },
-            { label: { en: "Center", nl: "Midden" }, value: "center" },
-            { label: { en: "Right", nl: "Rechts" }, value: "right" },
-        ],
-        defaultValue: "left",
-        required: true,
-    },
     link(),
 ];
 
@@ -74,17 +63,12 @@ export const ServiceCardBlock: Block = {
         plural: { en: "Service blocks", nl: "Service Blokken" },
     },
     fields: [
+        eyebrowField,
         {
-            name: "arrowBackgroundColor",
-            type: "select",
-            label: { en: "Arrow background color", nl: "Achtergrondkleur pijlen" },
-            options: [
-                { label: { en: "White", nl: "Wit" }, value: "white" },
-                { label: { en: "Beige", nl: "Beige" }, value: "beige" },
-                { label: { en: "Black", nl: "Zwart" }, value: "black" },
-            ],
-            defaultValue: "black",
-            required: true,
+            name: "title",
+            type: "text",
+            label: { en: "Title", nl: "Titel" },
+            required: false,
         },
         {
             name: "footerText",

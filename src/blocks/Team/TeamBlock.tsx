@@ -1,13 +1,25 @@
 import type { TeamBlock as TeamBlockProps } from "@/payload-types";
-import { cn } from "@/utilities/ui";
+import { Wrap } from "@/components/site/Block";
+import { CMSLink } from "@/components/ui/Link";
 import configPromise from "@payload-config";
 import { getPayload, type Where } from "payload";
 import React from "react";
 import { TeamBlockCarousel } from "./TeamBlockCarousel";
 
-export const TeamBlock: React.FC<TeamBlockProps> = async (props) => {
-    const { title, type, limit, backgroundColor, sortBy, selectedCoaches } =
-        props;
+export const TeamBlock: React.FC<TeamBlockProps & { panel?: boolean }> = async (
+    props,
+) => {
+    const {
+        eyebrow,
+        title,
+        titleStyle,
+        description,
+        type,
+        limit,
+        sortBy,
+        selectedCoaches,
+        panel,
+    } = props;
 
     const selectedCoachIds =
         selectedCoaches
@@ -49,34 +61,22 @@ export const TeamBlock: React.FC<TeamBlockProps> = async (props) => {
               .filter((user): user is (typeof users)[number] => Boolean(user))
         : users;
 
-    return (
-        <div className="container mx-auto">
-            <div
-                className={cn(
-                    "flex flex-col h-full justify-center py-15 md:py-0",
-                    backgroundColor === "backgroundDark" &&
-                        "bg-charcoal text-warm-white",
-                    backgroundColor === "backgroundLight" && "bg-sand text-ink",
-                    backgroundColor === "backgroundWhite" &&
-                        "bg-warm-white text-ink",
-                )}
-            >
-                <h2 className="font-sl-bebas text-5xl md:text-7xl">{title}</h2>
+    const link =
+        props.enableLink && props.link ? (
+            <CMSLink {...props.link} variant="link" />
+        ) : undefined;
 
-                <div
-                    className={cn(
-                        "flex flex-row justify-between mt-4",
-                        type === "grid" && "h-full gap-0",
-                        type === "carousel" && "h-auto gap-20 items-center",
-                    )}
-                >
-                    <TeamBlockCarousel
-                        backgroundColor={props.backgroundColor}
-                        type={props.type}
-                        users={orderedUsers}
-                    />
-                </div>
-            </div>
-        </div>
+    return (
+        <Wrap panel={panel}>
+            <TeamBlockCarousel
+                eyebrow={eyebrow}
+                title={title}
+                titleStyle={titleStyle}
+                description={description}
+                type={type}
+                users={orderedUsers}
+                link={link}
+            />
+        </Wrap>
     );
 };

@@ -21,4 +21,9 @@ export interface Props {
     size?: string; // for NextImage only
     src?: StaticImageData; // for static media
     videoClassName?: string;
+    /**
+     * Video only: show the 44px pause/play button (.hp-video-toggle) with
+     * these position classes. Without it there is no button.
+     */
+    videoToggleClassName?: string;
 }

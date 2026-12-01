@@ -514,6 +514,43 @@ export interface Page {
       };
       [k: string]: unknown;
     } | null;
+    /**
+     * Up to two buttons under the text. The first is the orange action, the second an outline.
+     */
+    links?:
+      | {
+          link?: {
+            type?: ('reference' | 'custom') | null;
+            /**
+             * Enable if you want the link to open in a new tab.
+             */
+            newTab?: boolean | null;
+            /**
+             * Enable if you want a label to be added to the link.
+             */
+            addLabel?: boolean | null;
+            /**
+             * Choose a page, blog post or user to link to.
+             */
+            reference?:
+              | ({
+                  relationTo: 'pages';
+                  value: number | Page;
+                } | null)
+              | ({
+                  relationTo: 'posts';
+                  value: number | Post;
+                } | null)
+              | ({
+                  relationTo: 'users';
+                  value: number | User;
+                } | null);
+            url?: string | null;
+            label?: string | null;
+          };
+          id?: string | null;
+        }[]
+      | null;
     contentPosition?: ('left' | 'center') | null;
   };
   layout: (
@@ -556,139 +593,6 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock".
- */
-export interface ContentBlock {
-  backgroundColor: 'backgroundDark' | 'backgroundLight' | 'backgroundWhite';
-  /**
-   * Fixed uses the default block height. Automatic adjusts the height to the content.
-   */
-  blockHeight: 'fixed' | 'auto';
-  /**
-   * Optional: add a title above the columns. Leave empty if you don't want a title.
-   */
-  title?: string | null;
-  /**
-   * Optional: add an introduction above the columns. Leave empty if you don't want an introduction.
-   */
-  introduction?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Add columns and configure the content for each column.
-   */
-  columns?:
-    | {
-        backgroundColor?: ('backgroundDark' | 'backgroundLight' | 'backgroundWhite') | null;
-        contentPosition: 'contentOnly' | 'contentBottom' | 'contentRight' | 'contentLeft';
-        media?: (number | null) | Media;
-        imageSize?: ('imageTopCut' | 'imageFull' | 'imageCenter') | null;
-        richText: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'content';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CarouselBlock".
- */
-export interface CarouselBlock {
-  title: string;
-  subtitle: string;
-  backgroundColor: 'backgroundDark' | 'backgroundLight' | 'backgroundWhite';
-  carouselItems?:
-    | {
-        media?: (number | null) | Media;
-        text: string;
-        name: string;
-        google_url?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'carousel';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TeamBlock".
- */
-export interface TeamBlock {
-  title: string;
-  limit?: number | null;
-  sortBy: 'name' | '-name' | '-createdAt' | 'createdAt' | 'position';
-  type: 'carousel' | 'grid';
-  backgroundColor: 'backgroundDark' | 'backgroundLight' | 'backgroundWhite';
-  /**
-   * Optional: choose specific coaches to display. Leave empty to automatically show all coaches.
-   */
-  selectedCoaches?: (number | User)[] | null;
-  enableLink?: boolean | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    /**
-     * Enable if you want the link to open in a new tab.
-     */
-    newTab?: boolean | null;
-    /**
-     * Enable if you want a label to be added to the link.
-     */
-    addLabel?: boolean | null;
-    /**
-     * Choose a page, blog post or user to link to.
-     */
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null)
-      | ({
-          relationTo: 'users';
-          value: number | User;
-        } | null);
-    url?: string | null;
-    label?: string | null;
-    labelColor?: ('default' | 'beige' | 'orange' | 'neutral' | 'white') | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'team';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -743,9 +647,239 @@ export interface Post {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentBlock".
+ */
+export interface ContentBlock {
+  backgroundColor: 'backgroundPage' | 'backgroundLight' | 'backgroundWhite' | 'backgroundDark';
+  layoutWidth: 'full' | 'panel';
+  /**
+   * Fixed uses the default block height. Automatic adjusts the height to the content.
+   */
+  blockHeight: 'fixed' | 'auto';
+  /**
+   * Optional: a short label above the title, in spaced caps (e.g. "Over Sportlab · sinds 2017").
+   */
+  eyebrow?: string | null;
+  titleStyle: 'display' | 'warm';
+  /**
+   * Optional: add a title above the columns. Leave empty if you don't want a title.
+   */
+  title?: string | null;
+  /**
+   * Optional: add an introduction above the columns. Leave empty if you don't want an introduction.
+   */
+  introduction?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional: up to two links next to the title (e.g. "Bekijk de tarieven →").
+   */
+  links?:
+    | {
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          /**
+           * Enable if you want the link to open in a new tab.
+           */
+          newTab?: boolean | null;
+          /**
+           * Enable if you want a label to be added to the link.
+           */
+          addLabel?: boolean | null;
+          /**
+           * Choose a page, blog post or user to link to.
+           */
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'users';
+                value: number | User;
+              } | null);
+          url?: string | null;
+          label?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Add columns and configure the content for each column.
+   */
+  columns?:
+    | {
+        backgroundColor?: ('backgroundPage' | 'backgroundDark' | 'backgroundLight' | 'backgroundWhite') | null;
+        contentPosition: 'contentOnly' | 'contentBottom' | 'contentRight' | 'contentLeft';
+        media?: (number | null) | Media;
+        imageSize?: ('imageTopCut' | 'imageFull' | 'imageCenter') | null;
+        /**
+         * Optional campaign line on the photo, such as "… to get strong". Use at most one per page.
+         */
+        sticker?: string | null;
+        stickerStyle?: ('ink' | 'sand') | null;
+        richText: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'content';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CarouselBlock".
+ */
+export interface CarouselBlock {
+  title: string;
+  /**
+   * The short label above the title (e.g. "Eerlijke verhalen").
+   */
+  subtitle: string;
+  titleStyle: 'display' | 'warm';
+  backgroundColor: 'backgroundPage' | 'backgroundLight' | 'backgroundWhite' | 'backgroundDark';
+  enableLink?: boolean | null;
+  /**
+   * Shown next to the title (e.g. "Alle reviews op Google →").
+   */
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    /**
+     * Enable if you want the link to open in a new tab.
+     */
+    newTab?: boolean | null;
+    /**
+     * Enable if you want a label to be added to the link.
+     */
+    addLabel?: boolean | null;
+    /**
+     * Choose a page, blog post or user to link to.
+     */
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'users';
+          value: number | User;
+        } | null);
+    url?: string | null;
+    label?: string | null;
+  };
+  carouselItems?:
+    | {
+        media?: (number | null) | Media;
+        text: string;
+        name: string;
+        google_url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'carousel';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamBlock".
+ */
+export interface TeamBlock {
+  /**
+   * Optional: a short label above the title, in spaced caps (e.g. "Over Sportlab · sinds 2017").
+   */
+  eyebrow?: string | null;
+  titleStyle: 'display' | 'warm';
+  title: string;
+  /**
+   * Optional: one or two sentences next to the title.
+   */
+  description?: string | null;
+  limit?: number | null;
+  sortBy: 'name' | '-name' | '-createdAt' | 'createdAt' | 'position';
+  type: 'carousel' | 'grid';
+  backgroundColor: 'backgroundPage' | 'backgroundLight' | 'backgroundWhite' | 'backgroundDark';
+  /**
+   * Optional: choose specific coaches to display. Leave empty to automatically show all coaches.
+   */
+  selectedCoaches?: (number | User)[] | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    /**
+     * Enable if you want the link to open in a new tab.
+     */
+    newTab?: boolean | null;
+    /**
+     * Enable if you want a label to be added to the link.
+     */
+    addLabel?: boolean | null;
+    /**
+     * Choose a page, blog post or user to link to.
+     */
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'users';
+          value: number | User;
+        } | null);
+    url?: string | null;
+    label?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'team';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "InstagramBlock".
  */
 export interface InstagramBlock {
+  /**
+   * Optional: a short label above the title, in spaced caps (e.g. "Over Sportlab · sinds 2017").
+   */
+  eyebrow?: string | null;
   title: string;
   content: {
     root: {
@@ -763,7 +897,7 @@ export interface InstagramBlock {
     [k: string]: unknown;
   };
   type: 'carousel' | 'grid';
-  backgroundColor: 'backgroundDark' | 'backgroundLight' | 'backgroundWhite';
+  backgroundColor: 'backgroundPage' | 'backgroundLight' | 'backgroundWhite' | 'backgroundDark';
   images?:
     | {
         media?: (number | null) | Media;
@@ -796,7 +930,6 @@ export interface InstagramBlock {
               } | null);
           url?: string | null;
           label?: string | null;
-          labelColor?: ('default' | 'beige' | 'orange' | 'neutral' | 'white') | null;
         };
         id?: string | null;
       }[]
@@ -810,9 +943,23 @@ export interface InstagramBlock {
  * via the `definition` "CycleTimelineBlock".
  */
 export interface CycleTimelineBlock {
-  backgroundColor: 'backgroundDark' | 'backgroundLight' | 'backgroundWhite';
+  backgroundColor: 'backgroundPage' | 'backgroundLight' | 'backgroundWhite' | 'backgroundDark';
+  layoutWidth: 'full' | 'panel';
+  /**
+   * Optional: a short label above the title, in spaced caps (e.g. "Over Sportlab · sinds 2017").
+   */
+  eyebrow?: string | null;
+  titleStyle: 'display' | 'warm';
   title: string;
   subtitle?: string | null;
+  /**
+   * Off: the phases as one bar. On: a card with a photo per phase.
+   */
+  showImages?: boolean | null;
+  /**
+   * The first day of week 1. The cycle repeats after its last phase, and the current phase is highlighted. Empty: no phase is highlighted.
+   */
+  startDate?: string | null;
   stages: {
     image?: (number | null) | Media;
     weekLabel: string;
@@ -845,7 +992,12 @@ export interface CycleTimelineBlock {
  * via the `definition` "EventTimelineBlock".
  */
 export interface EventTimelineBlock {
-  backgroundColor: 'backgroundDark' | 'backgroundLight' | 'backgroundWhite';
+  backgroundColor: 'backgroundPage' | 'backgroundLight' | 'backgroundWhite' | 'backgroundDark';
+  /**
+   * Optional: a short label above the title, in spaced caps (e.g. "Over Sportlab · sinds 2017").
+   */
+  eyebrow?: string | null;
+  titleStyle: 'display' | 'warm';
   /**
    * Title for block.
    */
@@ -863,7 +1015,12 @@ export interface EventTimelineBlock {
  * via the `definition` "MediaCarouselBlock".
  */
 export interface MediaCarouselBlock {
-  backgroundColor: 'backgroundDark' | 'backgroundLight' | 'backgroundWhite';
+  backgroundColor: 'backgroundPage' | 'backgroundLight' | 'backgroundWhite' | 'backgroundDark';
+  /**
+   * Optional: a short label above the title, in spaced caps (e.g. "Over Sportlab · sinds 2017").
+   */
+  eyebrow?: string | null;
+  titleStyle: 'display' | 'warm';
   title: string;
   mainMedia: number | Media;
   galleryImages: {
@@ -2132,6 +2289,21 @@ export interface PagesSelect<T extends boolean = true> {
     | {
         media?: T;
         text?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    addLabel?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
+            };
         contentPosition?: T;
       };
   layout?:
@@ -2171,9 +2343,27 @@ export interface PagesSelect<T extends boolean = true> {
  */
 export interface ContentBlockSelect<T extends boolean = true> {
   backgroundColor?: T;
+  layoutWidth?: T;
   blockHeight?: T;
+  eyebrow?: T;
+  titleStyle?: T;
   title?: T;
   introduction?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              addLabel?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
   columns?:
     | T
     | {
@@ -2181,6 +2371,8 @@ export interface ContentBlockSelect<T extends boolean = true> {
         contentPosition?: T;
         media?: T;
         imageSize?: T;
+        sticker?: T;
+        stickerStyle?: T;
         richText?: T;
         id?: T;
       };
@@ -2194,7 +2386,19 @@ export interface ContentBlockSelect<T extends boolean = true> {
 export interface CarouselBlockSelect<T extends boolean = true> {
   title?: T;
   subtitle?: T;
+  titleStyle?: T;
   backgroundColor?: T;
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        addLabel?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
   carouselItems?:
     | T
     | {
@@ -2212,7 +2416,10 @@ export interface CarouselBlockSelect<T extends boolean = true> {
  * via the `definition` "TeamBlock_select".
  */
 export interface TeamBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  titleStyle?: T;
   title?: T;
+  description?: T;
   limit?: T;
   sortBy?: T;
   type?: T;
@@ -2228,7 +2435,6 @@ export interface TeamBlockSelect<T extends boolean = true> {
         reference?: T;
         url?: T;
         label?: T;
-        labelColor?: T;
       };
   id?: T;
   blockName?: T;
@@ -2238,6 +2444,7 @@ export interface TeamBlockSelect<T extends boolean = true> {
  * via the `definition` "InstagramBlock_select".
  */
 export interface InstagramBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
   title?: T;
   content?: T;
   type?: T;
@@ -2256,7 +2463,6 @@ export interface InstagramBlockSelect<T extends boolean = true> {
               reference?: T;
               url?: T;
               label?: T;
-              labelColor?: T;
             };
         id?: T;
       };
@@ -2269,8 +2475,13 @@ export interface InstagramBlockSelect<T extends boolean = true> {
  */
 export interface CycleTimelineBlockSelect<T extends boolean = true> {
   backgroundColor?: T;
+  layoutWidth?: T;
+  eyebrow?: T;
+  titleStyle?: T;
   title?: T;
   subtitle?: T;
+  showImages?: T;
+  startDate?: T;
   stages?:
     | T
     | {
@@ -2291,6 +2502,8 @@ export interface CycleTimelineBlockSelect<T extends boolean = true> {
  */
 export interface EventTimelineBlockSelect<T extends boolean = true> {
   backgroundColor?: T;
+  eyebrow?: T;
+  titleStyle?: T;
   title?: T;
   subtitle?: T;
   id?: T;
@@ -2302,6 +2515,8 @@ export interface EventTimelineBlockSelect<T extends boolean = true> {
  */
 export interface MediaCarouselBlockSelect<T extends boolean = true> {
   backgroundColor?: T;
+  eyebrow?: T;
+  titleStyle?: T;
   title?: T;
   mainMedia?: T;
   galleryImages?:
@@ -3046,7 +3261,6 @@ export interface Header {
               } | null);
           url?: string | null;
           label?: string | null;
-          labelColor?: ('default' | 'beige' | 'orange' | 'neutral' | 'white') | null;
         };
         id?: string | null;
       }[]
@@ -3090,7 +3304,6 @@ export interface Footer {
         } | null);
     url?: string | null;
     label?: string | null;
-    labelColor?: ('default' | 'beige' | 'orange' | 'neutral' | 'white') | null;
   };
   footerLogo: number | Media;
   contactText?: {
@@ -3155,7 +3368,6 @@ export interface Footer {
                     } | null);
                 url?: string | null;
                 label?: string | null;
-                labelColor?: ('default' | 'beige' | 'orange' | 'neutral' | 'white') | null;
               };
               id?: string | null;
             }[]
@@ -3311,7 +3523,6 @@ export interface HeaderSelect<T extends boolean = true> {
               reference?: T;
               url?: T;
               label?: T;
-              labelColor?: T;
             };
         id?: T;
       };
@@ -3335,7 +3546,6 @@ export interface FooterSelect<T extends boolean = true> {
         reference?: T;
         url?: T;
         label?: T;
-        labelColor?: T;
       };
   footerLogo?: T;
   contactText?: T;
@@ -3363,7 +3573,6 @@ export interface FooterSelect<T extends boolean = true> {
                     reference?: T;
                     url?: T;
                     label?: T;
-                    labelColor?: T;
                   };
               id?: T;
             };
@@ -3523,6 +3732,7 @@ export interface FormBlock {
  * via the `definition` "ColumnsBlock".
  */
 export interface ColumnsBlock {
+  style?: ('rules' | 'tiles') | null;
   columns?:
     | {
         richText: {
@@ -3561,7 +3771,11 @@ export interface VirtuagymRosterBlock {
  * via the `definition` "ServiceCardBlock".
  */
 export interface ServiceCardBlock {
-  arrowBackgroundColor: 'white' | 'beige' | 'black';
+  /**
+   * Optional: a short label above the title, in spaced caps (e.g. "Over Sportlab · sinds 2017").
+   */
+  eyebrow?: string | null;
+  title?: string | null;
   footerText?: string | null;
   columns: {
     backgroundColor: 'white' | 'beige' | 'black';
@@ -3583,7 +3797,6 @@ export interface ServiceCardBlock {
     };
     priceType: string;
     price: number;
-    priceAlignment: 'left' | 'center' | 'right';
     link?: {
       type?: ('reference' | 'custom') | null;
       /**
@@ -3612,7 +3825,6 @@ export interface ServiceCardBlock {
           } | null);
       url?: string | null;
       label?: string | null;
-      labelColor?: ('default' | 'beige' | 'orange' | 'neutral' | 'white') | null;
     };
     id?: string | null;
   }[];
@@ -3628,8 +3840,6 @@ export interface FAQBlock {
   items?:
     | {
         question: string;
-        questionColor?: ('white' | 'black' | 'beige' | 'orange') | null;
-        iconColor?: ('white' | 'black' | 'beige' | 'orange') | null;
         answer: {
           root: {
             type: string;

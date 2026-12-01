@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClasses } from "@/components/ui/Button";
 import { useEffect, useSyncExternalStore } from "react";
 
 const parseConsentCookie = (cookie: string): "granted" | "denied" | null => {
@@ -95,23 +96,30 @@ export default function CookieBanner() {
     return (
         <>
             {!hasGivenConsent && (
-                <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-cta/30 bg-[#f6f2ea]/95 px-4 py-4 text-ink shadow-lg shadow-charcoal/10 sm:px-6 lg:px-8">
-                    <div className="mx-auto flex max-w-none flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:gap-6">
-                        <p className="w-full text-center text-sm leading-relaxed sm:max-w-xl sm:text-left md:text-base">
+                // A quiet bar on surface-card: no orange, both choices equal weight.
+                <div
+                    role="region"
+                    aria-label="Cookies"
+                    className="tone-card fixed inset-x-0 bottom-0 z-50 border-t border-line py-4"
+                >
+                    <div className="hp-wrap flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:gap-6">
+                        <p className="type-hp-small m-0 text-text-body sm:max-w-xl">
                             Sportlab gebruikt cookies voor analytische en
                             marketing doeleinden.
                         </p>
 
                         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
                             <button
-                                className="cursor-pointer w-full rounded-3xl bg-cta px-6 py-3 text-center text-xs font-bold text-warm-white transition-colors hover:bg-cta-dark sm:w-auto"
+                                type="button"
+                                className={buttonClasses("ink", "md", "w-full sm:w-auto")}
                                 onClick={acceptAll}
                             >
                                 Accepteren
                             </button>
 
                             <button
-                                className="cursor-pointer w-full rounded-3xl border border-cta bg-transparent px-6 py-3 text-center text-xs font-bold text-cta transition-colors hover:bg-cta hover:text-warm-white sm:w-auto"
+                                type="button"
+                                className={buttonClasses("ghostLight", "md", "w-full sm:w-auto")}
                                 onClick={rejectAll}
                             >
                                 Weigeren

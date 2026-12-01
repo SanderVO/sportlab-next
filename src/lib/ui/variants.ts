@@ -1,34 +1,74 @@
+/**
+ * Buttons and links from the design system's Button component: pills, 45px
+ * tall, Poppins 600 14px. `cta` (orange) is the one action per piece; every
+ * other button is ink, sand or an outline.
+ *
+ * The legacy names (`orange`, `black`, `beige`, …) are stored in Payload
+ * content, so they stay valid and map onto the design-system variants. The
+ * secondary and ghost variants follow the ground they sit on (see the
+ * `tone-*` utilities in sportlab-theme.css): sand on dark, ink on light.
+ */
+const cta = "bg-cta text-on-cta hover:opacity-90";
+const ink = "bg-ink text-white hover:opacity-90";
+const sand = "bg-sand text-ink hover:opacity-90";
+const secondary =
+    "bg-tone-secondary text-tone-on-secondary hover:opacity-90";
+const ghost =
+    "border-tone-strong bg-transparent text-tone-strong hover:bg-tone-strong/10";
+const ghostDark = "border-white bg-transparent text-white hover:bg-white/10";
+const ghostLight = "border-ink bg-transparent text-ink hover:bg-ink/10";
+const link =
+    "type-hp-link text-tone-strong underline decoration-2 underline-offset-4 hover:decoration-[3px]";
+
 export const uiVariants = {
     base: [
-        "inline-flex items-center justify-center",
-        "rounded-full font-semibold transition-all duration-200",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cta/60 focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal",
-        "disabled:opacity-50 disabled:pointer-events-none",
-        "cursor-pointer select-none whitespace-nowrap font-sl-poppins",
+        "inline-flex shrink-0 items-center justify-center gap-1.5",
+        "rounded-pill border border-transparent type-button no-underline",
+        "cursor-pointer select-none whitespace-nowrap transition-[background-color,opacity] duration-200",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+        "disabled:pointer-events-none disabled:opacity-50",
     ].join(" "),
 
     variants: {
-        beige: "bg-sand text-ink hover:bg-[#d8cfbb]",
-        beigeBorder:
-            "border border-sand bg-transparent text-sand hover:bg-sand hover:text-charcoal",
-        black: "bg-charcoal text-warm-white hover:bg-[#1a1713]",
-        blackBorder:
-            "border border-charcoal bg-transparent text-charcoal hover:bg-charcoal hover:text-warm-white",
-        orange: "bg-cta text-warm-white hover:bg-cta-dark",
-        orangeBorder:
-            "border border-cta bg-transparent text-cta hover:bg-cta hover:text-ink",
-        nav: "justify-center !px-0 uppercase tracking-[0.12em] text-warm-white hover:text-sand",
-        footer: "text-sand/70 hover:text-warm-white",
-        inline: "!p-0 font-semibold underline underline-offset-4 decoration-[1.5px]",
-        service: "!h-auto font-semibold leading-normal",
+        cta,
+        ink,
+        sand,
+        secondary,
+        ghost,
+        ghostDark,
+        ghostLight,
+        link,
+
+        // Stored in Payload content (link fields in rich text).
+        orange: cta,
+        orangeBorder: ghost,
+        beige: secondary,
+        beigeBorder: ghost,
+        black: secondary,
+        blackBorder: ghost,
+        inline: link,
+        service: link,
+
+        // Header and footer navigation.
+        nav: "type-hp-nav text-tone-strong no-underline",
+        footer: "text-tone-muted no-underline hover:text-white hover:underline underline-offset-3",
     },
 
     sizes: {
-        sm: "h-9 px-4 text-sm",
-        md: "h-11 px-5 text-base",
-        lg: "h-12 px-6 text-lg",
+        sm: "h-10 px-4",
+        md: "h-[45px] px-space-22",
+        lg: "h-[52px] px-6",
     },
 } as const;
+
+/** Variants that render as text, without the pill base and size. */
+export const textVariants: readonly string[] = [
+    "inline",
+    "link",
+    "service",
+    "nav",
+    "footer",
+];
 
 export type Variant = keyof typeof uiVariants.variants;
 export type Size = keyof typeof uiVariants.sizes;

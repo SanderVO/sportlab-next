@@ -1,3 +1,4 @@
+import { linksField } from "@/fields/blockFields";
 import { defaultLexical } from "@/fields/defaultLexical";
 import type { Field } from "payload";
 
@@ -20,6 +21,10 @@ export const hero: Field = {
             type: "richText",
             editor: defaultLexical,
         },
+        linksField({
+            en: "Up to two buttons under the text. The first is the orange action, the second an outline.",
+            nl: "Maximaal twee knoppen onder de tekst. De eerste is de oranje actie, de tweede een outline.",
+        }),
         {
             label: { en: "Content position", nl: "Content positie" },
             name: "contentPosition",

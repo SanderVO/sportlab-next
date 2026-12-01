@@ -3,6 +3,7 @@ import type { SelectField } from "@payloadcms/plugin-form-builder/types";
 import React from "react";
 import type { Control, FieldErrorsImpl } from "react-hook-form";
 import { Controller } from "react-hook-form";
+import { controlClass } from "../controlClasses";
 import { Error } from "../Error";
 import { Width } from "../Width";
 
@@ -26,9 +27,9 @@ export const Select: React.FC<
         <Width width={width}>
             <Label htmlFor={name}>
                 {label}
-                {required && (
-                    <span className="required">
-                        * <span className="sr-only">(required)</span>
+                {!required && (
+                    <span className="font-normal text-tone-muted">
+                        {" "}(optioneel)
                     </span>
                 )}
             </Label>
@@ -43,11 +44,9 @@ export const Select: React.FC<
                         id={name}
                         value={field.value ?? ""}
                         onChange={(e) => field.onChange(e.target.value)}
-                        className="
-                            w-full rounded-md border border-gray-300
-                            bg-white px-3 py-2 text-sm
-                            focus:outline-none focus:ring-2 focus:ring-blue-500
-                        "
+                        aria-invalid={!!errors[name]}
+                        aria-required={required || undefined}
+                        className={controlClass}
                     >
                         <option value="" disabled>
                             {label}

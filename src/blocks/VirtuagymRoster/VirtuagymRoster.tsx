@@ -22,7 +22,13 @@ export const VirtuagymRosterBlock: React.FC = () => {
     }, []);
 
     return (
-        <div ref={containerRef} style={{ width: "100%", height: "600px" }}>
+        <div
+            ref={containerRef}
+            // The schedule comes from Virtuagym in an iframe, so only its frame follows
+            // the design (.b-week): a card on the ground, 24px inside.
+            className="overflow-hidden rounded-card bg-tone-card p-space-16 md:p-space-24"
+            style={{ width: "100%", minHeight: "600px" }}
+        >
             {shouldLoad && (
                 <iframe
                     title="Sportlab Rooster"

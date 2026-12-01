@@ -99,22 +99,6 @@ export const link = (overrides?: Partial<GroupField>): GroupField => ({
             label: { en: "Label", nl: "Label" },
             required: true,
         },
-        {
-            label: { en: "Label color", nl: "Label kleur" },
-            name: "labelColor",
-            type: "select",
-            defaultValue: "default",
-            admin: {
-                condition: (_, siblingData) => siblingData?.addLabel === true,
-            },
-            options: [
-                { label: { en: "Default", nl: "Standaard" }, value: "default" },
-                { label: { en: "Beige", nl: "Beige" }, value: "beige" },
-                { label: { en: "Orange", nl: "Oranje" }, value: "orange" },
-                { label: { en: "Gray", nl: "Grijs" }, value: "neutral" },
-                { label: { en: "White", nl: "Wit" }, value: "white" },
-            ],
-        },
     ],
     ...overrides,
 });

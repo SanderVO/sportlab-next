@@ -1,53 +1,71 @@
-"use client";
-
-import { Media } from "@/components/Media";
+import { hrefForLink } from "@/components/Header/hrefForLink";
+import { Photo } from "@/components/site/Block";
 import type { InstagramBlock as InstagramBlockProps } from "@/payload-types";
-import { EmblaViewportRefType } from "embla-carousel-react";
-import Link from "next/link";
+import { cn } from "@/utilities/ui";
 import React from "react";
 
-export const InstagramBlockCarousel: React.FC<
-    InstagramBlockProps & { emblaRef: EmblaViewportRefType }
-> = ({ images, emblaRef }) => {
-    const mediaItemContent = (
-        image: NonNullable<InstagramBlockProps["images"]>[number],
-    ) => (
-        <Media
-            size="(max-width: 768px) 300px, 350px"
-            fill
-            htmlElement={null}
-            pictureClassName="h-[400px] w-[300px] md:h-[450px] md:w-[350px] block"
-            imgClassName="object-cover object-top h-full w-full"
+type Image = NonNullable<InstagramBlockProps["images"]>[number];
+
+const Tile = ({ image, index }: { image: Image; index: number }) => {
+    const alt =
+        typeof image.media === "object" && image.media?.alt
+            ? image.media.alt
+            : `post ${index + 1}`;
+    const href =
+        image.enableLink && image.link ? hrefForLink(image.link) : undefined;
+
+    const photo = (
+        <Photo
             resource={image.media}
+            alt=""
+            ratio="1/1"
+            sizes="(max-width: 768px) 33vw, 280px"
         />
     );
 
-    return (
-        <>
-            <div className="w-full h-full overflow-hidden" ref={emblaRef}>
-                <div className="flex flex-row h-full gap-4 md:gap-6">
-                    {images?.map((image, index) => (
-                        <div
-                            key={index}
-                            className="flex flex-row items-center text h-full shrink-0 last:mr-4 md:last:mr-6"
-                        >
-                            <div className="h-full flex flex-col w-full relative">
-                                {image.enableLink && image.link?.url && (
-                                    <Link
-                                        href={image.link.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer nofollow"
-                                    >
-                                        {mediaItemContent(image)}
-                                    </Link>
-                                )}
+    if (!href) return <div>{photo}</div>;
 
-                                {!image.enableLink && mediaItemContent(image)}
-                            </div>
-                        </div>
-                    ))}
-                </div>
+    return (
+        <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            aria-label={`Instagram: ${alt}`}
+            className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        >
+            {photo}
+        </a>
+    );
+};
+
+/** The photo tiles: a grid of six, or (strip) a row that runs to the edge of the screen. */
+export const InstagramBlockCarousel: React.FC<
+    InstagramBlockProps & { strip?: boolean }
+> = ({ images, strip, title }) => {
+    const tiles = (images ?? []).map((image, index) => (
+        <Tile key={image.id ?? index} image={image} index={index} />
+    ));
+
+    if (strip) {
+        return (
+            <div
+                role="region"
+                aria-label={`Instagram ${title}`}
+                tabIndex={0}
+                className={cn(
+                    "grid auto-cols-[200px] grid-flow-col gap-space-16 overflow-x-auto [scrollbar-width:none] md:auto-cols-[280px] [&::-webkit-scrollbar]:hidden",
+                    "pl-(--web-gutter) md:pl-[max(var(--space-32),calc((100%-var(--web-container))/2))]",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+                )}
+            >
+                {tiles}
             </div>
-        </>
+        );
+    }
+
+    return (
+        <div className="grid grid-cols-3 gap-space-8 md:grid-cols-6">
+            {tiles}
+        </div>
     );
 };

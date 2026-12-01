@@ -2,6 +2,7 @@
 
 import RichText from "@/components/RichText";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/utilities/ui";
 import { TURNSTILE_HEADER } from "@/hooks/turnstileHeader";
 import { getClientSideURL } from "@/utilities/getURL";
 import type { Form as FormType } from "@payloadcms/plugin-form-builder/types";
@@ -171,92 +172,121 @@ export const FormBlock: React.FC<
         [router, formID, redirect, confirmationType, token],
     );
 
+    const intro = enableIntro && introContent && (
+        <RichText
+            data={introContent}
+            enableGutter={false}
+            enableProse={false}
+            scale="column"
+        />
+    );
+
+    // The form ("Sportlab page blocks"): the intro on the left, the form in
+    // a card on the right (1 : 1.7), stacked on phones.
     return (
-        <div className="w-full">
-            {enableIntro && introContent && !hasSubmitted && (
-                <RichText
-                    className="mb-8 lg:mb-12"
-                    data={introContent}
-                    enableGutter={false}
-                />
+        <div
+            className={cn(
+                "grid w-full grid-cols-1 items-start gap-space-32",
+                intro && "md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] md:gap-space-60",
             )}
+        >
+            {intro && <div className="flex flex-col gap-space-16">{intro}</div>}
 
             <FormProvider {...formMethods}>
-                {!isLoading &&
-                    hasSubmitted &&
-                    confirmationType === "message" && (
-                        <RichText
-                            data={confirmationMessage}
-                            enableProse={false}
-                        />
+                <div className="rounded-card bg-tone-card p-space-24 md:p-space-32">
+                    {!isLoading &&
+                        hasSubmitted &&
+                        confirmationType === "message" && (
+                            <div role="status">
+                                <RichText
+                                    data={confirmationMessage}
+                                    enableGutter={false}
+                                    enableProse={false}
+                                    scale="column"
+                                />
+                            </div>
+                        )}
+
+                    {error && (
+                        <div
+                            role="alert"
+                            className="type-b-meta mb-space-24 flex items-start gap-space-8 font-semibold text-tone-strong"
+                        >
+                            <b
+                                aria-hidden="true"
+                                className="inline-flex size-5 flex-none items-center justify-center rounded-full bg-tone-secondary text-xs text-tone-on-secondary"
+                            >
+                                !
+                            </b>
+                            <span>
+                                Het versturen is niet gelukt.{" "}
+                                <span className="font-normal">{`(${
+                                    error.status || "500"
+                                }: ${error.message || ""})`}</span>
+                            </span>
+                        </div>
                     )}
 
-                {error && (
-                    <div
-                        role="alert"
-                        className="mb-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
-                    >
-                        <strong className="font-semibold">Fout</strong>
-                        <div className="mt-1">{`${error.status || "500"}: ${
-                            error.message || ""
-                        }`}</div>
-                    </div>
-                )}
-
-                {!hasSubmitted && (
-                    <form id={formID} onSubmit={handleSubmit(onSubmit)}>
-                        <div className="mb-4 last:mb-0">
-                            {formFromProps &&
-                                formFromProps.fields &&
-                                formFromProps.fields?.map((field, index) => {
-                                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                    const Field: React.FC<any> =
-                                        fields?.[
-                                            field.blockType as keyof typeof fields
-                                        ];
-                                    if (Field) {
-                                        return (
-                                            <div
-                                                className="mb-6 last:mb-0"
-                                                key={index}
-                                            >
-                                                <Field
-                                                    form={formFromProps}
-                                                    {...field}
-                                                    required={
-                                                        "required" in field &&
-                                                        field.required === true
-                                                    }
-                                                    {...formMethods}
-                                                    control={control}
-                                                    errors={errors}
-                                                    register={register}
-                                                />
-                                            </div>
-                                        );
-                                    }
-                                    return null;
-                                })}
-                        </div>
-
-                        <Turnstile
-                            siteKey={turnstileSiteKey}
-                            theme="light"
-                            sandbox={process.env.NODE_ENV === "development"}
-                            onVerify={setToken}
-                        />
-
-                        <Button
-                            form={formID}
-                            type="submit"
-                            variant="black"
-                            disabled={!token || isSubmitting}
-                            aria-busy={isSubmitting}
+                    {!hasSubmitted && (
+                        <form
+                            id={formID}
+                            onSubmit={handleSubmit(onSubmit)}
+                            className="grid grid-cols-1 gap-space-16 md:grid-cols-2 md:gap-space-24"
                         >
-                            {isSubmitting ? "Verzenden..." : submitButtonLabel}
-                        </Button>
-                    </form>
-                )}
+                            {formFromProps?.fields?.map((field, index) => {
+                                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                const Field: React.FC<any> =
+                                    fields?.[
+                                        field.blockType as keyof typeof fields
+                                    ];
+
+                                if (!Field) return null;
+
+                                return (
+                                    <Field
+                                        key={index}
+                                        form={formFromProps}
+                                        {...field}
+                                        required={
+                                            "required" in field &&
+                                            field.required === true
+                                        }
+                                        {...formMethods}
+                                        control={control}
+                                        errors={errors}
+                                        register={register}
+                                    />
+                                );
+                            })}
+
+                            <div className="md:col-span-2">
+                                <Turnstile
+                                    siteKey={turnstileSiteKey}
+                                    theme="light"
+                                    sandbox={
+                                        process.env.NODE_ENV === "development"
+                                    }
+                                    onVerify={setToken}
+                                />
+                            </div>
+
+                            <div className="md:col-span-2">
+                                <Button
+                                    form={formID}
+                                    type="submit"
+                                    variant="cta"
+                                    classes="w-full md:w-auto"
+                                    disabled={!token || isSubmitting}
+                                    aria-busy={isSubmitting}
+                                >
+                                    {isSubmitting
+                                        ? "Verzenden..."
+                                        : submitButtonLabel}
+                                </Button>
+                            </div>
+                        </form>
+                    )}
+                </div>
             </FormProvider>
         </div>
     );

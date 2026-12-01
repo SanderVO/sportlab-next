@@ -7,17 +7,43 @@ import { ImageMedia } from "../ImageMedia";
 import type { Props as MediaProps } from "../types";
 
 export const VideoMedia: React.FC<MediaProps> = (props) => {
-    const { fill, onClick, priority, resource, videoClassName } = props;
+    const {
+        fill,
+        onClick,
+        priority,
+        resource,
+        videoClassName,
+        videoToggleClassName,
+    } = props;
 
     const videoRef = useRef<HTMLVideoElement>(null);
     const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
     const [shouldAutoplay, setShouldAutoplay] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [pausedByUser, setPausedByUser] = useState(false);
+    // Moving footage only when the visitor allows it: never with
+    // prefers-reduced-motion or Save-Data. The poster stays instead.
+    const [motionAllowed, setMotionAllowed] = useState(false);
+
+    useEffect(() => {
+        const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const saveData = Boolean(
+            (navigator as Navigator & { connection?: { saveData?: boolean } })
+                .connection?.saveData,
+        );
+
+        const update = () => setMotionAllowed(!query.matches && !saveData);
+
+        update();
+        query.addEventListener("change", update);
+
+        return () => query.removeEventListener("change", update);
+    }, []);
 
     // Priority videos defer their source until the page (including the LCP
     // poster image) has loaded, so the MP4 never competes with it.
     useEffect(() => {
-        if (!priority || shouldLoadVideo) return;
+        if (!motionAllowed || !priority || shouldLoadVideo) return;
 
         let timeoutId: number | undefined;
         let idleId: number | undefined;
@@ -54,10 +80,10 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
                 window.clearTimeout(timeoutId);
             }
         };
-    }, [priority, shouldLoadVideo]);
+    }, [motionAllowed, priority, shouldLoadVideo]);
 
     useEffect(() => {
-        if (priority || shouldLoadVideo) return;
+        if (!motionAllowed || priority || shouldLoadVideo) return;
 
         const node = videoRef.current;
 
@@ -82,7 +108,7 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
         return () => {
             observer.disconnect();
         };
-    }, [priority, shouldLoadVideo]);
+    }, [motionAllowed, priority, shouldLoadVideo]);
 
     useEffect(() => {
         const node = videoRef.current;
@@ -95,7 +121,7 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
             if (!entry) return;
 
             if (entry.isIntersecting) {
-                if (!priority) setShouldLoadVideo(true);
+                if (!priority && motionAllowed) setShouldLoadVideo(true);
                 setShouldAutoplay(true);
 
                 return;
@@ -109,14 +135,15 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
         return () => {
             observer.disconnect();
         };
-    }, [priority]);
+    }, [motionAllowed, priority]);
 
     useEffect(() => {
         const node = videoRef.current;
 
         if (!node) return;
 
-        if (!shouldAutoplay) {
+        // Plays only while in view, never against the visitor's choice.
+        if (!shouldAutoplay || !motionAllowed || pausedByUser) {
             node.pause();
 
             return;
@@ -127,7 +154,7 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
         if (playPromise && typeof playPromise.catch === "function") {
             playPromise.catch(() => {});
         }
-    }, [shouldAutoplay, shouldLoadVideo]);
+    }, [motionAllowed, pausedByUser, shouldAutoplay, shouldLoadVideo]);
 
     if (resource && typeof resource === "object") {
         const { url, poster, thumbnailURL, width, height } = resource;
@@ -196,6 +223,36 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
                             <source src={url} type="video/mp4" />
                         )}
                     </video>
+                )}
+
+                {url && videoToggleClassName && motionAllowed && (
+                    <button
+                        type="button"
+                        className={cn(
+                            "absolute z-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-pill border border-sand/55 bg-ink/55 p-0 text-white transition-colors hover:bg-ink/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warm-white",
+                            videoToggleClassName,
+                        )}
+                        aria-label={
+                            pausedByUser ? "Video afspelen" : "Video pauzeren"
+                        }
+                        onClick={() => setPausedByUser((paused) => !paused)}
+                    >
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 14 14"
+                            aria-hidden="true"
+                        >
+                            {pausedByUser ? (
+                                <path d="M3.5 1.5v11l9-5.5z" fill="currentColor" />
+                            ) : (
+                                <path
+                                    d="M3 1.5h3v11H3zM8 1.5h3v11H8z"
+                                    fill="currentColor"
+                                />
+                            )}
+                        </svg>
+                    </button>
                 )}
             </>
         );

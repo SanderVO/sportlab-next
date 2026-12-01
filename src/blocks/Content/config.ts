@@ -1,3 +1,4 @@
+import { backgroundColorField, eyebrowField, layoutWidthField, linksField, titleStyleField } from "@/fields/blockFields";
 import { defaultLexical } from "@/fields/defaultLexical";
 import type { Block, Field } from "payload";
 
@@ -8,6 +9,10 @@ const columnFields: Field[] = [
         type: "select",
         required: false,
         options: [
+            {
+                label: { en: "Gray", nl: "Grijs" },
+                value: "backgroundPage",
+            },
             {
                 label: { en: "Black", nl: "Zwart" },
                 value: "backgroundDark",
@@ -86,6 +91,40 @@ const columnFields: Field[] = [
         },
     },
     {
+        label: { en: "Sticker", nl: "Sticker" },
+        name: "sticker",
+        type: "text",
+        required: false,
+        admin: {
+            condition: (_data, siblingData) => {
+                return siblingData?.contentPosition !== "contentOnly";
+            },
+            description: {
+                en: "Optional campaign line on the photo, such as \"… to get strong\". Use at most one per page.",
+                nl: "Optionele campagneregel op de foto, zoals \"… to get strong\". Gebruik er maximaal één per pagina.",
+            },
+        },
+    },
+    {
+        label: { en: "Sticker colour", nl: "Stickerkleur" },
+        name: "stickerStyle",
+        type: "select",
+        defaultValue: "ink",
+        required: true,
+        options: [
+            { label: { en: "Black", nl: "Zwart" }, value: "ink" },
+            { label: { en: "Beige", nl: "Beige" }, value: "sand" },
+        ],
+        admin: {
+            condition: (_data, siblingData) => {
+                return (
+                    siblingData?.contentPosition !== "contentOnly" &&
+                    Boolean(siblingData?.sticker)
+                );
+            },
+        },
+    },
+    {
         label: { en: "Content", nl: "Content" },
         name: "richText",
         type: "richText",
@@ -98,27 +137,8 @@ export const Content: Block = {
     slug: "content",
     interfaceName: "ContentBlock",
     fields: [
-        {
-            label: { en: "Background color", nl: "Achtergrondkleur" },
-            name: "backgroundColor",
-            type: "select",
-            defaultValue: "backgroundDark",
-            required: true,
-            options: [
-                {
-                    label: { en: "Black", nl: "Zwart" },
-                    value: "backgroundDark",
-                },
-                {
-                    label: { en: "Beige", nl: "Beige" },
-                    value: "backgroundLight",
-                },
-                {
-                    label: { en: "White", nl: "Wit" },
-                    value: "backgroundWhite",
-                },
-            ],
-        },
+        backgroundColorField(),
+        layoutWidthField,
         {
             label: { en: "Height", nl: "Hoogte" },
             name: "blockHeight",
@@ -140,6 +160,8 @@ export const Content: Block = {
                     { en: "Fixed uses the default block height. Automatic adjusts the height to the content.", nl: "Vast gebruikt de standaard blokhoogte. Automatisch past de hoogte aan op de inhoud." },
             },
         },
+        eyebrowField,
+        titleStyleField,
         {
             label: { en: "Title", nl: "Titel" },
             name: "title",
@@ -161,6 +183,10 @@ export const Content: Block = {
                     { en: "Optional: add an introduction above the columns. Leave empty if you don't want an introduction.", nl: "Optioneel: Voeg een introductie toe boven de kolommen. Laat leeg als je geen introductie wilt." },
             },
         },
+        linksField({
+            en: "Optional: up to two links next to the title (e.g. \"Bekijk de tarieven →\").",
+            nl: "Optioneel: maximaal twee links naast de titel (bijv. \"Bekijk de tarieven →\").",
+        }),
         {
             label: { en: "Columns", nl: "Kolommen" },
             name: "columns",

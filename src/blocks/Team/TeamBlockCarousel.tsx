@@ -1,141 +1,96 @@
 "use client";
 
+import { BlockTitle, Eyebrow } from "@/components/site/Block";
+import { SnapCarousel } from "@/components/site/SnapCarousel";
 import type { User } from "@/payload-types";
+import React from "react";
+import { TeamBlockCarouselItem } from "./TeamBlockCarouselItem";
 
 // Only the fields the cards render; the server query selects exactly these.
 export type TeamMember = Pick<
     User,
     "id" | "name" | "slug" | "subtitle" | "about" | "avatar"
 >;
-import { cn } from "@/utilities/ui";
-import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { TeamBlockCarouselItem } from "./TeamBlockCarouselItem";
 
 interface Props {
+    eyebrow?: string | null;
+    title: string;
+    titleStyle?: "display" | "warm" | null;
+    description?: string | null;
     type: string;
-    backgroundColor: string;
     users: TeamMember[];
+    /** The block's optional link ("Leer het team kennen →"). */
+    link?: React.ReactNode;
 }
 
+/**
+ * The Team block ("Sportlab page blocks"): eyebrow and title, the
+ * description, link and arrows beside it, then the coaches. Carousel: 4 per
+ * view with 4:5 photos. Grid: 6 per row with 3:4 photos.
+ */
 export const TeamBlockCarousel: React.FC<Props> = ({
+    eyebrow,
+    title,
+    titleStyle,
+    description,
     type,
-    backgroundColor,
     users,
+    link,
 }: Props) => {
-    const [emblaRef, emblaApi] = useEmblaCarousel({
-        loop: true,
-        align: "start",
-        containScroll: "trimSnaps",
-        active: type === "carousel",
-    });
-
-    const [showInfo, setShowInfo] = useState<{ [key: number]: boolean }>({});
-    const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-    const hideInfo = () => setShowInfo({});
-
-    useEffect(() => {
-        const handlePointerDown = (e: PointerEvent) => {
-            if (e.pointerType !== "touch") return;
-
-            const target = e.target;
-            if (
-                target instanceof Element &&
-                target.closest("[data-team-card-cta='true']")
-            ) {
-                return;
-            }
-
-            const tappedIndex = cardRefs.current.findIndex((ref) =>
-                ref?.contains(e.target as Node),
-            );
-            if (tappedIndex >= 0) {
-                setShowInfo((prev) => ({ [tappedIndex]: !prev[tappedIndex] }));
-            } else {
-                setShowInfo({});
-            }
-        };
-        document.addEventListener("pointerdown", handlePointerDown);
-        return () =>
-            document.removeEventListener("pointerdown", handlePointerDown);
-    }, []);
-
-    const teamItemContent = () => (
+    const carousel = type === "carousel";
+    const head = (
         <>
-            {users &&
-                users.map((user: TeamMember, index: number) => (
-                    <div
-                        key={index}
-                        ref={(el) => {
-                            cardRefs.current[index] = el;
-                        }}
-                        className={cn(
-                            type === "carousel" &&
-                                "flex flex-row items-center text h-full shrink-0 w-[300px] sm:w-[370px] last:mr-4 md:last:mr-6",
-                        )}
-                    >
-                        <TeamBlockCarouselItem
-                            showInfo={showInfo[index]}
-                            onShow={() => setShowInfo({ [index]: true })}
-                            onHide={hideInfo}
-                            backgroundColor={backgroundColor}
-                            user={user}
-                        />
-                    </div>
-                ))}
+            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+            <BlockTitle style={titleStyle}>{title}</BlockTitle>
         </>
     );
+    const aside =
+        description || link ? (
+            <>
+                {description && (
+                    <p className="type-b-small m-0 text-tone-body">
+                        {description}
+                    </p>
+                )}
+                {link}
+            </>
+        ) : undefined;
+
+    const cards = users.map((user) => (
+        <TeamBlockCarouselItem key={user.id} user={user} compact={!carousel} />
+    ));
+
+    if (carousel) {
+        return (
+            <SnapCarousel
+                label={`${title}: het team van Sportlab`}
+                layout="four"
+                noun="coaches"
+                head={head}
+                aside={aside}
+                asideAlign="start"
+            >
+                {cards}
+            </SnapCarousel>
+        );
+    }
 
     return (
         <>
-            {type === "carousel" && (
-                <div className="flex flex-col gap-6 w-full">
-                    <div
-                        className="w-full overflow-hidden h-full"
-                        ref={emblaRef}
-                    >
-                        <div className="flex flex-row h-full gap-4 md:gap-6">
-                            {teamItemContent()}
-                        </div>
-                    </div>
-
-                    <div className="hidden md:flex flex-row gap-6 items-center justify-center">
-                        <div
-                            className={cn(
-                                "flex justify-center items-center w-14 h-14 rounded-full cursor-pointer",
-                                backgroundColor === "backgroundDark"
-                                    ? "bg-sand text-background"
-                                    : "bg-background text-sand",
-                            )}
-                            onClick={() => emblaApi?.scrollPrev()}
-                        >
-                            <ArrowLeftIcon width={32} height={32} />
-                        </div>
-
-                        <div
-                            className={cn(
-                                "flex justify-center items-center w-14 h-14 rounded-full cursor-pointer",
-                                backgroundColor === "backgroundDark"
-                                    ? "bg-sand text-background"
-                                    : "bg-background text-sand",
-                            )}
-                            onClick={() => emblaApi?.scrollNext()}
-                        >
-                            <ArrowRightIcon width={32} height={32} />
-                        </div>
-                    </div>
+            <div className="mb-space-32 flex flex-wrap items-end justify-between gap-space-24 md:mb-space-60">
+                <div className="flex max-w-[760px] flex-col items-start gap-space-16">
+                    {head}
                 </div>
-            )}
-
-            {type === "grid" && (
-                <div className="w-full overflow-hidden h-full">
-                    <div className="h-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
-                        {teamItemContent()}
+                {aside && (
+                    <div className="flex max-w-[380px] flex-col items-start gap-space-16">
+                        {aside}
                     </div>
-                </div>
-            )}
+                )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-space-16 md:grid-cols-3 lg:grid-cols-6">
+                {cards}
+            </div>
         </>
     );
 };

@@ -2,14 +2,15 @@
 
 import type { Header } from "@/payload-types";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "../ui/Button";
-import { CMSLink } from "../ui/Link";
+import { NavLink } from "./NavLink";
 
 type DropdownMenuProps = {
     hiddenItems: NonNullable<Header["navItems"]>;
+    linkClassName: string;
 };
 
-export function DropdownMenu({ hiddenItems }: DropdownMenuProps) {
+/** "Meer": the nav items that are not initially visible, in a charcoal band under the header. */
+export function DropdownMenu({ hiddenItems, linkClassName }: DropdownMenuProps) {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [dropdownTop, setDropdownTop] = useState<number | null>(null);
     const triggerRef = useRef<HTMLDivElement>(null);
@@ -109,9 +110,8 @@ export function DropdownMenu({ hiddenItems }: DropdownMenuProps) {
                 }
             }}
         >
-            <Button
-                variant="nav"
-                size="md"
+            <button
+                className={`${linkClassName} inline-flex cursor-pointer items-center gap-1.5 bg-transparent`}
                 onClick={() => {
                     if (isDropdownOpen) {
                         closeDropdown();
@@ -125,24 +125,39 @@ export function DropdownMenu({ hiddenItems }: DropdownMenuProps) {
                 aria-haspopup="true"
             >
                 Meer
-            </Button>
+                <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    aria-hidden="true"
+                    className={isDropdownOpen ? "rotate-180" : undefined}
+                >
+                    <path
+                        d="M2.5 4.5 6 8l3.5-3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                </svg>
+            </button>
 
             {isDropdownOpen && dropdownTop !== null && (
                 <div
-                    className="fixed inset-x-0 z-50 bg-charcoal/95 py-4 backdrop-blur-sm"
+                    className="tone-chrome fixed inset-x-0 z-50 border-t border-line-panel bg-charcoal py-4"
                     style={{ top: dropdownTop }}
                     onMouseEnter={openDropdown}
                     onMouseLeave={scheduleCloseDropdown}
                 >
-                    <div className="container mx-auto flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
+                    <div className="hp-wrap flex flex-wrap items-center justify-end gap-x-7 gap-y-3">
                         {hiddenItems.map(({ link }, index: number) => (
-                            <div key={index} onClick={closeDropdown}>
-                                <CMSLink
-                                    {...link}
-                                    variant="nav"
-                                    className="flex w-full shrink-0 items-center justify-center uppercase font-semibold"
-                                />
-                            </div>
+                            <NavLink
+                                key={index}
+                                link={link}
+                                className={linkClassName}
+                                onClick={closeDropdown}
+                            />
                         ))}
                     </div>
                 </div>

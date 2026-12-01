@@ -1,4 +1,4 @@
-import { Size, uiVariants, Variant } from "@/lib/ui/variants";
+import { Size, textVariants, uiVariants, Variant } from "@/lib/ui/variants";
 import { cn } from "@/utilities/ui";
 import Link from "next/link";
 
@@ -10,6 +10,36 @@ export type ButtonProps = {
     classes?: string;
     children?: React.ReactNode;
 };
+
+const isValidUrl = (url?: string | null): url is string =>
+    !!url &&
+    (url.startsWith("/") ||
+        url.startsWith("#") ||
+        url.startsWith("mailto:") ||
+        url.startsWith("tel:") ||
+        (() => {
+            try {
+                return new URL(url).hostname.length > 0;
+            } catch {
+                return false;
+            }
+        })());
+
+export const buttonClasses = (
+    variant: Variant = "ink",
+    size: Size = "md",
+    classes?: string,
+) =>
+    cn(
+        !textVariants.includes(variant) && [
+            uiVariants.base,
+            uiVariants.sizes[size],
+        ],
+        textVariants.includes(variant) &&
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+        uiVariants.variants[variant] ?? uiVariants.variants.ink,
+        classes,
+    );
 
 export const Button: React.FC<
     ButtonProps & React.ButtonHTMLAttributes<HTMLButtonElement>
@@ -24,30 +54,11 @@ export const Button: React.FC<
         ...buttonProps
     } = props;
 
-    const isValidUrl =
-        !!url &&
-        (url.startsWith("/") ||
-            url.startsWith("#") ||
-            (() => {
-                try {
-                    const parsed = new URL(url);
-                    return parsed.hostname.length > 0;
-                } catch {
-                    return false;
-                }
-            })());
+    const className = buttonClasses(variant, size, classes);
 
-    if (!isValidUrl) {
+    if (!isValidUrl(url)) {
         return (
-            <button
-                {...buttonProps}
-                className={cn(
-                    uiVariants.base,
-                    uiVariants.variants[variant],
-                    uiVariants.sizes[size],
-                    classes,
-                )}
-            >
+            <button {...buttonProps} className={className}>
                 {children}
             </button>
         );
@@ -58,17 +69,7 @@ export const Button: React.FC<
         : {};
 
     return (
-        <Link
-            className={cn(
-                !["inline", "nav", "footer"].includes(variant) &&
-                    uiVariants.base,
-                uiVariants.variants[variant],
-                uiVariants.sizes[size],
-                classes,
-            )}
-            href={url!}
-            {...newTabProps}
-        >
+        <Link className={className} href={url} {...newTabProps}>
             {children}
         </Link>
     );

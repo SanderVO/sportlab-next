@@ -1,3 +1,4 @@
+import { backgroundColorField, eyebrowField, titleStyleField } from "@/fields/blockFields";
 import type { Block } from "payload";
 
 export const EventTimeline: Block = {
@@ -8,27 +9,9 @@ export const EventTimeline: Block = {
         plural: { en: "Event timelines", nl: "Evenementen tijdlijnen" },
     },
     fields: [
-        {
-            label: { en: "Background color", nl: "Achtergrondkleur" },
-            name: "backgroundColor",
-            type: "select",
-            defaultValue: "backgroundWhite",
-            required: true,
-            options: [
-                {
-                    label: { en: "Black", nl: "Zwart" },
-                    value: "backgroundDark",
-                },
-                {
-                    label: { en: "Beige", nl: "Beige" },
-                    value: "backgroundLight",
-                },
-                {
-                    label: { en: "White", nl: "Wit" },
-                    value: "backgroundWhite",
-                },
-            ],
-        },
+        backgroundColorField("backgroundWhite"),
+        eyebrowField,
+        titleStyleField,
         {
             label: { en: "Title", nl: "Titel" },
             name: "title",

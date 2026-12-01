@@ -1,5 +1,4 @@
-import { Media } from "@/components/Media";
-import type { Header, WhatsApp } from "@/payload-types";
+import type { Header, Organization, WhatsApp } from "@/payload-types";
 import { getCachedGlobal } from "@/utilities/getGlobals";
 import Link from "next/link";
 import { WhatsappButton } from "../WhatsApp/WhatsappButton";
@@ -7,6 +6,11 @@ import HamburgerMenu from "./HamburgerMenu";
 import { HeaderNav } from "./HeaderNav";
 import { ScrollHeader } from "./ScrollHeader";
 
+/**
+ * SiteChrome header: the typeset SPORTLAB wordmark, the nav and the one orange
+ * button ("Gratis proefles", the WhatsApp link). Below lg the nav and the
+ * button collapse into the "Menu" sheet; the button stays until sm.
+ */
 export async function Header() {
     const headerData: Header = (await getCachedGlobal("header", 1)) as Header;
 
@@ -15,38 +19,52 @@ export async function Header() {
         1,
     )) as WhatsApp;
 
+    const organization = (await getCachedGlobal(
+        "organization",
+        1,
+    )) as Organization;
+
     const navItems = headerData?.navItems || [];
 
     return (
         <ScrollHeader>
-            <div className="container mx-auto flex flex-row justify-between items-center">
-                <Link href="/" className="flex items-center shrink-0">
-                    <Media
-                        resource={headerData?.headerLogo}
-                        loading="eager"
-                        htmlElement={null}
-                        size="(max-width: 1024px) 150px, 200px"
-                        pictureClassName="h-8 w-[150px] lg:h-10 lg:w-[200px] relative"
-                        imgClassName="h-full"
-                        imgWidth={200}
-                        imgHeight={50}
-                    />
+            <div className="hp-wrap flex h-[88px] items-center justify-between gap-6">
+                <Link
+                    href="/"
+                    aria-label="Sportlab Groningen, naar de homepage"
+                    className="type-hp-wordmark shrink-0 text-white no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+                >
+                    SPORTLAB
                 </Link>
 
                 <HeaderNav navItems={navItems} />
 
-                {whatsappData?.phoneNumber && (
-                    <div className="hidden xl:block">
-                        <WhatsappButton {...whatsappData} />
-                    </div>
-                )}
-
-                <div className="flex flex-row items-center gap-4 lg:gap-8 xl:hidden">
+                <div className="flex items-center gap-3">
                     {whatsappData?.phoneNumber && (
-                        <WhatsappButton {...whatsappData} />
+                        <WhatsappButton
+                            {...whatsappData}
+                            className="max-sm:hidden"
+                        />
                     )}
 
-                    <HamburgerMenu navItems={headerData.navItems} />
+                    <HamburgerMenu
+                        navItems={navItems}
+                        telephone={organization?.contactPoint?.telephone}
+                        cta={
+                            whatsappData?.phoneNumber ? (
+                                <WhatsappButton
+                                    {...whatsappData}
+                                    size="lg"
+                                    label={
+                                        <>
+                                            {whatsappData.buttonText}
+                                            <span aria-hidden="true">→</span>
+                                        </>
+                                    }
+                                />
+                            ) : undefined
+                        }
+                    />
                 </div>
             </div>
         </ScrollHeader>

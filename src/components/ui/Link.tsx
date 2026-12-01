@@ -1,12 +1,14 @@
 import { Size, Variant } from "@/lib/ui/variants";
 import { Page, Post, User } from "@/payload-types";
+import { hrefForLink } from "../Header/hrefForLink";
 import { Button } from "./Button";
 
+// Label colours stored in Payload, mapped to the ground's text tokens. Orange
+// is only for buttons, so an orange label keeps the ground's own colour.
 const labelColorClasses: Record<string, string> = {
-    beige: "text-sand",
-    orange: "text-cta",
-    neutral: "text-neutral-400",
-    white: "text-warm-white",
+    beige: "text-tone-hl",
+    neutral: "text-tone-muted",
+    white: "text-tone-strong",
 };
 
 export type LinkProps = {
@@ -39,26 +41,7 @@ export const CMSLink: React.FC<LinkProps> = (props) => {
         children,
     } = props;
 
-    const rawHref =
-        type === "reference" &&
-        typeof reference?.value === "object" &&
-        reference.value.slug
-            ? `${
-                  reference?.relationTo !== "pages"
-                      ? `/${reference?.relationTo === "users" ? "team" : reference?.relationTo}`
-                      : ""
-              }/${reference.value.slug}`
-            : url;
-
-    // Ensure custom URLs always have a protocol so Next.js doesn't treat
-    // them as relative paths (e.g. "example.com" → "https://example.com").
-    const href =
-        type === "custom" &&
-        rawHref &&
-        !/^[a-zA-Z][a-zA-Z0-9+\-.]*:/.test(rawHref) &&
-        !rawHref.startsWith("/")
-            ? `https://${rawHref}`
-            : rawHref;
+    const href = hrefForLink({ reference, type, url });
 
     const labelNode =
         label && !children ? (

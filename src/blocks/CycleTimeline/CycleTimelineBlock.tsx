@@ -1,247 +1,200 @@
-"use client";
-
-import { Media } from "@/components/Media";
 import RichText from "@/components/RichText";
+import { BlockTitle, Eyebrow, Photo, Wrap } from "@/components/site/Block";
 import type { CycleTimelineBlock as CycleTimelineBlockProps } from "@/payload-types";
 import { cn } from "@/utilities/ui";
-import useEmblaCarousel from "embla-carousel-react";
-import React, { useEffect, useState } from "react";
+import React from "react";
 
-export const CycleTimelineBlock: React.FC<CycleTimelineBlockProps> = (
-    props,
-) => {
-    const { title, subtitle, stages, footerText } = props;
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [isUserInteracting, setIsUserInteracting] = useState(false);
-    const [isPageVisible, setIsPageVisible] = useState(true);
+type Stage = CycleTimelineBlockProps["stages"][number];
 
-    // Restart at the first stage when the stage count changes (state adjusted during render).
-    const stageCount = stages?.length;
-    const [previousStageCount, setPreviousStageCount] = useState(stageCount);
+/** "Week 3–6" → 4 weeks, "Week 9" → 1. Falls back to 1 when there is no number. */
+const weeksIn = (label: string) => {
+    const numbers = label.match(/\d+/g)?.map(Number) ?? [];
 
-    if (previousStageCount !== stageCount) {
-        setPreviousStageCount(stageCount);
-        setActiveIndex(0);
+    if (numbers.length >= 2) {
+        return Math.max(1, numbers[numbers.length - 1] - numbers[0] + 1);
     }
-    const [emblaRef, emblaApi] = useEmblaCarousel({
-        loop: true,
-        align: "start",
-        containScroll: "trimSnaps",
-        active: true,
-    });
 
-    useEffect(() => {
-        if (!emblaApi) return;
+    return 1;
+};
 
-        const updateActiveIndex = () => {
-            setActiveIndex(emblaApi.selectedScrollSnap());
-        };
+const DAY = 24 * 60 * 60 * 1000;
 
-        updateActiveIndex();
-        emblaApi.on("select", updateActiveIndex);
-        emblaApi.on("reInit", updateActiveIndex);
+/**
+ * The phase that runs today: weeks since the start date, wrapped around the
+ * cycle's length, matched to each phase's weeks. Null without a start date or
+ * before it.
+ */
+const currentPhase = (startDate: string | null | undefined, weeks: number[]) => {
+    if (!startDate || weeks.length === 0) return null;
 
-        return () => {
-            emblaApi.off("select", updateActiveIndex);
-            emblaApi.off("reInit", updateActiveIndex);
-        };
-    }, [emblaApi]);
+    const start = new Date(startDate);
+    if (Number.isNaN(start.getTime())) return null;
 
-    useEffect(() => {
-        const handleVisibilityChange = () => {
-            setIsPageVisible(!document.hidden);
-        };
+    const days = Math.floor((Date.now() - start.getTime()) / DAY);
+    if (days < 0) return null;
 
-        handleVisibilityChange();
-        document.addEventListener("visibilitychange", handleVisibilityChange);
+    const total = weeks.reduce((sum, n) => sum + n, 0);
+    let week = Math.floor(days / 7) % total;
 
-        return () => {
-            document.removeEventListener(
-                "visibilitychange",
-                handleVisibilityChange,
-            );
-        };
-    }, []);
+    for (let index = 0; index < weeks.length; index++) {
+        if (week < weeks[index]) return index;
+        week -= weeks[index];
+    }
 
-    useEffect(() => {
-        if (!emblaApi) return;
+    return null;
+};
 
-        const handlePointerDown = () => {
-            setIsUserInteracting(true);
-        };
+/**
+ * The Cycle timeline block ("Sportlab page blocks"): eyebrow and title with
+ * the lead beside it, then the phases, then the footer line with its button.
+ * Without photos the phases share one bar, each as wide as its weeks (a list
+ * on phones); with photos each phase is a card. Never auto-advances. With a
+ * start date the current phase is highlighted: a full bar, or "Nu" in the card.
+ */
+export const CycleTimelineBlock: React.FC<
+    CycleTimelineBlockProps & { panel?: boolean }
+> = (props) => {
+    const {
+        eyebrow,
+        title,
+        titleStyle,
+        subtitle,
+        stages,
+        showImages,
+        startDate,
+        footerText,
+        footerContent,
+        panel,
+    } = props;
 
-        const handleSettle = () => {
-            setIsUserInteracting(false);
-        };
-
-        emblaApi.on("pointerDown", handlePointerDown);
-        emblaApi.on("settle", handleSettle);
-
-        return () => {
-            emblaApi.off("pointerDown", handlePointerDown);
-            emblaApi.off("settle", handleSettle);
-        };
-    }, [emblaApi]);
-
-    useEffect(() => {
-        const count = stages?.length ?? 0;
-
-        if (count <= 1 || isUserInteracting || !isPageVisible) return;
-
-        const intervalId = window.setInterval(() => {
-            if (emblaApi) {
-                emblaApi.scrollNext();
-                return;
-            }
-
-            setActiveIndex((previousIndex) => (previousIndex + 1) % count);
-        }, 5000);
-
-        return () => {
-            window.clearInterval(intervalId);
-        };
-    }, [emblaApi, isPageVisible, isUserInteracting, stages?.length]);
+    const weeks = stages?.map((stage) => weeksIn(stage.weekLabel)) ?? [];
+    const totalWeeks = weeks.reduce((sum, n) => sum + n, 0) || 1;
+    const now = currentPhase(startDate, weeks);
 
     return (
-        <div className="container m-auto py-14 lg:py-20">
-            <div className="w-full">
-                <h2 className="font-sl-montserrat text-3xl md:text-5xl font-bold leading-tight text-inherit">
-                    {title}
-                </h2>
+        <Wrap panel={panel}>
+            <div className="mb-space-32 grid grid-cols-1 items-end gap-space-24 md:mb-space-60 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-space-60">
+                <div className="flex flex-col items-start gap-space-16">
+                    {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+                    <BlockTitle style={titleStyle} size="display-l">
+                        {title}
+                    </BlockTitle>
+                </div>
 
                 {subtitle && (
-                    <p className="mt-4 max-w-3xl text-base md:text-lg text-inherit/85">
-                        {subtitle}
-                    </p>
-                )}
-
-                <div className="mt-10 md:hidden">
-                    <div
-                        className="w-full overflow-hidden"
-                        ref={emblaRef}
-                        onPointerUp={() => setIsUserInteracting(false)}
-                        onPointerCancel={() => setIsUserInteracting(false)}
-                    >
-                        <div className="flex flex-row -mx-2 items-stretch">
-                            {stages?.map((stage, index) => (
-                                <div
-                                    key={
-                                        stage.id ||
-                                        `${stage.weekLabel}-${stage.phaseTitle}`
-                                    }
-                                    className="min-w-0 w-[88%] shrink-0 px-2"
-                                >
-                                    <article
-                                        className={cn(
-                                            "flex h-full flex-col overflow-hidden rounded-sm border border-current/20 bg-current/5 transition-colors duration-500",
-                                            index === activeIndex &&
-                                                "border-cta/80 bg-cta/10",
-                                        )}
-                                    >
-                                        {stage.image && (
-                                            <div className="relative aspect-4/3 w-full">
-                                                <Media
-                                                    fill
-                                                    size="(max-width: 768px) 88vw, (max-width: 1366px) 50vw, 20vw"
-                                                    resource={stage.image}
-                                                    imgClassName="object-cover"
-                                                />
-                                            </div>
-                                        )}
-
-                                        <div className="flex flex-1 flex-col p-5">
-                                            <p className="font-sl-archivo text-xs tracking-[0.14em] uppercase text-cta">
-                                                {stage.weekLabel}
-                                            </p>
-
-                                            <h3 className="mt-2 font-sl-bebas text-3xl leading-none uppercase">
-                                                {stage.phaseTitle}
-                                            </h3>
-
-                                            <p className="mt-3 text-sm leading-relaxed text-inherit/85">
-                                                {stage.description}
-                                            </p>
-                                        </div>
-                                    </article>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-center gap-2">
-                        {stages?.map((stage, index) => (
-                            <button
-                                key={stage.id || `${stage.weekLabel}-${index}`}
-                                type="button"
-                                aria-label={`Ga naar fase ${index + 1}`}
-                                aria-current={index === activeIndex}
-                                className={cn(
-                                    "h-2 rounded-full transition-all duration-300",
-                                    index === activeIndex
-                                        ? "w-8 bg-cta"
-                                        : "w-2 bg-current/30",
-                                )}
-                                onClick={() => emblaApi?.scrollTo(index)}
-                            />
-                        ))}
-                    </div>
-                </div>
-
-                <div className="mt-10 hidden grid-cols-1 gap-5 md:grid md:grid-cols-2 xl:grid-cols-5">
-                    {stages?.map((stage, index) => (
-                        <article
-                            key={
-                                stage.id ||
-                                `${stage.weekLabel}-${stage.phaseTitle}`
-                            }
-                            className={cn(
-                                "flex flex-col overflow-hidden rounded-sm border border-current/20 bg-current/5 transition-colors duration-500",
-                                index === activeIndex &&
-                                    "border-cta/80 bg-cta/10",
-                            )}
-                        >
-                            {stage.image && (
-                                <div className="relative aspect-4/3 w-full">
-                                    <Media
-                                        fill
-                                        size="(max-width: 768px) 88vw, (max-width: 1366px) 50vw, 20vw"
-                                        resource={stage.image}
-                                        imgClassName="object-cover"
-                                    />
-                                </div>
-                            )}
-
-                            <div className="flex flex-1 flex-col p-5">
-                                <p className="font-sl-archivo text-xs tracking-[0.14em] uppercase text-cta">
-                                    {stage.weekLabel}
-                                </p>
-
-                                <h3 className="mt-2 font-sl-bebas text-3xl leading-none uppercase">
-                                    {stage.phaseTitle}
-                                </h3>
-
-                                <p className="mt-3 text-sm leading-relaxed text-inherit/85">
-                                    {stage.description}
-                                </p>
-                            </div>
-                        </article>
-                    ))}
-                </div>
-
-                {footerText && (
-                    <p className="mt-8 text-sm md:text-base text-gray-400">
-                        {footerText}
-                    </p>
-                )}
-
-                {props.footerContent && (
-                    <RichText
-                        data={props.footerContent}
-                        enableGutter={false}
-                        className={cn(!footerText && "mt-8")}
-                    />
+                    <p className="type-b-lead m-0 text-tone-body">{subtitle}</p>
                 )}
             </div>
-        </div>
+
+            {stages && stages.length > 0 && showImages && (
+                <ol
+                    aria-label="De cyclus in fases"
+                    className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 md:grid-cols-2 lg:grid-cols-5"
+                >
+                    {stages.map((stage: Stage, index) => (
+                        <li
+                            key={stage.id || `${stage.weekLabel}-${index}`}
+                            aria-current={index === now ? "step" : undefined}
+                            className="flex flex-row items-center gap-space-16 rounded-card bg-tone-card p-3 md:flex-col md:items-stretch md:pb-space-24"
+                        >
+                            <Photo
+                                resource={stage.image}
+                                ratio="4/3"
+                                className="max-md:aspect-square max-md:w-24 max-md:flex-none"
+                                sizes="(max-width: 768px) 96px, (max-width: 1024px) 50vw, 230px"
+                            />
+                            <div className="flex min-w-0 flex-col gap-space-8 md:px-3">
+                                <span className="type-b-eb text-tone-eyebrow">
+                                    {index === now && (
+                                        <span className="text-tone-strong">
+                                            Nu ·{" "}
+                                        </span>
+                                    )}
+                                    {stage.weekLabel}
+                                </span>
+                                <b className="type-b-display-s font-normal text-tone-strong">
+                                    {stage.phaseTitle}
+                                </b>
+                                {stage.description && (
+                                    <span className="type-b-small text-tone-muted">
+                                        {stage.description}
+                                    </span>
+                                )}
+                            </div>
+                        </li>
+                    ))}
+                </ol>
+            )}
+
+            {stages && stages.length > 0 && !showImages && (
+                <ol
+                    aria-label="De cyclus in fases"
+                    className="m-0 grid list-none grid-cols-1 gap-0 p-0 md:grid-cols-5 md:gap-space-8 lg:grid-cols-(--weeks)"
+                    style={
+                        {
+                            "--weeks": `repeat(${totalWeeks}, minmax(0, 1fr))`,
+                        } as React.CSSProperties
+                    }
+                >
+                    {stages.map((stage: Stage, index) => (
+                        <li
+                            key={stage.id || `${stage.weekLabel}-${index}`}
+                            aria-current={index === now ? "step" : undefined}
+                            className="grid min-w-0 grid-cols-[10px_112px_minmax(0,1fr)] gap-x-space-16 gap-y-1 pb-space-16 md:flex md:flex-col md:gap-space-8 md:pr-space-16 md:pb-0 lg:col-span-(--span)"
+                            style={
+                                {
+                                    "--span": `span ${weeks[index]} / span ${weeks[index]}`,
+                                } as React.CSSProperties
+                            }
+                        >
+                            <span
+                                aria-hidden="true"
+                                className={cn(
+                                    "row-span-2 min-h-12 w-2.5 rounded-pill md:mb-space-8 md:h-2.5 md:min-h-0 md:w-auto",
+                                    index === now
+                                        ? "bg-tone-strong in-[.tone-dark]:bg-sand"
+                                        : "bg-tone-line in-[.tone-dark]:bg-sand/28",
+                                )}
+                            />
+                            <span className="type-b-eb row-span-2 pt-1 text-tone-eyebrow md:pt-0">
+                                {stage.weekLabel}
+                                {index === now && (
+                                    <span className="sr-only"> (nu bezig)</span>
+                                )}
+                            </span>
+                            <b className="type-b-display-s font-normal text-tone-strong">
+                                {stage.phaseTitle}
+                            </b>
+                            {stage.description && (
+                                <span className="type-b-small col-start-3 text-tone-muted">
+                                    {stage.description}
+                                </span>
+                            )}
+                        </li>
+                    ))}
+                </ol>
+            )}
+
+            {(footerText || footerContent) && (
+                <div className="mt-space-32 flex flex-wrap items-center justify-between gap-space-24 border-t border-tone-line pt-space-24 md:mt-space-60 md:pt-space-32">
+                    {footerText && (
+                        <p className="type-b-body m-0 font-semibold text-tone-strong">
+                            {footerText}
+                        </p>
+                    )}
+                    {footerContent && (
+                        <RichText
+                            data={footerContent}
+                            enableGutter={false}
+                            enableProse={false}
+                            className={cn(
+                                "max-md:w-full max-md:[&_a]:w-full",
+                                !footerText && "md:ml-auto",
+                            )}
+                        />
+                    )}
+                </div>
+            )}
+        </Wrap>
     );
 };

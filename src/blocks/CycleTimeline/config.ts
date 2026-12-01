@@ -1,3 +1,4 @@
+import { backgroundColorField, eyebrowField, layoutWidthField, titleStyleField } from "@/fields/blockFields";
 import { defaultLexical } from "@/fields/defaultLexical";
 import type { Block, Field } from "payload";
 
@@ -37,27 +38,10 @@ export const CycleTimeline: Block = {
         plural: { en: "Cycle timelines", nl: "Cycle timelines" },
     },
     fields: [
-        {
-            label: { en: "Background color", nl: "Achtergrondkleur" },
-            name: "backgroundColor",
-            type: "select",
-            defaultValue: "backgroundDark",
-            required: true,
-            options: [
-                {
-                    label: { en: "Black", nl: "Zwart" },
-                    value: "backgroundDark",
-                },
-                {
-                    label: { en: "Beige", nl: "Beige" },
-                    value: "backgroundLight",
-                },
-                {
-                    label: { en: "White", nl: "Wit" },
-                    value: "backgroundWhite",
-                },
-            ],
-        },
+        backgroundColorField("backgroundDark"),
+        layoutWidthField,
+        eyebrowField,
+        titleStyleField,
         {
             label: { en: "Title", nl: "Titel" },
             name: "title",
@@ -69,6 +53,34 @@ export const CycleTimeline: Block = {
             name: "subtitle",
             type: "text",
             required: false,
+        },
+        {
+            label: { en: "Show phase photos", nl: "Toon foto's bij de fases" },
+            name: "showImages",
+            type: "checkbox",
+            defaultValue: false,
+            admin: {
+                description: {
+                    en: "Off: the phases as one bar. On: a card with a photo per phase.",
+                    nl: "Uit: de fases als één balk. Aan: een kaart met foto per fase.",
+                },
+            },
+        },
+        {
+            label: { en: "Cycle start date", nl: "Startdatum cyclus" },
+            name: "startDate",
+            type: "date",
+            required: false,
+            admin: {
+                date: {
+                    pickerAppearance: "dayOnly",
+                    displayFormat: "d MMMM yyyy",
+                },
+                description: {
+                    en: "The first day of week 1. The cycle repeats after its last phase, and the current phase is highlighted. Empty: no phase is highlighted.",
+                    nl: "De eerste dag van week 1. De cyclus begint opnieuw na de laatste fase en de huidige fase wordt uitgelicht. Leeg: geen fase uitgelicht.",
+                },
+            },
         },
         {
             label: { en: "Phases", nl: "Fases" },

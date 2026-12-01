@@ -35,15 +35,19 @@ This repository's styling follows the **One More Reason** design system for Spor
 - The current timer station is a `sand` fill.
 - If content doesn't fit, split it over pages or columns instead of shrinking the type.
 
+### Website layer
+
+The page blocks follow the **"Sportlab page blocks"** design (https://claude.ai/artifact/3K3ZN1E5Q776RyVSuoRbyf), one board per Payload block. The header and footer follow the design system's SiteChrome. [sportlab-theme.css](<src/app/(frontend)/sportlab-theme.css>) carries both layers:
+
+- Grounds: `tone-page` (Grijs, the default), `tone-sand` (Beige), `tone-white` (Wit) and `tone-dark` (Zwart, the `.sl-dark` glow); `tone-chrome` for the header and footer. A tone sets `text-tone-strong/body/muted/eyebrow/hl`, `border-tone-line`, `bg-tone-card` and `bg-tone-secondary` for everything inside it. [RenderBlocks](src/blocks/RenderBlocks.tsx) maps `backgroundColor` and `layoutWidth` (Volledig / Paneel) to these grounds and handles the shared gap between blocks on the same ground.
+- Block type: `type-b-*` (`type-b-display`, `type-b-display-l`, `type-b-h1`, `type-b-h2`, `type-b-lead`, `type-b-body`, `type-b-small`, `type-b-eb`, …), each with its phone step below `md`, and the `b-wrap` container. Shared block parts (head, title, photo frame, carousel) live in [src/components/site/](src/components/site/).
+- Chrome type: `type-hp-*` and `hp-wrap` (header, footer, mobile menu).
+- Photos: `bg-photo-overlay`, `bg-photo-overlay-strong`, `bg-hero-scrim-video`, `bg-hero-scrim-side`, `bg-photo-placeholder`.
+- Buttons: [variants.ts](src/lib/ui/variants.ts) has the design-system variants (`cta`, `ink`, `sand`, `secondary`, `ghost`, `link`); the stored Payload names (`orange`, `black`, `beige`, …) map onto them.
+
 ### Legacy tokens
 
-[src/app/(frontend)/globals.css](<src/app/(frontend)/globals.css>) still carries tokens from before the design system, used by existing pages and components:
-
-- `cta-dark` (hover state of `bg-cta` buttons)
-- the `font-sl-*` families (Montserrat, Open Sans, Bebas, plus Anton, Archivo and Poppins aliases)
-- the Montserrat body font and the charcoal page background
-
-Don't use these in new design-system UI. Prefer the design-system equivalents, and migrate old usages when you touch them.
+[src/app/(frontend)/globals.css](<src/app/(frontend)/globals.css>) only keeps the `font-sl-anton`, `font-sl-archivo` and `font-sl-poppins` aliases. Montserrat, Open Sans, Bebas, `cta-dark` and the charcoal page background are gone; don't bring them back. Prefer `font-display`, `font-sans` and `font-label`.
 
 ## Data schema in the design system
 

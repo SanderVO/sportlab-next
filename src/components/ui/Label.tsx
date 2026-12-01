@@ -5,7 +5,7 @@ import { type VariantProps, cva } from "class-variance-authority";
 import * as React from "react";
 
 const labelVariants = cva(
-    "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+    "mb-space-8 block type-b-label text-tone-strong peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
 );
 
 export interface LabelProps

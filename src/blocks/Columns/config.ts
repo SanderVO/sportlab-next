@@ -27,6 +27,22 @@ export const ColumnsBlock: Block = {
     interfaceName: "ColumnsBlock",
     fields: [
         {
+            label: { en: "Style", nl: "Stijl" },
+            name: "style",
+            type: "select",
+            defaultValue: "rules",
+            options: [
+                {
+                    label: { en: "Text with a dividing line", nl: "Tekst met scheidingslijn" },
+                    value: "rules",
+                },
+                {
+                    label: { en: "Tiles (a number in Anton with a line of text)", nl: "Tegels (een cijfer in Anton met een regel tekst)" },
+                    value: "tiles",
+                },
+            ],
+        },
+        {
             label: { en: "Columns", nl: "Kolommen" },
             name: "columns",
             type: "array",

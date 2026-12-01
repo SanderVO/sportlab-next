@@ -1,3 +1,4 @@
+import { backgroundColorField, eyebrowField, titleStyleField } from "@/fields/blockFields";
 import { link } from "@/fields/link";
 import type { Block } from "payload";
 
@@ -5,11 +6,25 @@ export const Team: Block = {
     slug: "team",
     interfaceName: "TeamBlock",
     fields: [
+        eyebrowField,
+        titleStyleField,
         {
             label: { en: "Title", nl: "Titel" },
             name: "title",
             type: "text",
             required: true,
+        },
+        {
+            label: { en: "Description", nl: "Omschrijving" },
+            name: "description",
+            type: "textarea",
+            required: false,
+            admin: {
+                description: {
+                    en: "Optional: one or two sentences next to the title.",
+                    nl: "Optioneel: een of twee zinnen naast de titel.",
+                },
+            },
         },
         {
             label: { en: "Limit", nl: "Limiet" },
@@ -48,27 +63,7 @@ export const Team: Block = {
                 },
             ],
         },
-        {
-            label: { en: "Background color", nl: "Achtergrondkleur" },
-            name: "backgroundColor",
-            type: "select",
-            defaultValue: "backgroundDark",
-            required: true,
-            options: [
-                {
-                    label: { en: "Black", nl: "Zwart" },
-                    value: "backgroundDark",
-                },
-                {
-                    label: { en: "Beige", nl: "Beige" },
-                    value: "backgroundLight",
-                },
-                {
-                    label: { en: "White", nl: "Wit" },
-                    value: "backgroundWhite",
-                },
-            ],
-        },
+        backgroundColorField(),
         {
             label: { en: "Selected coaches", nl: "Geselecteerde coaches" },
             name: "selectedCoaches",

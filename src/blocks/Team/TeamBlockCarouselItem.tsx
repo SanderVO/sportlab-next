@@ -1,111 +1,71 @@
-"use client";
-
-import { Media } from "@/components/Media";
-import { Button } from "@/components/ui/Button";
-import type { TeamMember } from "./TeamBlockCarousel";
+import { Photo, PhotoWordmark } from "@/components/site/Block";
 import { cn } from "@/utilities/ui";
+import Link from "next/link";
+import type { TeamMember } from "./TeamBlockCarousel";
 
+/**
+ * A coach (.b-member): the photo (4:5 in the carousel, 3:4 in the grid), the
+ * name and the role. Without a photo the frame shows the SPORTLAB wordmark.
+ * The card links to the coach's page.
+ */
 export const TeamBlockCarouselItem = ({
-    backgroundColor,
     user,
-    showInfo,
-    onShow,
-    onHide,
+    compact,
 }: {
-    backgroundColor: string;
     user: TeamMember;
-    showInfo: boolean;
-    onShow: () => void;
-    onHide: () => void;
+    /** The grid: smaller name, 3:4 photo. */
+    compact?: boolean;
 }) => {
     if (!user) {
         return null;
     }
 
-    return (
-        <div className="h-full flex flex-col gap-2 w-full">
-            <div
-                className="flex h-[440px] md:h-[600px] w-full max-w-[400px] relative overflow-hidden cursor-pointer"
-                onMouseEnter={() => {
-                    if (!showInfo) onShow();
-                }}
-                onMouseLeave={onHide}
-                onMouseDown={() => {
-                    if (!showInfo) onHide();
-                }}
+    const card = (
+        <>
+            <Photo
+                resource={user.avatar}
+                alt={user.name ?? ""}
+                ratio={compact ? "3/4" : "4/5"}
+                sizes="(max-width: 768px) 62vw, (max-width: 1024px) 33vw, 290px"
+                imgClassName="object-top"
             >
-                <Media
-                    size="(max-width: 768px) 300px, 450px"
-                    resource={user.avatar}
-                    htmlElement={null}
-                    pictureClassName="h-full relative"
-                    imgClassName={cn(
-                        "object-cover object-top h-full aspect-1/2 transform-gpu transition-transform duration-300 hover:scale-125",
-                        showInfo && "scale-125",
-                    )}
-                    imgWidth={400}
-                    imgHeight={440}
-                />
+                {!user.avatar && <PhotoWordmark />}
+            </Photo>
 
-                {showInfo && (
-                    <div className="absolute top-0 p-4 bg-charcoal/65 text-warm-white text-sm h-full w-full flex flex-col gap-4 justify-end">
-                        <div className="italic max-h-[50%] overflow-hidden">
-                            {user.about}
-                        </div>
-
-                        {user.slug && (
-                            <div
-                                data-team-card-cta="true"
-                                className="z-20"
-                                onPointerDown={(e) => e.stopPropagation()}
-                                onTouchStart={(e) => e.stopPropagation()}
-                                onTouchEnd={(e) => e.stopPropagation()}
-                                onClick={(e) => e.stopPropagation()}
-                                onMouseDown={(e) => e.stopPropagation()}
-                            >
-                                <Button
-                                    variant="orange"
-                                    size="sm"
-                                    url={`/team/${user.slug}`}
-                                    classes="py-4 w-full"
-                                >
-                                    Lees meer
-                                </Button>
-                            </div>
-                        )}
-                    </div>
-                )}
-            </div>
-
-            <div className="flex flex-col gap-1">
-                <div
+            <span className="flex flex-col gap-1">
+                <b
                     className={cn(
-                        "text-xl",
-                        backgroundColor === "backgroundLight" && "text-ink",
-                        backgroundColor === "backgroundDark" &&
-                            "text-warm-white",
-                        backgroundColor === "backgroundWhite" && "text-ink",
+                        "text-tone-strong",
+                        compact ? "type-b-who" : "type-b-name",
                     )}
                 >
                     {user.name}
-                </div>
-
+                </b>
                 {user.subtitle && (
-                    <div
-                        className={cn(
-                            "text-sm",
-                            backgroundColor === "backgroundLight" &&
-                                "text-ink/70",
-                            backgroundColor === "backgroundDark" &&
-                                "text-warm-white/70",
-                            backgroundColor === "backgroundWhite" &&
-                                "text-ink/70",
-                        )}
-                    >
+                    <span className="type-b-small text-tone-muted">
                         {user.subtitle}
-                    </div>
+                    </span>
                 )}
-            </div>
-        </div>
+            </span>
+        </>
+    );
+
+    const className = cn(
+        "m-0 flex flex-col no-underline",
+        compact ? "gap-space-8" : "gap-space-16",
+    );
+
+    if (!user.slug) return <div className={className}>{card}</div>;
+
+    return (
+        <Link
+            href={`/team/${user.slug}`}
+            className={cn(
+                className,
+                "rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring",
+            )}
+        >
+            {card}
+        </Link>
     );
 };

@@ -23,30 +23,6 @@ export const FAQBlock: Block = {
                     required: true,
                 },
                 {
-                    name: "questionColor",
-                    type: "select",
-                    label: { en: "Question color", nl: "Kleur vraag" },
-                    defaultValue: "white",
-                    options: [
-                        { label: { en: "White", nl: "Wit" }, value: "white" },
-                        { label: { en: "Black", nl: "Zwart" }, value: "black" },
-                        { label: { en: "Beige", nl: "Beige" }, value: "beige" },
-                        { label: { en: "Orange", nl: "Oranje" }, value: "orange" },
-                    ],
-                },
-                {
-                    name: "iconColor",
-                    type: "select",
-                    label: { en: "Icon color", nl: "Kleur icoon" },
-                    defaultValue: "orange",
-                    options: [
-                        { label: { en: "White", nl: "Wit" }, value: "white" },
-                        { label: { en: "Black", nl: "Zwart" }, value: "black" },
-                        { label: { en: "Beige", nl: "Beige" }, value: "beige" },
-                        { label: { en: "Orange", nl: "Oranje" }, value: "orange" },
-                    ],
-                },
-                {
                     name: "answer",
                     type: "richText",
                     label: { en: "Answer", nl: "Antwoord" },

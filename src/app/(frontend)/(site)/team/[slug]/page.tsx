@@ -5,9 +5,11 @@ import {
     applyPayloadRedirects,
 } from "@/components/PayloadRedirects";
 import RichText from "@/components/RichText";
+import { buttonClasses } from "@/components/ui/Button";
 import configPromise from "@payload-config";
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
+import Link from "next/link";
 import { getPayload } from "payload";
 import { cache } from "react";
 
@@ -76,35 +78,56 @@ export default async function Coach({ params: paramsPromise }: Args) {
     }
 
     return (
-        <article className="bg-background">
+        <article className="tone-page py-space-60 md:py-space-80">
             <PayloadRedirects disableNotFound url={url} />
 
             {draft && <LivePreviewListener />}
 
-            <section className="flex items-center w-full relative h-auto sm:min-h-180 xxl:min-h-[1080px] flex-col md:flex-row md:py-12">
-                {user.avatar && (
-                    <Media
-                        resource={user.avatar}
-                        size="(max-width: 640px) 100vw, (max-width: 1024px) 250px, 480px"
-                        htmlElement={null}
-                        pictureClassName="relative md:absolute left-0 bottom-0 w-full sm:w-[250px] lg:w-[480px] h-[400px] md:h-full"
-                        imgClassName="h-full object-cover object-top md:object-center"
-                        imgWidth={480}
-                        imgHeight={700}
-                    />
-                )}
+            {/* A coach: the 4:5 photo beside their story, like the Content split (.b-split). */}
+            <div className="b-wrap grid grid-cols-1 items-start gap-space-32 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-space-60">
+                <div className="flex flex-col gap-space-16 md:sticky md:top-[120px]">
+                    <div className="bg-photo-placeholder relative aspect-4/5 overflow-hidden rounded-card">
+                        {user.avatar && (
+                            <Media
+                                fill
+                                priority
+                                resource={user.avatar}
+                                htmlElement={null}
+                                alt={user.name ?? ""}
+                                size="(max-width: 1024px) 100vw, 480px"
+                                pictureClassName="absolute inset-0"
+                                imgClassName="object-cover object-top"
+                            />
+                        )}
+                    </div>
 
-                <div className="flex flex-col gap-4 sm:gap-0 w-full relative self-baseline sm:w-full mt-8 sm:mt-0 sm:pl-[40%]">
+                    <div>
+                        <p className="type-b-name m-0 text-text-strong">
+                            {user.name}
+                        </p>
+                        {user.subtitle && (
+                            <p className="type-b-small m-0 text-text-muted">
+                                {user.subtitle}
+                            </p>
+                        )}
+                    </div>
+                </div>
+
+                <div className="flex flex-col items-start gap-space-32">
+                    <Link href="/team" className={buttonClasses("link")}>
+                        ← Het team
+                    </Link>
+
                     {user.content && (
                         <RichText
-                            className="max-w-3xl mx-auto text-sand"
                             data={user.content}
-                            enableGutter={true}
-                            enableProse={false}
+                            enableGutter={false}
+                            enableProse={true}
+                            allowH1
                         />
                     )}
                 </div>
-            </section>
+            </div>
         </article>
     );
 }

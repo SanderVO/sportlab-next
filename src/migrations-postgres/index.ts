@@ -20,6 +20,9 @@ import * as migration_20261108_195432_add_coach_environment from './20261108_195
 import * as migration_20261108_201509_add_event_timeline from './20261108_201509_add_event_timeline';
 import * as migration_20261108_210727_mcp_create_permissions from './20261108_210727_mcp_create_permissions';
 import * as migration_20261123_202129_rename_long_fk_constraints from './20261123_202129_rename_long_fk_constraints';
+import * as migration_20261125_220126_content_block_eyebrow from './20261125_220126_content_block_eyebrow';
+import * as migration_20261201_200538_page_blocks_design from './20261201_200538_page_blocks_design';
+import * as migration_20261201_214959_sticker_cycle_start from './20261201_214959_sticker_cycle_start';
 
 export const migrations = [
   {
@@ -130,6 +133,21 @@ export const migrations = [
   {
     up: migration_20261123_202129_rename_long_fk_constraints.up,
     down: migration_20261123_202129_rename_long_fk_constraints.down,
-    name: '20261123_202129_rename_long_fk_constraints'
+    name: '20261123_202129_rename_long_fk_constraints',
+  },
+  {
+    up: migration_20261125_220126_content_block_eyebrow.up,
+    down: migration_20261125_220126_content_block_eyebrow.down,
+    name: '20261125_220126_content_block_eyebrow',
+  },
+  {
+    up: migration_20261201_200538_page_blocks_design.up,
+    down: migration_20261201_200538_page_blocks_design.down,
+    name: '20261201_200538_page_blocks_design',
+  },
+  {
+    up: migration_20261201_214959_sticker_cycle_start.up,
+    down: migration_20261201_214959_sticker_cycle_start.down,
+    name: '20261201_214959_sticker_cycle_start'
   },
 ];
