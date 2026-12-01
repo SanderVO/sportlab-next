@@ -369,14 +369,15 @@ const buttonBase =
     "inline-flex h-24 items-center justify-center whitespace-nowrap rounded-pill border-[3px] px-12 font-sans text-[34px] leading-none font-semibold";
 const ghostButton = "border-white bg-transparent text-white";
 const stationBase =
-    "box-border flex h-16 items-center gap-7 rounded-card border-[3px] border-transparent px-[25px] text-[36px] leading-[44px] font-semibold whitespace-nowrap text-text-on-panel-muted";
+    "box-border flex h-[72px] items-center gap-7 rounded-card border-[3px] border-transparent px-[25px] text-[42px] leading-[50px] font-semibold whitespace-nowrap text-text-on-panel-muted";
 
 /** Up to 8 stations fit without scrolling; more are paged, never shrunk. */
 const STATIONS_PER_PAGE = 8;
 /** Height (px) available for the station list, and what one station takes with / without a description. */
 const STATIONS_HEIGHT = 660;
-const STATION_HEIGHT = 64;
-const STATION_HEIGHT_WITH_CUE = 100;
+const STATION_HEIGHT = 72;
+/** Name line + up to two cue lines (50 + 2 × 40 + padding). */
+const STATION_HEIGHT_WITH_CUE = 146;
 const STATION_GAP = 6;
 
 /** Splits the stations into pages that fit on screen; a description makes a station taller. */
@@ -636,7 +637,7 @@ function BlockModal({
                     {block.description ? (
                         <div
                             className={cn(
-                                "mt-2 truncate text-[30px] leading-10 font-semibold",
+                                "mt-2 line-clamp-2 text-[30px] leading-10 font-semibold",
                                 accent.text,
                             )}
                         >
@@ -645,7 +646,7 @@ function BlockModal({
                     ) : null}
                 </div>
 
-                <div className="col-start-1 row-start-2 flex min-w-0 flex-col justify-center gap-6">
+                <div className="col-start-1 row-start-2 flex min-w-0 flex-col justify-end gap-6">
                     {hasTimer ? (
                         <>
                             <div
@@ -669,7 +670,10 @@ function BlockModal({
                                         ? `${unit === "Min" ? "Deze minuut" : "Dit interval"} · nog`
                                         : "Resterend"}
                             </div>
-                            <div className="type-tv-timer tabular-nums">
+                            <div
+                                className="type-tv-timer tabular-nums"
+                                style={{ fontSize: "220px" }}
+                            >
                                 {formatTime(timer.displaySeconds)}
                             </div>
                             <div
@@ -807,7 +811,7 @@ function BlockModal({
                                         stationBase,
                                         mode !== "emom" && "text-white",
                                         exercise.description?.trim() &&
-                                            "h-auto min-h-16 py-2",
+                                            "h-auto min-h-[72px] py-2",
                                         isNow && "bg-sand text-ink",
                                         isNext &&
                                             cn("text-white", accent.border),
@@ -832,7 +836,7 @@ function BlockModal({
                                         {exercise.description?.trim() ? (
                                             <span
                                                 className={cn(
-                                                    "type-tv-cue block truncate",
+                                                    "block line-clamp-2 font-sans text-[32px] leading-10 font-normal whitespace-normal",
                                                     isNow
                                                         ? "text-ink"
                                                         : "text-text-on-panel-eyebrow",
@@ -909,7 +913,7 @@ function BlockModal({
                     {block.poa?.trim() ? (
                         <PoaBox
                             poa={block.poa}
-                            className="ml-auto max-w-[720px] px-6 py-[10px] leading-9"
+                            className="ml-auto max-w-[800px] px-6 py-[10px]"
                         />
                     ) : (
                         <span className="type-tv-label ml-auto text-text-on-panel-eyebrow uppercase">
@@ -975,7 +979,7 @@ function PoaBox({ poa, className }: { poa: string; className?: string }) {
     return (
         <div
             className={cn(
-                "rounded-card border-2 border-orange-300/35 bg-orange-700/20 px-7 py-[22px] text-[28px] leading-10 text-text-on-panel-muted",
+                "rounded-card border-2 border-orange-300/35 bg-orange-700/20 px-7 py-[22px] text-[34px] leading-[44px] text-text-on-panel-muted",
                 className,
             )}
         >
