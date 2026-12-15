@@ -1,0 +1,16 @@
+{
+    "name": "@sportlab/design-tokens",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "description": "One More Reason design tokens (tokens.json from the design system artifact), and the theme.css (web) and native.ts (React Native) generated from them.",
+    "scripts": {
+        "build": "node scripts/build.ts"
+    },
+    "exports": {
+        "./theme.css": "./dist/theme.css",
+        "./native": "./dist/native.ts",
+        "./tokens.json": "./tokens.json",
+        "./design-system.json": "./design-system.json"
+    }
+}

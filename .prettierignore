@@ -1,4 +1,4 @@
-src/payload-generated-schema.ts
-src/payload-types.ts
-src/migrations-postgres
+apps/web/src/payload-generated-schema.ts
+apps/web/src/payload-types.ts
+apps/web/src/migrations-postgres
 .next

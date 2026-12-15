@@ -1,5 +1,6 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
+import { fileURLToPath } from "node:url";
 
 // A strict script/style CSP would break GTM, Turnstile and the Payload admin, so only
 // framing is restricted. The admin live preview embeds the site from the same origin.
@@ -21,6 +22,8 @@ const nextConfig: NextConfig = {
     cacheComponents: false,
     poweredByHeader: false,
     output: "standalone",
+    // Monorepo: trace from the repo root so workspace packages end up in the standalone build.
+    outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
     trailingSlash: false,
     experimental: {
         serverActions: {

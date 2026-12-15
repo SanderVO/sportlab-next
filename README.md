@@ -1,26 +1,57 @@
 # Sportlab
 
-A website for Sportlab Groningen made in Next 16 and PayloadCMS. It is built as a Docker image (see `Dockerfile`) and runs on Postgres.
+The Sportlab Groningen monorepo: the website with the Payload CMS, and the member app ("ledenomgeving") for the web, iOS and Android. It is a pnpm workspace that uses Turborepo.
+
+## Layout
+
+| Path | What | Status |
+|---|---|---|
+| [`apps/web`](apps/web/README.md) | Next.js 16 + Payload CMS: the public website, the `/tv` gym screens, the Payload admin and API, and the web member zone. Built as a Docker image and runs on Postgres. | Live |
+| [`apps/mobile`](apps/mobile/README.md) | Expo (React Native) app for iOS and Android: the member zone for members and coaches. | Planned |
+| [`packages/design-tokens`](packages/design-tokens/README.md) | The One More Reason design tokens (`tokens.json` from the design system), and the generated `theme.css` (web) and `native.ts` (React Native). | Ready, not used by an app yet |
+| [`packages/api`](packages/api/README.md) | Payload types and a typed API client, shared by the web member zone and the app. | Planned |
+| [`docs/`](docs) | The design system snapshot (READMEs only), the generated data schema and older style notes. | |
+
+```
+apps/
+  web/                 Next.js + Payload
+  mobile/              Expo app (not scaffolded yet)
+packages/
+  design-tokens/       tokens.json + generated theme.css / native.ts
+  api/                 shared Payload types + API client (not created yet)
+docs/
+  design-system/       READMEs snapshot of the design system artifact
+  data-schema.md       generated from the Payload config
+```
+
+The rules for AI and humans changing the UI are in [AGENTS.md](AGENTS.md).
 
 ## Development
 
-Before you begin, you must generate some schema's and type files for correct typehinting. To do this, run the following command:
-
-```bash
-pnpm payload:generate
-```
-
-After that, you should make a `.env.local` and a `.env.production.local` file with env variables.
-
-Then, to run the development server locally, run the following commands:
+Requires Node 24+ and pnpm 10.
 
 ```bash
 pnpm i
-pnpm dev
+pnpm web payload:generate   # Payload types, DB schema and import map
+pnpm dev                    # runs apps/web
 ```
 
-To run a production build version of the application locally, run the following command:
+The env files (`.env.local`, `.env.production.local`, …) live in `apps/web/`. Use `apps/web/.env.example` as the template.
 
-```bash
-pnpm dev:prod
-```
+Useful commands from the repo root:
+
+| Command | What |
+|---|---|
+| `pnpm dev` | Dev server for `apps/web` |
+| `pnpm build` | Builds every workspace (Turborepo) |
+| `pnpm typecheck` | Type-checks every workspace |
+| `pnpm web <script>` | Runs a script in `apps/web`, e.g. `pnpm web dev:prod` |
+| `pnpm generate:schema-doc` | Regenerates `docs/data-schema.md` from the Payload config |
+
+## Deployment
+
+GitHub Actions builds `apps/web/Dockerfile` with the **repo root as the build context**, pushes it to GHCR and triggers Coolify. It only runs when something that ends up in the web image changes, so changes to `apps/mobile` or `docs` don't deploy.
+
+If Coolify builds from the repository instead of pulling the GHCR image, set the build context to the repo root and the Dockerfile to `apps/web/Dockerfile`.
+
+The image uses `turbo prune` to keep only `@sportlab/web` and the workspace packages it depends on. The server starts with `node apps/web/server.js`.

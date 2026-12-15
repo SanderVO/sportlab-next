@@ -3,6 +3,16 @@ name: Build and publish image
 on:
     push:
         branches: [main, coolify]
+        # Only what ends up in the web image: changes to apps/mobile or docs don't deploy.
+        paths:
+            - "apps/web/**"
+            - "packages/**"
+            - "package.json"
+            - "pnpm-lock.yaml"
+            - "pnpm-workspace.yaml"
+            - "turbo.json"
+            - ".dockerignore"
+            - ".github/workflows/docker-image.yml"
     workflow_dispatch:
 
 permissions:
@@ -29,7 +39,8 @@ jobs:
 
             - run: pnpm install --frozen-lockfile
 
-            - run: pnpm exec tsc --noEmit
+            # Through Turborepo, so the workspace packages are built first.
+            - run: pnpm exec turbo run typecheck --filter=@sportlab/web
 
             # Advisory for now: surfaces vulnerable dependencies without blocking deploys.
             - run: pnpm audit --prod --audit-level=high
@@ -60,6 +71,7 @@ jobs:
             - uses: docker/build-push-action@v7
               with:
                   context: .
+                  file: apps/web/Dockerfile
                   platforms: linux/amd64
                   push: true
                   tags: ${{ steps.meta.outputs.tags }}

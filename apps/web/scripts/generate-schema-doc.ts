@@ -1,5 +1,5 @@
 /**
- * Writes docs/data-schema.md: the Payload collections and globals as a compact field reference,
+ * Writes docs/data-schema.md (repo root): the Payload collections and globals as a compact field reference,
  * for the One More Reason design system (so new pages are designed around real data).
  * Run with `pnpm generate:schema-doc`. Reads the config only; it never touches the database.
  */
@@ -146,7 +146,7 @@ const render = (config: SanitizedConfig): string => {
 };
 
 const config = await configPromise;
-const target = path.resolve(import.meta.dirname, "../docs/data-schema.md");
+const target = path.resolve(import.meta.dirname, "../../../docs/data-schema.md");
 
 await writeFile(target, render(config));
 console.log(`Wrote ${target}`);

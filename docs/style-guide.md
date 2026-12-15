@@ -6,7 +6,7 @@ This document is the agent-friendly summary of the brand styling source in `oNe 
 
 The PDF is the visual reference. This Markdown guide exists so agents can follow the styling rules without relying on a binary PDF during normal coding sessions.
 
-When the PDF and implementation conflict, the PDF is the source of truth. If a styling decision is not obvious from the PDF, the project should stay aligned with the existing shared theme variables in [src/app/(frontend)/globals.css](<src/app/(frontend)/globals.css>).
+When the PDF and implementation conflict, the PDF is the source of truth. If a styling decision is not obvious from the PDF, the project should stay aligned with the existing shared theme variables in [src/app/(frontend)/globals.css](<../apps/web/src/app/(frontend)/globals.css>).
 
 ## Brand palette
 
@@ -21,7 +21,7 @@ Use the approved palette from the app theme:
 - Steel: `#46555f`
 - Olive: `#5e5f47`
 
-These values are already defined in [src/app/(frontend)/globals.css](<src/app/(frontend)/globals.css>) and should be preferred over arbitrary color values.
+These values are already defined in [src/app/(frontend)/globals.css](<../apps/web/src/app/(frontend)/globals.css>) and should be preferred over arbitrary color values.
 
 ## Typography
 
@@ -44,12 +44,12 @@ Follow the established button patterns used in the app:
 - Keep a rounded shape and strong contrast
 - Prefer existing classes like `bg-cta`, `hover:bg-cta-dark`, `text-white`, `text-warm-white`, and `rounded-3xl`
 
-This aligns with patterns already in use in [src/components/CookieBanner/CookieBanner.tsx](src/components/CookieBanner/CookieBanner.tsx) and shared UI variants in [src/lib/ui/variants.ts](src/lib/ui/variants.ts).
+This aligns with patterns already in use in [src/components/CookieBanner/CookieBanner.tsx](../apps/web/src/components/CookieBanner/CookieBanner.tsx) and shared UI variants in [src/lib/ui/variants.ts](../apps/web/src/lib/ui/variants.ts).
 
 ## Layout and spacing
 
 - Keep layouts clean, spacious, and editorial.
-- Prefer the existing breakpoints defined in [src/cssVariables.js](src/cssVariables.js).
+- Prefer the existing breakpoints defined in [src/cssVariables.js](../apps/web/src/cssVariables.js).
 - Do not invent custom spacing systems that conflict with the app’s current structure.
 
 ## Rules for AI-generated edits
@@ -62,7 +62,7 @@ This aligns with patterns already in use in [src/components/CookieBanner/CookieB
 
 ## Relevant files
 
-- [src/app/(frontend)/globals.css](<src/app/(frontend)/globals.css>)
-- [src/cssVariables.js](src/cssVariables.js)
-- [src/lib/ui/variants.ts](src/lib/ui/variants.ts)
-- [src/components/CookieBanner/CookieBanner.tsx](src/components/CookieBanner/CookieBanner.tsx)
+- [src/app/(frontend)/globals.css](<../apps/web/src/app/(frontend)/globals.css>)
+- [src/cssVariables.js](../apps/web/src/cssVariables.js)
+- [src/lib/ui/variants.ts](../apps/web/src/lib/ui/variants.ts)
+- [src/components/CookieBanner/CookieBanner.tsx](../apps/web/src/components/CookieBanner/CookieBanner.tsx)
