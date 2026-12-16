@@ -52,7 +52,7 @@ Useful commands from the repo root:
 
 ## Linting, formatting and type checking
 
-[Oxc](https://oxc.rs) handles all three: `oxlint` lints and type-checks (`typeCheck` is on in `.oxlintrc.json`), `oxfmt` formats. Both configs live at the repo root and cover every workspace.
+[Oxc](https://oxc.rs) handles all three: `oxlint` lints and type-checks (`typeCheck` is on in `.oxlintrc.json`), `oxfmt` formats. Both configs live at the repo root and cover every workspace. They are also registered as Turborepo root tasks, so `pnpm exec turbo run lint format:check` runs both in parallel and caches the result.
 
 ## Deployment
 

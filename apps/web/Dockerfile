@@ -12,7 +12,9 @@ RUN npm install -g pnpm@10.6.3
 # Build context is the repo root (a pnpm workspace). `turbo prune` keeps only @sportlab/web
 # and the workspace packages it depends on, plus a lockfile trimmed to match.
 FROM base AS pruner
-RUN npm install -g turbo@2
+# Keep in step with the turbo version in pnpm-lock.yaml, so prune reads the lockfile the same way.
+ARG TURBO_VERSION=2.11.14
+RUN npm install -g turbo@${TURBO_VERSION}
 COPY . .
 RUN turbo prune @sportlab/web --docker
 

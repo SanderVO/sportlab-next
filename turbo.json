@@ -1,11 +1,16 @@
 {
-    "$schema": "https://turbo.build/schema.json",
+    "$schema": "https://turborepo.dev/schema.json",
     "envMode": "loose",
     "tasks": {
         "build": {
             "dependsOn": ["^build"],
             "inputs": ["$TURBO_DEFAULT$", ".env*"],
-            "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+            "outputs": [
+                ".next/**",
+                "!.next/cache/**",
+                "!.next/dev/**",
+                "dist/**"
+            ]
         },
         "typecheck": {
             "dependsOn": ["^build"]
@@ -14,6 +19,14 @@
             "dependsOn": ["^build"],
             "cache": false,
             "persistent": true
-        }
+        },
+        "//#lint": {},
+        "//#lint:fix": {
+            "cache": false
+        },
+        "//#format": {
+            "cache": false
+        },
+        "//#format:check": {}
     }
 }
