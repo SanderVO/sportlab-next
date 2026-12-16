@@ -29,7 +29,7 @@ const lessonTypeLabels: Record<NonNullable<Lesson["type"]>, string> = {
 };
 
 const focusRing =
-    "outline-none focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring";
+    "outline-none focus-visible:outline-solid focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring";
 
 const accent = {
     bar: "bg-orange-300",
@@ -159,6 +159,7 @@ export function TVLessonDashboard({
     const router = useRouter();
     const searchParams = useSearchParams();
     const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+    const timerLinkRef = useRef<HTMLAnchorElement | null>(null);
     const [requestedIndex, setActiveIndex] = useState(0);
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
     const [calendarFocusDate, setCalendarFocusDate] = useState(selectedDate);
@@ -271,7 +272,19 @@ export function TVLessonDashboard({
     const moveVerticalCard = (direction: -1 | 1) => {
         const currentCard = cardRefs.current[activeIndex];
 
+        // The timer link sits above the cards
+        if (document.activeElement === timerLinkRef.current) {
+            if (direction > 0) {
+                focusCard(activeIndex);
+            }
+            return;
+        }
+
         if (!currentCard) {
+            if (direction < 0) {
+                timerLinkRef.current?.focus();
+                return;
+            }
             focusCard(activeIndex + direction);
             return;
         }
@@ -306,6 +319,8 @@ export function TVLessonDashboard({
 
         if (bestIndex != null) {
             focusCard(bestIndex);
+        } else if (direction < 0) {
+            timerLinkRef.current?.focus();
         }
     };
 
@@ -396,7 +411,19 @@ export function TVLessonDashboard({
                 <span className="font-label text-[32px] leading-none font-extrabold tracking-[0.25em] uppercase">
                     Sportlab
                 </span>
-                <TvClock />
+                <span className="flex items-center gap-10">
+                    <Link
+                        ref={timerLinkRef}
+                        href="/tv/timer"
+                        className={cn(
+                            "inline-flex h-[72px] items-center rounded-pill border-[3px] border-white px-[34px] font-sans text-[28px] leading-none font-semibold text-white no-underline",
+                            focusRing,
+                        )}
+                    >
+                        Timer
+                    </Link>
+                    <TvClock />
+                </span>
             </header>
 
             <section

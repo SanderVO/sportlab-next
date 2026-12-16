@@ -84,13 +84,13 @@
   ],
   "lastChange": {
     "by": "Sander",
-    "at": "2026-11-08T20:17:00Z",
-    "via": "Claude",
-    "note": "EventTimeline: upcoming events as a timeline on website pages; events.description in data-schema.md."
+    "at": "2026-11-25T20:40:00Z",
+    "via": "Claude Code",
+    "note": "Added the website homepage: Homepage, HomepageProof and SiteChrome components, hp- styles in bundle.css and a Website · homepage section in the README."
   },
   "layout": "files",
   "libraries": [],
   "namespace": "Sportlab",
   "sections": {},
-  "title": "One More Reason"
+  "title": "Sportlab Design System"
 }

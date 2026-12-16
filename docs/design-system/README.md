@@ -108,6 +108,18 @@ The concept pages for the blog (BlogIndex, BlogPost, BlogMobile) apply this syst
 
 EventTimeline shows the upcoming `events` on a website page as a timeline: a large date, one continuous line, title and description, and square photos stepping between two lanes. Only upcoming events appear, it follows the page's Zwart, Beige or Wit ground, and it uses no orange.
 
+## Website · homepage
+
+The homepage (Homepage, HomepageProof) and the header and footer around every page (SiteChrome) apply this system to the main website: light grounds, one campaign moment, one orange action per block. The blocks come from Payload in this order: hero, intro, services, program, testimonials, team, instagram, faq, cta.
+
+- **One kapstok:** the hero carries `ONE MORE REASON TO START`. The rest of the page is plain Dutch. Section titles are names, not haakjes ("Building stronger bodies", "Meet the team", "Veelgestelde vragen").
+- **Orange:** the header button, the hero button and the end CTA. Every other button is `sl-btn-ink`, `sl-btn-sand` (on a dark panel) or `sl-btn-ghost-light`.
+- **Dark panels:** the hero, the Performance Cycle and the end CTA are `.sl-dark`, never flat. The header and footer are always dark.
+- **Hero:** a photo, optionally a muted looping video with a pause button that respects reduced motion. One line, one sentence, two buttons.
+- **Carousels** (reviews, team) never auto-advance and always show a counter and two 44px buttons.
+- **Language:** the NL / EN switch is a pair of links in the header and the mobile menu.
+- **Prefix `hp-`** in `bundle.css`. `.hp-m` forces the phone layout in previews.
+
 ## Email (transactional)
 
 Service emails (proefles, account, lidmaatschap, webshop) are letters, not campaign pieces: light and quiet, so the one orange button is the only thing that lights up.
@@ -158,7 +170,7 @@ Coaches use the same app and login as members. When `users.roles` contains `coac
 
 ## Components
 
-Pure CSS in `components/bundle.css` (class prefixes `sl-`, `tv-`, `web-`, `app-`); load it after `tokens.css`. It imports Anton, Poppins and Archivo from Google Fonts.
+Pure CSS in `components/bundle.css` (class prefixes `sl-`, `tv-`, `web-`, `app-`, `hp-`); load it after `tokens.css`. It imports Anton, Poppins and Archivo from Google Fonts.
 
 - **Brand:** Wordmark (fixed `SPORTLAB` + co-branding), Lockup (A stacked poster · B woven patch · C inline/systeem).
 - **Campaign:** HaakjeTile, HaakjeChip, Belofte, PullQuote.
@@ -167,6 +179,7 @@ Pure CSS in `components/bundle.css` (class prefixes `sl-`, `tv-`, `web-`, `app-`
 - **TV dashboard:** TvPin, TvSchedule, TvWorkout, TvBlockTimer (see above).
 - **Website · blog:** BlogIndex, BlogPost, BlogMobile (see above).
 - **Website · evenementen:** EventTimeline (see above).
+- **Website · homepage:** Homepage, HomepageProof, SiteChrome (see above).
 - **Email:** transactional emails for Resend (see above).
 - **Ledenomgeving (web + app):** Login, MemberHome, MemberHomeNew, MemberHomeApp, MemberLessons, MemberLessonsApp; MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb (see above).
 - **Coachomgeving (app):** CoachHome, CoachLesson, CoachMembers, CoachMember; AttendanceList, CancelLessonSheet, CoachNotes (see above).
