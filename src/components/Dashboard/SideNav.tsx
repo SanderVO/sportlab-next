@@ -1,6 +1,7 @@
 "use client";
 
 import { User } from "@/payload-types";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -87,10 +88,12 @@ export function SideNav({ user }: { user: User }) {
                             <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-sand/20 bg-sand/10">
                                 {typeof user.avatar === "object" &&
                                 user.avatar?.url ? (
-                                    <img
+                                    <Image
                                         src={user.avatar.url}
                                         alt={user.name || "User"}
-                                        className="w-full h-full object-cover"
+                                        fill
+                                        sizes="48px"
+                                        className="object-cover"
                                     />
                                 ) : (
                                     <span className="text-sm font-semibold text-warm-white">

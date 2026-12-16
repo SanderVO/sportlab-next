@@ -2,11 +2,9 @@
 
 import { getClientSideURL } from "@/utilities/getURL";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function ForgotPasswordForm() {
-    const router = useRouter();
     const [email, setEmail] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
