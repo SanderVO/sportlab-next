@@ -41,7 +41,9 @@ const describeField = (field: Field): string => {
     if (f.hasMany) parts.push("many");
     if (f.localized) parts.push("localized");
     if (f.relationTo) {
-        parts.push(`→ ${([] as string[]).concat(f.relationTo as string | string[]).join(" | ")}`);
+        parts.push(
+            `→ ${([] as string[]).concat(f.relationTo as string | string[]).join(" | ")}`,
+        );
     }
     if (Array.isArray(f.options)) {
         const values = (f.options as Array<string | { value: string }>).map(
@@ -80,7 +82,11 @@ const renderFields = (fields: Field[], depth: number): string[] => {
             continue;
         }
 
-        if (field.type === "row" || field.type === "collapsible" || (field.type === "group" && !name)) {
+        if (
+            field.type === "row" ||
+            field.type === "collapsible" ||
+            (field.type === "group" && !name)
+        ) {
             lines.push(...renderFields(field.fields, depth));
             continue;
         }
@@ -88,7 +94,9 @@ const renderFields = (fields: Field[], depth: number): string[] => {
         if (!name) continue;
 
         const text = label(f.label);
-        lines.push(`${indent}- \`${name}\` (${describeField(field)})${text ? `: ${text}` : ""}`);
+        lines.push(
+            `${indent}- \`${name}\` (${describeField(field)})${text ? `: ${text}` : ""}`,
+        );
 
         if (field.type === "array" || field.type === "group") {
             lines.push(...renderFields(field.fields, depth + 1));
@@ -120,7 +128,9 @@ const render = (config: SanitizedConfig): string => {
     for (const collection of config.collections) {
         if (isInternal(collection.slug)) continue;
 
-        const hidden = collection.custom?.dashboardOnly ? " *(dashboard only)*" : "";
+        const hidden = collection.custom?.dashboardOnly
+            ? " *(dashboard only)*"
+            : "";
         const flags = [
             collection.auth ? "auth" : "",
             collection.upload ? "upload" : "",
@@ -146,7 +156,10 @@ const render = (config: SanitizedConfig): string => {
 };
 
 const config = await configPromise;
-const target = path.resolve(import.meta.dirname, "../../../docs/data-schema.md");
+const target = path.resolve(
+    import.meta.dirname,
+    "../../../docs/data-schema.md",
+);
 
 await writeFile(target, render(config));
 console.log(`Wrote ${target}`);

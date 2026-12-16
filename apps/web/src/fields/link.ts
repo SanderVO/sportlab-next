@@ -31,12 +31,17 @@ export const link = (overrides?: Partial<GroupField>): GroupField => ({
                     ],
                 },
                 {
-                    label: { en: "Open in new tab", nl: "Openen in nieuw tabblad" },
+                    label: {
+                        en: "Open in new tab",
+                        nl: "Openen in nieuw tabblad",
+                    },
                     name: "newTab",
                     type: "checkbox",
                     admin: {
-                        description:
-                            { en: "Enable if you want the link to open in a new tab.", nl: "Schakel in als je wilt dat de link in een nieuw tabblad wordt geopend." },
+                        description: {
+                            en: "Enable if you want the link to open in a new tab.",
+                            nl: "Schakel in als je wilt dat de link in een nieuw tabblad wordt geopend.",
+                        },
                         style: {
                             alignSelf: "flex-end",
                         },
@@ -48,8 +53,10 @@ export const link = (overrides?: Partial<GroupField>): GroupField => ({
                     name: "addLabel",
                     type: "checkbox",
                     admin: {
-                        description:
-                            { en: "Enable if you want a label to be added to the link.", nl: "Schakel in als je wilt dat er een label aan de link wordt toegevoegd." },
+                        description: {
+                            en: "Enable if you want a label to be added to the link.",
+                            nl: "Schakel in als je wilt dat er een label aan de link wordt toegevoegd.",
+                        },
                         style: {
                             alignSelf: "flex-end",
                         },
@@ -63,8 +70,10 @@ export const link = (overrides?: Partial<GroupField>): GroupField => ({
             name: "reference",
             type: "relationship",
             admin: {
-                description:
-                    { en: "Choose a page, blog post or user to link to.", nl: "Kies een pagina, blogpost of gebruiker om naartoe te linken." },
+                description: {
+                    en: "Choose a page, blog post or user to link to.",
+                    nl: "Kies een pagina, blogpost of gebruiker om naartoe te linken.",
+                },
                 condition: (_, siblingData) =>
                     siblingData?.type === "reference",
             },

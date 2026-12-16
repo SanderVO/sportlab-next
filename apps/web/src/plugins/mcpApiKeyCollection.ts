@@ -28,7 +28,10 @@ const operationDescriptions: Record<string, (what: string) => Localized> = {
     }),
 };
 
-const fieldTexts: Record<string, { label?: Localized; description?: Localized }> = {
+const fieldTexts: Record<
+    string,
+    { label?: Localized; description?: Localized }
+> = {
     user: {
         label: { en: "User", nl: "Gebruiker" },
         description: {
@@ -55,7 +58,10 @@ const fieldTexts: Record<string, { label?: Localized; description?: Localized }>
 /** Dutch names for the slugs that appear in the generated permission descriptions. */
 const slugNames: Record<string, Localized> = {
     pages: { en: "pages", nl: "pagina's" },
-    lessons: { en: "lessons (including workout blocks)", nl: "lessen (inclusief workoutblokken)" },
+    lessons: {
+        en: "lessons (including workout blocks)",
+        nl: "lessen (inclusief workoutblokken)",
+    },
     exercises: { en: "exercises", nl: "oefeningen" },
 };
 
@@ -108,7 +114,10 @@ const translateField = (field: Field): Field => {
     if (named && f.type !== "group" && f.type !== "checkbox") {
         if (named.label) f.label = named.label;
         if (named.description) {
-            f.admin = { ...(f.admin as object), description: named.description };
+            f.admin = {
+                ...(f.admin as object),
+                description: named.description,
+            };
         }
     }
 

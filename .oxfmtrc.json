@@ -1,0 +1,19 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "tabWidth": 4,
+    "printWidth": 80,
+    "sortPackageJson": false,
+    "ignorePatterns": [
+        "apps/web/src/payload-generated-schema.ts",
+        "apps/web/src/payload-types.ts",
+        "apps/web/src/migrations-postgres",
+        "packages/design-tokens/tokens.json",
+        "packages/design-tokens/design-system.json",
+        "docs/design-system",
+        "docs/data-schema.md",
+        ".agents",
+        ".claude",
+        "skills-lock.json",
+        "AGENTS.md"
+    ]
+}

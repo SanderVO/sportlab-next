@@ -19,8 +19,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
             { month, days: await getCachedTvMonthSummary(month) },
             {
                 headers: {
-                    "Cache-Control":
-                        "private, max-age=60",
+                    "Cache-Control": "private, max-age=60",
                 },
             },
         );

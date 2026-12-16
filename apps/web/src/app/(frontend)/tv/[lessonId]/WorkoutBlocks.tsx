@@ -39,7 +39,7 @@ const accent = {
 };
 
 const focusRing =
-    "outline-none focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring";
+    "outline-none focus-visible:outline-solid focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring";
 
 /** 6+ blocks are split over pages instead of shrinking the type. */
 function getPageSize(count: number) {

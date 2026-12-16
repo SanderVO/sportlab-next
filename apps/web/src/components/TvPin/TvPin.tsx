@@ -13,7 +13,7 @@ const CLEAR = "Wis";
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", DELETE, "0", CLEAR];
 
 const focusRing =
-    "outline-none focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring";
+    "outline-none focus-visible:outline-solid focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring";
 
 type Status =
     | { kind: "typing" }

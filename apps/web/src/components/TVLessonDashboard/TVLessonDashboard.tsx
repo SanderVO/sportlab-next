@@ -19,7 +19,6 @@ type TvLessonDashboardProps = {
 // The design caps a day at 6 classes (2x3 dense grid).
 const MAX_LESSONS = 6;
 const DENSE_FROM = 4;
-const TV_TIME_ZONE = "Europe/Amsterdam";
 
 const lessonTypeLabels: Record<NonNullable<Lesson["type"]>, string> = {
     pt: "PT",
@@ -29,7 +28,7 @@ const lessonTypeLabels: Record<NonNullable<Lesson["type"]>, string> = {
 };
 
 const focusRing =
-    "outline-none focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring";
+    "outline-none focus-visible:outline-solid focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring";
 
 const accent = {
     bar: "bg-orange-300",
@@ -80,23 +79,6 @@ function addMonths(dateParam: string, months: number) {
     ).getUTCDate();
     date.setUTCDate(Math.min(day, lastDay));
     return toDateParam(date);
-}
-
-function formatShortDate(value?: string | null) {
-    if (!value) return "";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "";
-
-    return new Intl.DateTimeFormat("nl-NL", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        timeZone: TV_TIME_ZONE,
-    })
-        .format(date)
-        .replace(/\./g, "");
 }
 
 function formatLongDate(dateParam: string) {
@@ -159,6 +141,7 @@ export function TVLessonDashboard({
     const router = useRouter();
     const searchParams = useSearchParams();
     const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+    const timerLinkRef = useRef<HTMLAnchorElement | null>(null);
     const [requestedIndex, setActiveIndex] = useState(0);
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
     const [calendarFocusDate, setCalendarFocusDate] = useState(selectedDate);
@@ -271,7 +254,19 @@ export function TVLessonDashboard({
     const moveVerticalCard = (direction: -1 | 1) => {
         const currentCard = cardRefs.current[activeIndex];
 
+        // The timer link sits above the cards
+        if (document.activeElement === timerLinkRef.current) {
+            if (direction > 0) {
+                focusCard(activeIndex);
+            }
+            return;
+        }
+
         if (!currentCard) {
+            if (direction < 0) {
+                timerLinkRef.current?.focus();
+                return;
+            }
             focusCard(activeIndex + direction);
             return;
         }
@@ -306,6 +301,8 @@ export function TVLessonDashboard({
 
         if (bestIndex != null) {
             focusCard(bestIndex);
+        } else if (direction < 0) {
+            timerLinkRef.current?.focus();
         }
     };
 
@@ -396,7 +393,19 @@ export function TVLessonDashboard({
                 <span className="font-label text-[32px] leading-none font-extrabold tracking-[0.25em] uppercase">
                     Sportlab
                 </span>
-                <TvClock />
+                <span className="flex items-center gap-10">
+                    <Link
+                        ref={timerLinkRef}
+                        href="/tv/timer"
+                        className={cn(
+                            "inline-flex h-[72px] items-center rounded-pill border-[3px] border-white px-[34px] font-sans text-[28px] leading-none font-semibold text-white no-underline",
+                            focusRing,
+                        )}
+                    >
+                        Timer
+                    </Link>
+                    <TvClock />
+                </span>
             </header>
 
             <section
@@ -628,7 +637,7 @@ export function TVLessonDashboard({
 
                         <div
                             className="grid grid-cols-7 content-start gap-3"
-                            role="grid"
+                            role="group"
                             aria-label={calendarLabels.month}
                         >
                             {["MA", "DI", "WO", "DO", "VR", "ZA", "ZO"].map(
@@ -656,7 +665,7 @@ export function TVLessonDashboard({
                                         type="button"
                                         tabIndex={-1}
                                         onClick={() => pickDate(cell.dateParam)}
-                                        aria-selected={isFocused}
+                                        aria-pressed={isFocused}
                                         aria-current={
                                             isCellToday ? "date" : undefined
                                         }

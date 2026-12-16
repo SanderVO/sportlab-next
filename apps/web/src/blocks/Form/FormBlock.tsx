@@ -59,6 +59,7 @@ export const FormBlock: React.FC<
             confirmationType,
             redirect,
             submitButtonLabel,
+            // oxlint-disable-next-line typescript/no-useless-default-assignment -- a deleted form can be missing at runtime
         } = {},
         introContent,
     } = props;

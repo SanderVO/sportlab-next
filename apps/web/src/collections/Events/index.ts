@@ -20,8 +20,10 @@ export const Events: CollectionConfig = {
     admin: {
         useAsTitle: "title",
         defaultColumns: ["title", "eventType", "startsAt", "updatedAt"],
-        description:
-            { en: "Manage events such as running races, Hyrox and special events.", nl: "Beheer evenementen zoals hardloopwedstrijden, hyrox en speciale events." },
+        description: {
+            en: "Manage events such as running races, Hyrox and special events.",
+            nl: "Beheer evenementen zoals hardloopwedstrijden, hyrox en speciale events.",
+        },
     },
     hooks: {
         afterChange: [revalidateEventTimelineOnChange],

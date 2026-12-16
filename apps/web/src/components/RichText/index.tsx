@@ -87,10 +87,10 @@ const headingSizeClasses = {
 };
 
 const phoneRegex =
-    /(?:\+\d{1,3}[\s\-.]?\d{1,14}(?:[\s\-.]?\d{1,4})*|(?:\+31|0)[6][\s\-.]?[\d\s\-\.\(\)]{8,})/g;
+    /(?:\+\d{1,3}[\s\-.]?\d{1,14}(?:[\s\-.]?\d{1,4})*|(?:\+31|0)[6][\s\-.]?[\d\s\-.()]{8,})/g;
 
 const normalizePhoneNumber = (phone: string): string => {
-    return phone.replace(/[\s\-\.\(\)]/g, "");
+    return phone.replace(/[\s\-.()]/g, "");
 };
 
 const createPhoneLinkedContent = (text: string): React.ReactNode[] => {
@@ -134,7 +134,7 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
     if (typeof value !== "object") {
         throw new Error("Expected value to be an object");
     }
-    const slug = value.slug;
+    const slug = value.slug as string;
     return relationTo === "posts" ? `/posts/${slug}` : `/${slug}`;
 };
 
@@ -237,6 +237,7 @@ const createHeadingConverter =
         allowH1,
         hasH1,
     }: HeadingConverterOptions): JSXConverter<SerializedHeadingNode> =>
+    // oxlint-disable-next-line react/display-name -- a converter function, not a component
     ({ node }: { node: SerializedHeadingNode }) => {
         const headingSize = node.children.find((child) => child?.$?.headingSize)
             ?.$?.headingSize as "sm" | "md" | "lg" | "xl" | undefined;
@@ -365,6 +366,7 @@ const linkConverter: JSXConverter<SerializedLinkNode> = ({
     const href =
         linkType === "internal" &&
         typeof doc?.value === "object" &&
+        typeof doc.value.slug === "string" &&
         doc.value.slug
             ? `${
                   doc?.relationTo !== "pages"

@@ -172,6 +172,7 @@ const isSafeRedirectTarget = (value: string): boolean => {
     for (const candidate of candidates) {
         if (
             candidate.includes("\\") ||
+            // oxlint-disable-next-line no-control-regex -- rejecting control characters is the point
             /[\u0000-\u001f\u007f]/.test(candidate)
         ) {
             return false;
@@ -360,8 +361,10 @@ export const plugins: Plugin[] = [
                         return {
                             ...field,
                             admin: {
-                                description:
-                                    { en: "You will need to rebuild the website when changing this field.", nl: "Je moet de website opnieuw bouwen wanneer je dit veld wijzigt." },
+                                description: {
+                                    en: "You will need to rebuild the website when changing this field.",
+                                    nl: "Je moet de website opnieuw bouwen wanneer je dit veld wijzigt.",
+                                },
                             },
                         };
                     }
@@ -386,12 +389,17 @@ export const plugins: Plugin[] = [
                     name: "richSnippets",
                     type: "array",
                     admin: {
-                        description:
-                            { en: "Add JSON-LD rich snippets for this page to help search engines better understand its content.", nl: "Voeg JSON-LD rich snippets toe voor deze pagina om zoekmachines te helpen de inhoud van uw pagina beter te begrijpen." },
+                        description: {
+                            en: "Add JSON-LD rich snippets for this page to help search engines better understand its content.",
+                            nl: "Voeg JSON-LD rich snippets toe voor deze pagina om zoekmachines te helpen de inhoud van uw pagina beter te begrijpen.",
+                        },
                     },
                     fields: [
                         {
-                            label: { en: "Rich Snippet JSON-LD", nl: "Rich Snippet JSON-LD" },
+                            label: {
+                                en: "Rich Snippet JSON-LD",
+                                nl: "Rich Snippet JSON-LD",
+                            },
                             name: "jsonLd",
                             type: "json",
                         },
@@ -490,25 +498,36 @@ export const plugins: Plugin[] = [
                     if ("name" in field && field.name === "submitButton") {
                         return {
                             ...field,
-                            label: { en: "Submit button text", nl: "Bevestigknop tekst" },
+                            label: {
+                                en: "Submit button text",
+                                nl: "Bevestigknop tekst",
+                            },
                         };
                     }
 
                     if ("name" in field && field.name === "submitButtonLabel") {
                         return {
                             ...field,
-                            label: { en: "Submit button text", nl: "Bevestigknop tekst" },
+                            label: {
+                                en: "Submit button text",
+                                nl: "Bevestigknop tekst",
+                            },
                         };
                     }
 
                     if ("name" in field && field.name === "confirmationType") {
                         return {
                             ...field,
-                            label: { en: "Confirmation type", nl: "Bevestig type" },
+                            label: {
+                                en: "Confirmation type",
+                                nl: "Bevestig type",
+                            },
                             admin: {
                                 ...field.admin,
-                                description:
-                                    { en: "Indicate what type of confirmation the user should receive", nl: "Geef aan wat voor type bevestiging de gebruiker moet krijgen" },
+                                description: {
+                                    en: "Indicate what type of confirmation the user should receive",
+                                    nl: "Geef aan wat voor type bevestiging de gebruiker moet krijgen",
+                                },
                             },
                         };
                     }
@@ -539,7 +558,10 @@ export const plugins: Plugin[] = [
                     ) {
                         return {
                             ...field,
-                            label: { en: "Confirmation message", nl: "Bevestigingsbericht" },
+                            label: {
+                                en: "Confirmation message",
+                                nl: "Bevestigingsbericht",
+                            },
                             editor: lexicalEditor({
                                 features: ({ rootFeatures }) => {
                                     return [
@@ -563,8 +585,10 @@ export const plugins: Plugin[] = [
                             },
                             admin: {
                                 ...field.admin,
-                                description:
-                                    { en: "Send custom emails when the form is submitted. Use comma-separated lists to send the same email to multiple recipients. To reference a value from this form, wrap the name of that field in double curly braces, for example {{firstName}}. You can use a wildcard {{*}} to output all data and {{*:table}} to format it as an HTML table in the email.", nl: "Stuur aangepaste e-mails wanneer het formulier wordt ingediend. Gebruik komma-gescheiden lijsten om dezelfde e-mail naar meerdere ontvangers te sturen. Om een waarde uit deze vorm te verwijzen, wikkel je de naam van dat veld in met dubbele krulhaken, bijvoorbeeld {{firstName}}. Je kunt een wildcard {{*}} gebruiken om alle data uit te voeren en {{*:table}} om het als een HTML-tabel in de e-mail te formatteren." },
+                                description: {
+                                    en: "Send custom emails when the form is submitted. Use comma-separated lists to send the same email to multiple recipients. To reference a value from this form, wrap the name of that field in double curly braces, for example {{firstName}}. You can use a wildcard {{*}} to output all data and {{*:table}} to format it as an HTML table in the email.",
+                                    nl: "Stuur aangepaste e-mails wanneer het formulier wordt ingediend. Gebruik komma-gescheiden lijsten om dezelfde e-mail naar meerdere ontvangers te sturen. Om een waarde uit deze vorm te verwijzen, wikkel je de naam van dat veld in met dubbele krulhaken, bijvoorbeeld {{firstName}}. Je kunt een wildcard {{*}} gebruiken om alle data uit te voeren en {{*:table}} om het als een HTML-tabel in de e-mail te formatteren.",
+                                },
                             },
                         };
                     }

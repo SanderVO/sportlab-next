@@ -4,13 +4,13 @@ The Sportlab Groningen monorepo: the website with the Payload CMS, and the membe
 
 ## Layout
 
-| Path | What | Status |
-|---|---|---|
-| [`apps/web`](apps/web/README.md) | Next.js 16 + Payload CMS: the public website, the `/tv` gym screens, the Payload admin and API, and the web member zone. Built as a Docker image and runs on Postgres. | Live |
-| [`apps/mobile`](apps/mobile/README.md) | Expo (React Native) app for iOS and Android: the member zone for members and coaches. | Planned |
-| [`packages/design-tokens`](packages/design-tokens/README.md) | The One More Reason design tokens (`tokens.json` from the design system), and the generated `theme.css` (web) and `native.ts` (React Native). | Ready, not used by an app yet |
-| [`packages/api`](packages/api/README.md) | Payload types and a typed API client, shared by the web member zone and the app. | Planned |
-| [`docs/`](docs) | The design system snapshot (READMEs only), the generated data schema and older style notes. | |
+| Path                                                         | What                                                                                                                                                                   | Status                        |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| [`apps/web`](apps/web/README.md)                             | Next.js 16 + Payload CMS: the public website, the `/tv` gym screens, the Payload admin and API, and the web member zone. Built as a Docker image and runs on Postgres. | Live                          |
+| [`apps/mobile`](apps/mobile/README.md)                       | Expo (React Native) app for iOS and Android: the member zone for members and coaches.                                                                                  | Planned                       |
+| [`packages/design-tokens`](packages/design-tokens/README.md) | The One More Reason design tokens (`tokens.json` from the design system), and the generated `theme.css` (web) and `native.ts` (React Native).                          | Ready, not used by an app yet |
+| [`packages/api`](packages/api/README.md)                     | Payload types and a typed API client, shared by the web member zone and the app.                                                                                       | Planned                       |
+| [`docs/`](docs)                                              | The design system snapshot (READMEs only), the generated data schema and older style notes.                                                                            |                               |
 
 ```
 apps/
@@ -40,13 +40,19 @@ The env files (`.env.local`, `.env.production.local`, …) live in `apps/web/`. 
 
 Useful commands from the repo root:
 
-| Command | What |
-|---|---|
-| `pnpm dev` | Dev server for `apps/web` |
-| `pnpm build` | Builds every workspace (Turborepo) |
-| `pnpm typecheck` | Type-checks every workspace |
-| `pnpm web <script>` | Runs a script in `apps/web`, e.g. `pnpm web dev:prod` |
-| `pnpm generate:schema-doc` | Regenerates `docs/data-schema.md` from the Payload config |
+| Command                             | What                                                        |
+| ----------------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                          | Dev server for `apps/web`                                   |
+| `pnpm build`                        | Builds every workspace (Turborepo)                          |
+| `pnpm typecheck`                    | Type-checks every workspace                                 |
+| `pnpm lint` / `pnpm lint:fix`       | Lints the repo with oxlint (also reports TypeScript errors) |
+| `pnpm format` / `pnpm format:check` | Formats the repo with oxfmt                                 |
+| `pnpm web <script>`                 | Runs a script in `apps/web`, e.g. `pnpm web dev:prod`       |
+| `pnpm generate:schema-doc`          | Regenerates `docs/data-schema.md` from the Payload config   |
+
+## Linting, formatting and type checking
+
+[Oxc](https://oxc.rs) handles all three: `oxlint` lints and type-checks (`typeCheck` is on in `.oxlintrc.json`), `oxfmt` formats. Both configs live at the repo root and cover every workspace.
 
 ## Deployment
 

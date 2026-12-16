@@ -8,9 +8,7 @@ import React, { useEffect, useRef } from "react";
  * Relationship field for the lesson's program. When the start date changes
  * (not on initial load), auto-selects the program that is active on that date.
  */
-export const ProgramField: React.FC<RelationshipFieldClientProps> = (
-    props,
-) => {
+export const ProgramField: React.FC<RelationshipFieldClientProps> = (props) => {
     const { path } = props;
     const { setValue } = useField<number | string | null>({ path });
     const [fields] = useAllFormFields();

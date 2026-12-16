@@ -31,7 +31,10 @@ export const FAQBlock: Block = {
                         { label: { en: "White", nl: "Wit" }, value: "white" },
                         { label: { en: "Black", nl: "Zwart" }, value: "black" },
                         { label: { en: "Beige", nl: "Beige" }, value: "beige" },
-                        { label: { en: "Orange", nl: "Oranje" }, value: "orange" },
+                        {
+                            label: { en: "Orange", nl: "Oranje" },
+                            value: "orange",
+                        },
                     ],
                 },
                 {
@@ -43,7 +46,10 @@ export const FAQBlock: Block = {
                         { label: { en: "White", nl: "Wit" }, value: "white" },
                         { label: { en: "Black", nl: "Zwart" }, value: "black" },
                         { label: { en: "Beige", nl: "Beige" }, value: "beige" },
-                        { label: { en: "Orange", nl: "Oranje" }, value: "orange" },
+                        {
+                            label: { en: "Orange", nl: "Oranje" },
+                            value: "orange",
+                        },
                     ],
                 },
                 {

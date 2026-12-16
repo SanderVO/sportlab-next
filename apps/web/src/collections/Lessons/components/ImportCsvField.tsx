@@ -2,11 +2,7 @@
 
 import { useAllFormFields, useForm, useTranslation } from "@payloadcms/ui";
 import React, { useRef, useState } from "react";
-import {
-    CSV_EXAMPLE,
-    LLM_INSTRUCTIONS,
-    parseLessonCsv,
-} from "./lessonCsv";
+import { CSV_EXAMPLE, LLM_INSTRUCTIONS, parseLessonCsv } from "./lessonCsv";
 
 const messages = {
     en: {
@@ -33,8 +29,7 @@ const messages = {
         downloadTemplate: "Download CSV-sjabloon",
         copyInstructions: "Kopieer AI-instructies",
         copied: "Gekopieerd!",
-        imported:
-            "Geïmporteerd. Controleer de velden en sla de les op.",
+        imported: "Geïmporteerd. Controleer de velden en sla de les op.",
         unknownCoaches: "Coaches niet gevonden (overgeslagen):",
         readFailed: "Het bestand kon niet worden gelezen.",
     },
@@ -77,7 +72,8 @@ export const ImportCsvField: React.FC = () => {
     const hasTemplate = Boolean(fields?.template?.value);
 
     const findCoachIds = async (emails: string[]) => {
-        if (emails.length === 0) return { ids: [] as Array<string | number>, unknown: [] };
+        if (emails.length === 0)
+            return { ids: [] as Array<string | number>, unknown: [] };
 
         const params = new URLSearchParams({
             "where[isCoach][equals]": "true",

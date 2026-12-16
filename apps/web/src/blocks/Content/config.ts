@@ -34,15 +34,24 @@ const columnFields: Field[] = [
                 value: "contentOnly",
             },
             {
-                label: { en: "Image top, text bottom", nl: "Afbeelding Boven, Tekst Onder" },
+                label: {
+                    en: "Image top, text bottom",
+                    nl: "Afbeelding Boven, Tekst Onder",
+                },
                 value: "contentBottom",
             },
             {
-                label: { en: "Image left, text right", nl: "Afbeelding Links, Tekst Rechts" },
+                label: {
+                    en: "Image left, text right",
+                    nl: "Afbeelding Links, Tekst Rechts",
+                },
                 value: "contentRight",
             },
             {
-                label: { en: "Image right, text left", nl: "Afbeelding Rechts, Tekst Links" },
+                label: {
+                    en: "Image right, text left",
+                    nl: "Afbeelding Rechts, Tekst Links",
+                },
                 value: "contentLeft",
             },
         ],
@@ -67,7 +76,10 @@ const columnFields: Field[] = [
         required: true,
         options: [
             {
-                label: { en: "Full (top cropped)", nl: "Volledig (Top Gecropt)" },
+                label: {
+                    en: "Full (top cropped)",
+                    nl: "Volledig (Top Gecropt)",
+                },
                 value: "imageTopCut",
             },
             {
@@ -131,13 +143,18 @@ export const Content: Block = {
                     value: "fixed",
                 },
                 {
-                    label: { en: "Automatic (based on content)", nl: "Automatisch (op basis van inhoud)" },
+                    label: {
+                        en: "Automatic (based on content)",
+                        nl: "Automatisch (op basis van inhoud)",
+                    },
                     value: "auto",
                 },
             ],
             admin: {
-                description:
-                    { en: "Fixed uses the default block height. Automatic adjusts the height to the content.", nl: "Vast gebruikt de standaard blokhoogte. Automatisch past de hoogte aan op de inhoud." },
+                description: {
+                    en: "Fixed uses the default block height. Automatic adjusts the height to the content.",
+                    nl: "Vast gebruikt de standaard blokhoogte. Automatisch past de hoogte aan op de inhoud.",
+                },
             },
         },
         {
@@ -146,8 +163,10 @@ export const Content: Block = {
             type: "text",
             required: false,
             admin: {
-                description:
-                    { en: "Optional: add a title above the columns. Leave empty if you don't want a title.", nl: "Optioneel: Voeg een titel toe boven de kolommen. Laat leeg als je geen titel wilt." },
+                description: {
+                    en: "Optional: add a title above the columns. Leave empty if you don't want a title.",
+                    nl: "Optioneel: Voeg een titel toe boven de kolommen. Laat leeg als je geen titel wilt.",
+                },
             },
         },
         {
@@ -157,8 +176,10 @@ export const Content: Block = {
             required: false,
             editor: defaultLexical,
             admin: {
-                description:
-                    { en: "Optional: add an introduction above the columns. Leave empty if you don't want an introduction.", nl: "Optioneel: Voeg een introductie toe boven de kolommen. Laat leeg als je geen introductie wilt." },
+                description: {
+                    en: "Optional: add an introduction above the columns. Leave empty if you don't want an introduction.",
+                    nl: "Optioneel: Voeg een introductie toe boven de kolommen. Laat leeg als je geen introductie wilt.",
+                },
             },
         },
         {
@@ -171,8 +192,10 @@ export const Content: Block = {
             },
             admin: {
                 initCollapsed: true,
-                description:
-                    { en: "Add columns and configure the content for each column.", nl: "Voeg kolommen toe en configureer de inhoud voor elke kolom." },
+                description: {
+                    en: "Add columns and configure the content for each column.",
+                    nl: "Voeg kolommen toe en configureer de inhoud voor elke kolom.",
+                },
             },
             fields: columnFields,
         },

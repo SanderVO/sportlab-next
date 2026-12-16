@@ -103,12 +103,10 @@ const buildWorkoutBlocks = async (
 };
 
 const getTemplateBackfillData = async ({
-    payload,
     lesson,
     template,
     titleDate,
 }: {
-    payload: BasePayload;
     lesson: Lesson;
     template: LessonTemplate;
     titleDate: string;
@@ -288,7 +286,6 @@ export async function generateLessons(
                     if (existing.docs.length > 0) {
                         const currentLesson = existing.docs[0] as Lesson;
                         const backfillData = await getTemplateBackfillData({
-                            payload,
                             lesson: currentLesson,
                             template,
                             titleDate,

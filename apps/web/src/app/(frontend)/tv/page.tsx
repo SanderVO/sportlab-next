@@ -1,8 +1,5 @@
 import { TVLessonDashboard } from "@/components/TVLessonDashboard/TVLessonDashboard";
-import {
-    getTvDateRange,
-    parseTvDateParam,
-} from "@/utilities/getTvLessons";
+import { getTvDateRange, parseTvDateParam } from "@/utilities/getTvLessons";
 import { getCachedTvLessons } from "@/utilities/getCachedTvLessons";
 import { redirect } from "next/navigation";
 

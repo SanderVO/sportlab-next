@@ -34,12 +34,6 @@ function formatShortDate(value?: string | null) {
         .replace(/\./g, "");
 }
 
-function isMedia(
-    value: unknown,
-): value is { url?: string | null; alt?: string | null } {
-    return typeof value === "object" && value !== null && "url" in value;
-}
-
 function isProgram(
     value: unknown,
 ): value is { id: number; title?: string | null } {
@@ -102,15 +96,10 @@ export default async function TvLessonPage({
         ) / 60,
     );
     const coaches = (lesson.coaches ?? [])
-        .map((coach) =>
-            isUser(coach) ? coach.firstName || null : null,
-        )
+        .map((coach) => (isUser(coach) ? coach.firstName || null : null))
         .filter(Boolean)
         .join(", ");
-    const eyebrow = [
-        program?.title,
-        formatShortDate(lesson.startDate),
-    ]
+    const eyebrow = [program?.title, formatShortDate(lesson.startDate)]
         .filter(Boolean)
         .join(" · ");
     const summary = [
@@ -135,7 +124,7 @@ export default async function TvLessonPage({
                     <a
                         id="tv-back"
                         href={backHref}
-                        className="inline-flex h-[72px] items-center rounded-pill border-[3px] border-white px-[34px] font-sans text-[28px] leading-none font-semibold text-white no-underline outline-none focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring"
+                        className="inline-flex h-[72px] items-center rounded-pill border-[3px] border-white px-[34px] font-sans text-[28px] leading-none font-semibold text-white no-underline outline-none focus-visible:outline-solid focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring"
                     >
                         ← Terug naar overzicht
                     </a>

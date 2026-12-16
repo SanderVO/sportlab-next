@@ -28,18 +28,26 @@ export const Header: GlobalConfig = {
                 {
                     type: "checkbox",
                     name: "initiallyVisible",
-                    label: { en: "Visible by default", nl: "Standaard zichtbaar" },
+                    label: {
+                        en: "Visible by default",
+                        nl: "Standaard zichtbaar",
+                    },
                     defaultValue: true,
                     admin: {
-                        description:
-                            { en: "Determines whether this item is visible by default in the header navigation", nl: "Bepaalt of dit item standaard zichtbaar is in de header navigatie" },
+                        description: {
+                            en: "Determines whether this item is visible by default in the header navigation",
+                            nl: "Bepaalt of dit item standaard zichtbaar is in de header navigatie",
+                        },
                     },
                 },
                 link(),
             ],
             maxRows: 12,
             admin: {
-                description: { en: "Add navigation items to the header", nl: "Voeg navigatie items toe aan de header" },
+                description: {
+                    en: "Add navigation items to the header",
+                    nl: "Voeg navigatie items toe aan de header",
+                },
                 initCollapsed: true,
                 components: {
                     RowLabel: "@/components/Header/RowLabel#RowLabel",

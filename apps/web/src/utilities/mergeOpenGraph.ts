@@ -14,7 +14,7 @@ const defaultOpenGraph: Metadata["openGraph"] = {
 };
 
 export const mergeOpenGraph = (
-    og?: Metadata["openGraph"]
+    og?: Metadata["openGraph"],
 ): Metadata["openGraph"] => {
     return {
         ...defaultOpenGraph,

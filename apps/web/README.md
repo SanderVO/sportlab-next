@@ -2,12 +2,12 @@
 
 The Sportlab Groningen website: Next.js 16 with Payload CMS 3 on Postgres. This app serves:
 
-| Area | Route group | Styling |
-|---|---|---|
-| Public website | `src/app/(frontend)` | `sportlab-theme.css` + legacy `globals.css`, migrated block by block later |
-| Gym TV screens | `src/app/(frontend)/tv` | Same theme, always dark, 1920×1080 |
-| Member zone ("ledenomgeving") | `src/app/(dashboard)` | Moves to the generated `theme.css` from `@sportlab/design-tokens` (light only) |
-| Payload admin + REST/GraphQL API | `src/app/(payload)` | Payload's own UI |
+| Area                             | Route group             | Styling                                                                        |
+| -------------------------------- | ----------------------- | ------------------------------------------------------------------------------ |
+| Public website                   | `src/app/(frontend)`    | `sportlab-theme.css` + legacy `globals.css`, migrated block by block later     |
+| Gym TV screens                   | `src/app/(frontend)/tv` | Same theme, always dark, 1920×1080                                             |
+| Member zone ("ledenomgeving")    | `src/app/(dashboard)`   | Moves to the generated `theme.css` from `@sportlab/design-tokens` (light only) |
+| Payload admin + REST/GraphQL API | `src/app/(payload)`     | Payload's own UI                                                               |
 
 The Payload API is also the backend for the mobile app (`apps/mobile`): the same `users` collection and auth, and the same collections.
 

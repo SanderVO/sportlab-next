@@ -57,7 +57,10 @@ export const MediaCarousel: Block = {
             required: true,
         },
         {
-            label: { en: "Main media (video or image)", nl: "Hoofdmedia (video of afbeelding)" },
+            label: {
+                en: "Main media (video or image)",
+                nl: "Hoofdmedia (video of afbeelding)",
+            },
             name: "mainMedia",
             type: "upload",
             relationTo: "media",
