@@ -76,7 +76,7 @@
         "@tailwindcss/typography": "^0.5.20",
         "@types/he": "^1.2.3",
         "@types/node": "^26.6.11",
-        "@types/papaparse": "^5.5.2",
+        "@types/papaparse": "^5.5.3",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
         "autoprefixer": "^10.7.1",
