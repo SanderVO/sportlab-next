@@ -24,11 +24,26 @@ export const Team: Block = {
             defaultValue: "name",
             required: true,
             options: [
-                { label: { en: "Name (A-Z)", nl: "Naam (A-Z)" }, value: "name" },
-                { label: { en: "Name (Z-A)", nl: "Naam (Z-A)" }, value: "-name" },
-                { label: { en: "Newest first", nl: "Nieuwste eerst" }, value: "-createdAt" },
-                { label: { en: "Oldest first", nl: "Oudste eerst" }, value: "createdAt" },
-                { label: { en: "Custom order", nl: "Aangepaste volgorde" }, value: "position" },
+                {
+                    label: { en: "Name (A-Z)", nl: "Naam (A-Z)" },
+                    value: "name",
+                },
+                {
+                    label: { en: "Name (Z-A)", nl: "Naam (Z-A)" },
+                    value: "-name",
+                },
+                {
+                    label: { en: "Newest first", nl: "Nieuwste eerst" },
+                    value: "-createdAt",
+                },
+                {
+                    label: { en: "Oldest first", nl: "Oudste eerst" },
+                    value: "createdAt",
+                },
+                {
+                    label: { en: "Custom order", nl: "Aangepaste volgorde" },
+                    value: "position",
+                },
             ],
         },
         {
@@ -77,8 +92,10 @@ export const Team: Block = {
             hasMany: true,
             required: false,
             admin: {
-                description:
-                    { en: "Optional: choose specific coaches to display. Leave empty to automatically show all coaches.", nl: "Optioneel: kies specifieke coaches om te tonen. Laat leeg om automatisch alle coaches te tonen." },
+                description: {
+                    en: "Optional: choose specific coaches to display. Leave empty to automatically show all coaches.",
+                    nl: "Optioneel: kies specifieke coaches om te tonen. Laat leeg om automatisch alle coaches te tonen.",
+                },
             },
             filterOptions: {
                 isCoach: {

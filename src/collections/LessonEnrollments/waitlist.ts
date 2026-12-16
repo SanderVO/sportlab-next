@@ -20,7 +20,9 @@ export const toId = (
 
 type Context = { payload: Payload; req?: Partial<PayloadRequest> };
 
-type TransactionDb = { execute: (query: ReturnType<typeof sql>) => Promise<unknown> };
+type TransactionDb = {
+    execute: (query: ReturnType<typeof sql>) => Promise<unknown>;
+};
 
 /**
  * Locks the lesson row until the current transaction ends (`SELECT ... FOR UPDATE`), so

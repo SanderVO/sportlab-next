@@ -106,7 +106,10 @@ export const Subscriptions: CollectionConfig = {
                     value: "incomplete",
                 },
                 {
-                    label: { en: "Incomplete expired", nl: "Onvolledig verlopen" },
+                    label: {
+                        en: "Incomplete expired",
+                        nl: "Onvolledig verlopen",
+                    },
                     value: "incomplete_expired",
                 },
                 { label: { en: "Paused", nl: "Gepauzeerd" }, value: "paused" },
@@ -162,7 +165,10 @@ export const Subscriptions: CollectionConfig = {
             },
         },
         {
-            label: { en: "Cancel at period end", nl: "Opzeggen per periode-einde" },
+            label: {
+                en: "Cancel at period end",
+                nl: "Opzeggen per periode-einde",
+            },
             name: "cancelAtPeriodEnd",
             type: "checkbox",
             required: false,
@@ -197,7 +203,8 @@ export const Subscriptions: CollectionConfig = {
             admin: {
                 readOnly: true,
                 date: { pickerAppearance: "dayAndTime" },
-                condition: (_, siblingData) => siblingData?.status === "trialing",
+                condition: (_, siblingData) =>
+                    siblingData?.status === "trialing",
             },
         },
         {

@@ -12,8 +12,9 @@ export const setCreditPeriod: CollectionBeforeValidateHook = ({
 }) => {
     if (!data) return data;
 
-    const creditType = (data.creditType ??
-        originalDoc?.creditType) as CreditType | undefined;
+    const creditType = (data.creditType ?? originalDoc?.creditType) as
+        | CreditType
+        | undefined;
     const dateValue = data.date ?? originalDoc?.date;
 
     if (!creditType || !dateValue) {

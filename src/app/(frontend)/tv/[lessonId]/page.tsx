@@ -102,15 +102,10 @@ export default async function TvLessonPage({
         ) / 60,
     );
     const coaches = (lesson.coaches ?? [])
-        .map((coach) =>
-            isUser(coach) ? coach.firstName || null : null,
-        )
+        .map((coach) => (isUser(coach) ? coach.firstName || null : null))
         .filter(Boolean)
         .join(", ");
-    const eyebrow = [
-        program?.title,
-        formatShortDate(lesson.startDate),
-    ]
+    const eyebrow = [program?.title, formatShortDate(lesson.startDate)]
         .filter(Boolean)
         .join(" · ");
     const summary = [

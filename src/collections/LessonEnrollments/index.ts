@@ -85,7 +85,8 @@ export const LessonEnrollments: CollectionConfig = {
             access: { create: staffOnlyField, update: staffOnlyField },
             admin: {
                 readOnly: true,
-                condition: (_, siblingData) => siblingData?.status === "waitlisted",
+                condition: (_, siblingData) =>
+                    siblingData?.status === "waitlisted",
                 date: { pickerAppearance: "dayAndTime" },
             },
         },
@@ -96,7 +97,8 @@ export const LessonEnrollments: CollectionConfig = {
             access: { create: staffOnlyField, update: staffOnlyField },
             admin: {
                 readOnly: true,
-                condition: (_, siblingData) => siblingData?.status === "waitlisted",
+                condition: (_, siblingData) =>
+                    siblingData?.status === "waitlisted",
                 description: {
                     en: "Set when the user was notified that a spot became free. The spot is reserved for them.",
                     nl: "Wordt gezet zodra de gebruiker bericht kreeg dat er een plek vrij is. De plek is voor hen gereserveerd.",
@@ -109,7 +111,8 @@ export const LessonEnrollments: CollectionConfig = {
             name: "cancelledAt",
             type: "date",
             admin: {
-                condition: (_, siblingData) => siblingData?.status === "cancelled",
+                condition: (_, siblingData) =>
+                    siblingData?.status === "cancelled",
                 description: {
                     en: "Set automatically when the status becomes cancelled. Cancelling less than 5 minutes before the lesson starts keeps the credit used.",
                     nl: "Wordt automatisch gezet zodra de status geannuleerd wordt. Afmelden minder dan 5 minuten voor de start van de les houdt de credit in gebruik.",
@@ -125,7 +128,10 @@ export const LessonEnrollments: CollectionConfig = {
             access: { create: staffOnlyField, update: staffOnlyField },
             options: [
                 { label: { en: "Present", nl: "Aanwezig" }, value: "present" },
-                { label: { en: "No-show", nl: "Niet gekomen" }, value: "absent" },
+                {
+                    label: { en: "No-show", nl: "Niet gekomen" },
+                    value: "absent",
+                },
             ],
             admin: {
                 description: {
@@ -135,7 +141,10 @@ export const LessonEnrollments: CollectionConfig = {
             },
         },
         {
-            label: { en: "Attendance marked at", nl: "Aanwezigheid gemarkeerd op" },
+            label: {
+                en: "Attendance marked at",
+                nl: "Aanwezigheid gemarkeerd op",
+            },
             name: "attendanceMarkedAt",
             type: "date",
             access: { create: staffOnlyField, update: staffOnlyField },
@@ -144,7 +153,10 @@ export const LessonEnrollments: CollectionConfig = {
             },
         },
         {
-            label: { en: "Attendance marked by", nl: "Aanwezigheid gemarkeerd door" },
+            label: {
+                en: "Attendance marked by",
+                nl: "Aanwezigheid gemarkeerd door",
+            },
             name: "attendanceMarkedBy",
             type: "relationship",
             access: { create: staffOnlyField, update: staffOnlyField },

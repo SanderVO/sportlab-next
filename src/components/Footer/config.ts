@@ -59,11 +59,26 @@ export const Footer: GlobalConfig = {
                     name: "platform",
                     type: "select",
                     options: [
-                        { label: { en: "Facebook", nl: "Facebook" }, value: "facebook" },
-                        { label: { en: "Twitter/X", nl: "Twitter/X" }, value: "twitter" },
-                        { label: { en: "Instagram", nl: "Instagram" }, value: "instagram" },
-                        { label: { en: "YouTube", nl: "YouTube" }, value: "youtube" },
-                        { label: { en: "TikTok", nl: "TikTok" }, value: "tiktok" },
+                        {
+                            label: { en: "Facebook", nl: "Facebook" },
+                            value: "facebook",
+                        },
+                        {
+                            label: { en: "Twitter/X", nl: "Twitter/X" },
+                            value: "twitter",
+                        },
+                        {
+                            label: { en: "Instagram", nl: "Instagram" },
+                            value: "instagram",
+                        },
+                        {
+                            label: { en: "YouTube", nl: "YouTube" },
+                            value: "youtube",
+                        },
+                        {
+                            label: { en: "TikTok", nl: "TikTok" },
+                            value: "tiktok",
+                        },
                     ],
                     required: true,
                 },
@@ -80,8 +95,10 @@ export const Footer: GlobalConfig = {
             name: "footerColumns",
             type: "array",
             admin: {
-                description:
-                    { en: "Add columns with links or rich text to the footer", nl: "Voeg kolommen toe met links of rich text voor in de footer" },
+                description: {
+                    en: "Add columns with links or rich text to the footer",
+                    nl: "Voeg kolommen toe met links of rich text voor in de footer",
+                },
             },
             fields: [
                 {
@@ -97,7 +114,10 @@ export const Footer: GlobalConfig = {
                     defaultValue: "links",
                     options: [
                         { label: { en: "Links", nl: "Links" }, value: "links" },
-                        { label: { en: "Rich Text", nl: "Rich Text" }, value: "richText" },
+                        {
+                            label: { en: "Rich Text", nl: "Rich Text" },
+                            value: "richText",
+                        },
                     ],
                     required: true,
                 },
@@ -106,7 +126,10 @@ export const Footer: GlobalConfig = {
                     name: "links",
                     type: "array",
                     admin: {
-                        description: { en: "Add links for this column", nl: "Voeg links toe voor deze kolom" },
+                        description: {
+                            en: "Add links for this column",
+                            nl: "Voeg links toe voor deze kolom",
+                        },
                         condition: (_, siblingData) =>
                             siblingData?.contentType === "links",
                     },

@@ -118,7 +118,10 @@ export const SubscriptionPlans: CollectionConfig = {
             },
         },
         {
-            label: { en: "Group credits per month", nl: "Groepscredits per maand" },
+            label: {
+                en: "Group credits per month",
+                nl: "Groepscredits per maand",
+            },
             name: "groupCreditsPerMonth",
             type: "number",
             required: true,

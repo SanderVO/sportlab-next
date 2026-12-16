@@ -134,8 +134,20 @@ export const HealthMeasurements: CollectionConfig = {
             defaultValue: () => new Date().toISOString(),
             label: { en: "Measured at", nl: "Gemeten op" },
         },
-        measurementField("height", { en: "Height", nl: "Lengte" }, "cm", 50, 250),
-        measurementField("weight", { en: "Weight", nl: "Gewicht" }, "kg", 20, 400),
+        measurementField(
+            "height",
+            { en: "Height", nl: "Lengte" },
+            "cm",
+            50,
+            250,
+        ),
+        measurementField(
+            "weight",
+            { en: "Weight", nl: "Gewicht" },
+            "kg",
+            20,
+            400,
+        ),
         measurementField(
             "bodyFatPercentage",
             { en: "Body fat", nl: "Vetpercentage" },

@@ -118,7 +118,8 @@ export type ParsedLesson = {
 };
 
 export type ParseResult =
-    { ok: true; lesson: ParsedLesson } | { ok: false; errors: string[] };
+    | { ok: true; lesson: ParsedLesson }
+    | { ok: false; errors: string[] };
 
 const toIsoDate = (value: string) => {
     const date = new Date(value);

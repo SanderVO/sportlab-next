@@ -25,8 +25,10 @@ export const Programs: CollectionConfig = {
     admin: {
         useAsTitle: "title",
         defaultColumns: ["title", "startDate", "endDate", "updatedAt"],
-        description:
-            { en: "Manage programs with a start and end date, lessons and an optional final event (for example: Performance Cycle).", nl: "Beheer programma's met een start- en einddatum, lessen en een optioneel eindevent (bijvoorbeeld: Performance Cycle)." },
+        description: {
+            en: "Manage programs with a start and end date, lessons and an optional final event (for example: Performance Cycle).",
+            nl: "Beheer programma's met een start- en einddatum, lessen en een optioneel eindevent (bijvoorbeeld: Performance Cycle).",
+        },
     },
     fields: [
         {

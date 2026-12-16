@@ -70,10 +70,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     // (not ordinary members) may enable it.
     const roles = rolesOf(user);
 
-    if (
-        !roles.includes(RolesEnum.ADMIN) &&
-        !roles.includes(RolesEnum.EDITOR)
-    ) {
+    if (!roles.includes(RolesEnum.ADMIN) && !roles.includes(RolesEnum.EDITOR)) {
         draft.disable();
         return new Response("You are not allowed to preview this page", {
             status: 403,

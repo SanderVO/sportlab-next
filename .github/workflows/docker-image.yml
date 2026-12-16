@@ -29,7 +29,8 @@ jobs:
 
             - run: pnpm install --frozen-lockfile
 
-            - run: pnpm exec tsc --noEmit
+            # Lint and type check (typeCheck is on in .oxlintrc.json)
+            - run: pnpm lint
 
             # Advisory for now: surfaces vulnerable dependencies without blocking deploys.
             - run: pnpm audit --prod --audit-level=high

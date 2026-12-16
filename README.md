@@ -24,3 +24,14 @@ To run a production build version of the application locally, run the following 
 ```bash
 pnpm dev:prod
 ```
+
+## Linting, formatting and type checking
+
+[Oxc](https://oxc.rs) handles all three. `oxlint` also reports TypeScript errors, so there is no separate `tsc` step.
+
+```bash
+pnpm lint          # lint + type check
+pnpm lint:fix
+pnpm format
+pnpm format:check
+```

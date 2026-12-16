@@ -5,7 +5,11 @@ import {
 } from "payload";
 
 type TemplateRelation =
-    { id?: string | number } | string | number | null | undefined;
+    | { id?: string | number }
+    | string
+    | number
+    | null
+    | undefined;
 
 type LessonData = {
     template?: TemplateRelation;

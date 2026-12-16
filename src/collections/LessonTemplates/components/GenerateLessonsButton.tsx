@@ -61,8 +61,7 @@ export const GenerateLessonsButton: React.FC = () => {
         } catch (err) {
             setStatus({
                 type: "error",
-                message:
-                    err instanceof Error ? err.message : m.failed,
+                message: err instanceof Error ? err.message : m.failed,
             });
         }
     }, [m]);

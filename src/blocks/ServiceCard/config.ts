@@ -77,7 +77,10 @@ export const ServiceCardBlock: Block = {
         {
             name: "arrowBackgroundColor",
             type: "select",
-            label: { en: "Arrow background color", nl: "Achtergrondkleur pijlen" },
+            label: {
+                en: "Arrow background color",
+                nl: "Achtergrondkleur pijlen",
+            },
             options: [
                 { label: { en: "White", nl: "Wit" }, value: "white" },
                 { label: { en: "Beige", nl: "Beige" }, value: "beige" },

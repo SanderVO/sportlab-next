@@ -163,7 +163,7 @@ export const MediaCarouselBlock: React.FC<MediaCarouselBlockProps> = (
                 {quote?.text && (
                     <figure className="mt-8 md:mt-10 text-center">
                         <blockquote className="font-sl-montserrat text-xl md:text-3xl font-semibold leading-tight text-inherit">
-                            {`\"${quote.text}\"`}
+                            {`"${quote.text}"`}
                         </blockquote>
 
                         {quote.author && (

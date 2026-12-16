@@ -16,8 +16,10 @@ export const WhatsApp: GlobalConfig = {
             type: "text",
             required: true,
             admin: {
-                description:
-                    { en: "Enter the phone number in international format, for example: +31612345678", nl: "Voer het telefoonnummer in in internationaal formaat, bijvoorbeeld: +31612345678" },
+                description: {
+                    en: "Enter the phone number in international format, for example: +31612345678",
+                    nl: "Voer het telefoonnummer in in internationaal formaat, bijvoorbeeld: +31612345678",
+                },
             },
         },
         {
