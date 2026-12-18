@@ -9,15 +9,38 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTimerTones } from "../[lessonId]/useTimerTones";
 
 type Phase = "setup" | "running" | "paused" | "finished";
+type Mode = "countdown" | "amrap" | "emom" | "rounds";
+
+const MODES: { value: Mode; label: string }[] = [
+    { value: "countdown", label: "Timer" },
+    { value: "amrap", label: "AMRAP" },
+    { value: "emom", label: "EMOM" },
+    { value: "rounds", label: "Rondes" },
+];
 
 const DEFAULT_MINUTES = 10;
 const MAX_MINUTES = 99;
+const DEFAULT_ROUNDS = 5;
+const DEFAULT_EMOM_ROUNDS = 10;
+const MAX_ROUNDS = 99;
+const DEFAULT_INTERVAL_SECONDS = 60;
+const MIN_INTERVAL_SECONDS = 15;
+const MAX_INTERVAL_SECONDS = 600;
 const FINAL_STRETCH_SECONDS = 10;
+const LEAD_IN_SECONDS = 10;
+
+const clamp = (value: number, min: number, max: number) =>
+    Math.min(Math.max(value, min), max);
+
+const plural = (count: number, one: string, many: string) =>
+    `${count} ${count === 1 ? one : many}`;
 
 const focusRing =
     "outline-none focus-visible:outline-solid focus-visible:outline-[6px] focus-visible:outline-offset-[6px] focus-visible:outline-focus-ring";
 const buttonBase =
     "inline-flex h-24 cursor-pointer items-center justify-center whitespace-nowrap rounded-pill border-[3px] px-12 font-sans text-[34px] leading-none font-semibold disabled:cursor-default disabled:opacity-35";
+const smallButton =
+    "inline-flex h-[72px] cursor-pointer items-center rounded-pill border-[3px] px-[34px] font-sans text-[28px] leading-none font-semibold no-underline";
 
 function formatTime(totalSeconds: number) {
     const minutes = Math.floor(totalSeconds / 60);
@@ -69,45 +92,111 @@ function moveFocus(root: HTMLElement, key: string) {
     (best as HTMLElement | null)?.focus();
 }
 
-/** One countdown for single use: set on the screen itself, nothing is saved. */
+/**
+ * A timer for single use: set on the screen itself, nothing is saved.
+ * Timer: a plain countdown. AMRAP: count rounds within the time.
+ * EMOM: a fixed number of rounds of one interval each. Rondes: a fixed number of
+ * rounds, ticked off by hand, with an optional time cap (counts up without one).
+ */
 export function TvTimer() {
     const router = useRouter();
     const rootRef = useRef<HTMLElement | null>(null);
     const primaryRef = useRef<HTMLButtonElement | null>(null);
+    const [mode, setMode] = useState<Mode>("countdown");
     const [minutes, setMinutes] = useState(DEFAULT_MINUTES);
     const [seconds, setSeconds] = useState(0);
+    const [targetRounds, setTargetRounds] = useState(DEFAULT_ROUNDS);
+    const [emomRounds, setEmomRounds] = useState(DEFAULT_EMOM_ROUNDS);
+    const [intervalSeconds, setIntervalSeconds] = useState(
+        DEFAULT_INTERVAL_SECONDS,
+    );
     const [phase, setPhase] = useState<Phase>("setup");
     const [elapsed, setElapsed] = useState(0);
+    const [roundsDone, setRoundsDone] = useState(0);
+    // Whether the last start had the lead-in, so "Opnieuw" repeats it
+    const [withLeadIn, setWithLeadIn] = useState(false);
     // Elapsed time in ms, kept with its fraction so pausing never loses a partial second
     const elapsedMsRef = useRef(0);
     const { unlock, play } = useTimerTones();
 
-    const totalSeconds = minutes * 60 + seconds;
-    const remaining = Math.max(totalSeconds - elapsed, 0);
+    const isEmom = mode === "emom";
+    const countsRounds = mode === "amrap" || mode === "rounds";
+    const totalSeconds = isEmom
+        ? emomRounds * intervalSeconds
+        : minutes * 60 + seconds;
+    // Rondes without a time cap count up until the last round is ticked off
+    const capped = totalSeconds > 0;
     const running = phase === "running";
     const finished = phase === "finished";
+    // The lead-in runs at negative elapsed time; the workout itself starts at 0
+    const gettingReady = phase !== "setup" && elapsed < 0;
+    const workElapsed = Math.max(elapsed, 0);
+    const remaining = Math.max(totalSeconds - workElapsed, 0);
+
+    // EMOM: the current round and the time left in it
+    const emomIndex = Math.min(
+        Math.floor(workElapsed / intervalSeconds),
+        emomRounds - 1,
+    );
+    const emomUnit = intervalSeconds === 60 ? "Minuut" : "Ronde";
+
+    const displaySeconds = gettingReady
+        ? -elapsed
+        : isEmom
+          ? Math.min(
+                intervalSeconds - (workElapsed % intervalSeconds),
+                remaining,
+            )
+          : capped
+            ? remaining
+            : workElapsed;
+
     // Final 10 seconds: the bar goes fully sand. No flashing, no orange.
     const finalStretch =
-        phase !== "setup" && remaining <= FINAL_STRETCH_SECONDS;
+        phase !== "setup" && capped && remaining <= FINAL_STRETCH_SECONDS;
     // While running the bar aims one second ahead, so the 1s linear transition
     // arrives exactly when the display ticks over.
-    const barSeconds = Math.min(elapsed + (running ? 1 : 0), totalSeconds);
-    const barPercent = finalStretch
-        ? 100
-        : totalSeconds > 0
-          ? (barSeconds / totalSeconds) * 100
-          : 0;
+    const ahead = running ? 1 : 0;
+    const barPercent = gettingReady
+        ? 0
+        : finalStretch
+          ? 100
+          : isEmom
+            ? phase === "setup"
+                ? 0
+                : (Math.min(
+                      (workElapsed % intervalSeconds) + ahead,
+                      intervalSeconds,
+                  ) /
+                      intervalSeconds) *
+                  100
+            : capped
+              ? (Math.min(workElapsed + ahead, totalSeconds) / totalSeconds) *
+                100
+              : (Math.min(roundsDone, targetRounds) / targetRounds) * 100;
+    // A new EMOM round restarts the bar: jump back instead of sliding backwards
+    const [bar, setBar] = useState({ percent: barPercent, jumps: false });
+    if (bar.percent !== barPercent) {
+        setBar({ percent: barPercent, jumps: barPercent < bar.percent });
+    }
 
     const changeMinutes = (step: number) =>
-        setMinutes((current) =>
-            Math.min(Math.max(current + step, 0), MAX_MINUTES),
-        );
+        setMinutes((current) => clamp(current + step, 0, MAX_MINUTES));
     const changeSeconds = (step: number) =>
         setSeconds((current) => (current + step + 60) % 60);
+    const changeTargetRounds = (step: number) =>
+        setTargetRounds((current) => clamp(current + step, 1, MAX_ROUNDS));
+    const changeEmomRounds = (step: number) =>
+        setEmomRounds((current) => clamp(current + step, 1, MAX_ROUNDS));
+    const changeInterval = (step: number) =>
+        setIntervalSeconds((current) =>
+            clamp(current + step, MIN_INTERVAL_SECONDS, MAX_INTERVAL_SECONDS),
+        );
 
-    const rewind = useCallback(() => {
-        elapsedMsRef.current = 0;
-        setElapsed(0);
+    const rewind = useCallback((startSecond = 0) => {
+        elapsedMsRef.current = startSecond * 1000;
+        setElapsed(startSecond);
+        setRoundsDone(0);
     }, []);
 
     const backToSetup = useCallback(() => {
@@ -116,7 +205,7 @@ export function TvTimer() {
         primaryRef.current?.focus();
     }, [rewind]);
 
-    const toggle = () => {
+    const toggle = (leadIn = finished && withLeadIn) => {
         // Starting the timer is the user gesture that allows sound
         unlock();
 
@@ -126,11 +215,28 @@ export function TvTimer() {
         }
 
         if (phase !== "paused") {
-            rewind();
-            play("go");
+            // With the lead-in, "go" sounds when the lead-in reaches 0
+            setWithLeadIn(leadIn);
+            rewind(leadIn ? -LEAD_IN_SECONDS : 0);
+
+            if (!leadIn) {
+                play("go");
+            }
         }
 
         setPhase("running");
+    };
+
+    const nextRound = () => {
+        unlock();
+
+        const done = roundsDone + 1;
+        setRoundsDone(done);
+
+        if (mode === "rounds" && done >= targetRounds) {
+            play("finish");
+            setPhase("finished");
+        }
     };
 
     useEffect(() => {
@@ -145,7 +251,7 @@ export function TvTimer() {
         // performance.now() is monotonic: unlike Date.now() it doesn't jump when the TV
         // syncs its clock. Based on a timestamp so throttled/background tabs don't drift.
         const startedAt = performance.now() - elapsedMsRef.current;
-        const totalMs = totalSeconds * 1000;
+        const totalMs = capped ? totalSeconds * 1000 : Number.POSITIVE_INFINITY;
         let lastSecond = Math.floor(elapsedMsRef.current / 1000);
 
         const interval = setInterval(() => {
@@ -159,8 +265,26 @@ export function TvTimer() {
                 play("finish");
                 setPhase("finished");
                 clearInterval(interval);
-            } else if (second !== lastSecond && totalSeconds - second <= 3) {
-                play("countdown");
+            } else if (second !== lastSecond && second < 0) {
+                // Lead-in: ticks for its last 3 seconds
+                if (second >= -3) {
+                    play("countdown");
+                }
+            } else if (second !== lastSecond && second === 0) {
+                // The lead-in is over: the workout starts
+                play("go");
+            } else if (second !== lastSecond) {
+                // EMOM: "go" at the start of every round, ticks before each change.
+                // Otherwise: ticks for the last 3 seconds of the time.
+                const untilChange = isEmom
+                    ? intervalSeconds - (second % intervalSeconds)
+                    : totalSeconds - second;
+
+                if (isEmom && second % intervalSeconds === 0) {
+                    play("go");
+                } else if (capped && untilChange <= 3) {
+                    play("countdown");
+                }
             }
 
             lastSecond = second;
@@ -174,7 +298,7 @@ export function TvTimer() {
                 totalMs,
             );
         };
-    }, [play, running, totalSeconds]);
+    }, [capped, intervalSeconds, isEmom, play, running, totalSeconds]);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -213,30 +337,105 @@ export function TvTimer() {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [backToSetup, phase, router]);
 
+    const setupSummary =
+        mode === "amrap"
+            ? "Zoveel mogelijk rondes"
+            : mode === "emom"
+              ? `${plural(emomRounds, "ronde", "rondes")} · totaal ${formatTime(totalSeconds)}`
+              : mode === "rounds"
+                ? `${plural(targetRounds, "ronde", "rondes")} · ${capped ? `max ${formatTime(totalSeconds)}` : "zonder tijdslimiet"}`
+                : "";
+
     return (
         <main
             ref={rootRef}
             className="relative box-border grid h-[1080px] grid-rows-[1fr_auto_1fr] px-tv-safe-x py-tv-safe-y text-white"
         >
-            <header className="flex h-[72px] items-center justify-between">
-                <span className="font-label text-[32px] leading-none font-extrabold tracking-[0.25em] uppercase">
-                    Sportlab
-                </span>
-                <span className="flex items-center gap-tv-gap">
-                    {!running ? (
-                        <Link
-                            href="/tv"
-                            className={cn(
-                                "inline-flex h-[72px] items-center rounded-pill border-[3px] border-white px-[34px] font-sans text-[28px] leading-none font-semibold text-white no-underline",
-                                focusRing,
-                            )}
+            <div className="flex flex-col justify-between pb-space-32">
+                <header className="flex h-[72px] items-center justify-between">
+                    <span className="font-label text-[32px] leading-none font-extrabold tracking-[0.25em] uppercase">
+                        Sportlab
+                    </span>
+                    <span className="flex items-center gap-tv-gap">
+                        {!running ? (
+                            <Link
+                                href="/tv"
+                                className={cn(
+                                    smallButton,
+                                    "border-white text-white",
+                                    focusRing,
+                                )}
+                            >
+                                ← Terug naar overzicht
+                            </Link>
+                        ) : null}
+                        <TvClock />
+                    </span>
+                </header>
+
+                {phase === "setup" ? (
+                    // Segmented control, like the site's language switch: one track, the
+                    // chosen option filled sand. It must not look like a row of buttons.
+                    <div
+                        role="group"
+                        aria-label="Soort timer"
+                        className="flex items-center gap-space-8 self-center rounded-pill border-[3px] border-line-tv p-space-8"
+                    >
+                        {MODES.map((option) => {
+                            const selected = option.value === mode;
+
+                            return (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    aria-pressed={selected}
+                                    onClick={() => setMode(option.value)}
+                                    className={cn(
+                                        "inline-flex h-[72px] min-w-[200px] cursor-pointer items-center justify-center rounded-pill px-[34px] font-sans text-[28px] leading-none font-semibold",
+                                        selected
+                                            ? "bg-sand text-ink"
+                                            : "bg-transparent text-text-on-panel-muted",
+                                        focusRing,
+                                    )}
+                                >
+                                    {option.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+                ) : isEmom ? (
+                    <div className="flex items-baseline justify-center gap-tv-gap">
+                        <span className="type-tv-heading">
+                            {emomUnit} {emomIndex + 1} / {emomRounds}
+                        </span>
+                        <span className="type-tv-body text-text-on-panel-muted">
+                            Totaal {formatTime(workElapsed)} /{" "}
+                            {formatTime(totalSeconds)}
+                        </span>
+                    </div>
+                ) : countsRounds ? (
+                    <div className="flex items-center justify-center gap-space-28">
+                        <div
+                            className="flex size-36 flex-none flex-col items-center justify-center rounded-[36px] bg-orange-300 font-display text-[84px] leading-[0.9] text-ink"
+                            aria-hidden="true"
                         >
-                            ← Terug naar overzicht
-                        </Link>
-                    ) : null}
-                    <TvClock />
-                </span>
-            </header>
+                            {mode === "rounds"
+                                ? Math.min(roundsDone + 1, targetRounds)
+                                : roundsDone}
+                            <span className="mt-[6px] font-label text-2xl leading-none font-extrabold tracking-[0.2em]">
+                                RONDE
+                            </span>
+                        </div>
+                        <span className="type-tv-heading" role="status">
+                            {mode === "rounds"
+                                ? roundsDone >= targetRounds
+                                    ? `${plural(targetRounds, "ronde", "rondes")} klaar`
+                                    : `Ronde ${roundsDone + 1} / ${targetRounds}`
+                                : `${plural(roundsDone, "ronde", "rondes")} klaar`}
+                        </span>
+                    </div>
+                ) : null}
+            </div>
 
             <section
                 className="flex w-[960px] flex-col items-center gap-space-32 justify-self-center"
@@ -244,22 +443,26 @@ export function TvTimer() {
             >
                 {/* Fixed height: the timer stays put when the label changes */}
                 <div
-                    className="type-tv-label h-space-32 text-sand uppercase"
+                    className="type-tv-block-title h-[1em] text-sand"
                     role="status"
                 >
                     {finished
                         ? "Klaar"
                         : phase === "paused"
                           ? "Gepauzeerd"
-                          : ""}
+                          : phase === "setup"
+                            ? setupSummary
+                            : gettingReady
+                              ? "Maak je klaar"
+                              : ""}
                 </div>
                 <div
                     className="type-tv-timer flex"
                     role="timer"
-                    aria-label={formatTime(remaining)}
+                    aria-label={formatTime(displaySeconds)}
                 >
                     {/* Anton has no tabular figures: fixed-width digits keep the time from shifting */}
-                    {Array.from(formatTime(remaining), (char, index) => (
+                    {Array.from(formatTime(displaySeconds), (char, index) => (
                         <span
                             key={index}
                             aria-hidden="true"
@@ -286,9 +489,10 @@ export function TvTimer() {
                         style={{
                             // translate3d + will-change keep the bar on the GPU compositor
                             transform: `translate3d(${barPercent - 100}%, 0, 0)`,
-                            transition: running
-                                ? "transform 1000ms linear"
-                                : "none",
+                            transition:
+                                running && !bar.jumps
+                                    ? "transform 1000ms linear"
+                                    : "none",
                             willChange: "transform",
                         }}
                     />
@@ -297,17 +501,51 @@ export function TvTimer() {
 
             <div className="flex flex-col items-center justify-end gap-space-28">
                 {phase === "setup" ? (
-                    <div className="flex items-center gap-space-80">
-                        <Stepper
-                            label="Minuten"
-                            steps={[-5, -1, 1, 5]}
-                            onStep={changeMinutes}
-                        />
-                        <Stepper
-                            label="Seconden"
-                            steps={[-5, 5]}
-                            onStep={changeSeconds}
-                        />
+                    <div
+                        className={cn(
+                            "flex items-center",
+                            mode === "rounds" ? "gap-space-60" : "gap-space-80",
+                        )}
+                    >
+                        {mode === "emom" ? (
+                            <>
+                                <Stepper
+                                    label="Rondes"
+                                    unit={["ronde", "rondes"]}
+                                    steps={[-5, -1, 1, 5]}
+                                    onStep={changeEmomRounds}
+                                />
+                                <Stepper
+                                    label="Interval"
+                                    unit={["seconde", "seconden"]}
+                                    steps={[-15, 15]}
+                                    onStep={changeInterval}
+                                />
+                            </>
+                        ) : (
+                            <>
+                                {mode === "rounds" ? (
+                                    <Stepper
+                                        label="Rondes"
+                                        unit={["ronde", "rondes"]}
+                                        steps={[-1, 1]}
+                                        onStep={changeTargetRounds}
+                                    />
+                                ) : null}
+                                <Stepper
+                                    label="Minuten"
+                                    unit={["minuut", "minuten"]}
+                                    steps={[-5, -1, 1, 5]}
+                                    onStep={changeMinutes}
+                                />
+                                <Stepper
+                                    label="Seconden"
+                                    unit={["seconde", "seconden"]}
+                                    steps={[-5, 5]}
+                                    onStep={changeSeconds}
+                                />
+                            </>
+                        )}
                     </div>
                 ) : null}
                 <div className="flex items-center gap-space-28">
@@ -315,8 +553,8 @@ export function TvTimer() {
                         ref={primaryRef}
                         type="button"
                         data-tv-primary
-                        disabled={totalSeconds === 0}
-                        onClick={toggle}
+                        disabled={totalSeconds === 0 && mode !== "rounds"}
+                        onClick={() => toggle()}
                         className={cn(
                             buttonBase,
                             "border-transparent bg-cta text-on-cta",
@@ -331,6 +569,35 @@ export function TvTimer() {
                                 ? "Opnieuw"
                                 : "Start"}
                     </button>
+                    {phase === "setup" ? (
+                        <button
+                            type="button"
+                            disabled={totalSeconds === 0 && mode !== "rounds"}
+                            onClick={() => toggle(true)}
+                            className={cn(
+                                buttonBase,
+                                "border-white bg-transparent text-white",
+                                focusRing,
+                            )}
+                        >
+                            Start met {LEAD_IN_SECONDS} seconden aftellen
+                        </button>
+                    ) : null}
+                    {countsRounds &&
+                    !gettingReady &&
+                    (running || phase === "paused") ? (
+                        <button
+                            type="button"
+                            onClick={nextRound}
+                            className={cn(
+                                buttonBase,
+                                "border-white bg-transparent text-white",
+                                focusRing,
+                            )}
+                        >
+                            +1 Ronde
+                        </button>
+                    ) : null}
                     {phase === "paused" || finished ? (
                         <button
                             type="button"
@@ -341,7 +608,7 @@ export function TvTimer() {
                                 focusRing,
                             )}
                         >
-                            Tijd aanpassen
+                            Timer aanpassen
                         </button>
                     ) : null}
                 </div>
@@ -353,10 +620,13 @@ export function TvTimer() {
 /** "−5 −1 Minuten +1 +5" */
 function Stepper({
     label,
+    unit,
     steps,
     onStep,
 }: {
     label: string;
+    /** For the screen reader: [singular, plural], e.g. ["minuut", "minuten"] */
+    unit: [string, string];
     steps: number[];
     onStep: (step: number) => void;
 }) {
@@ -365,7 +635,7 @@ function Stepper({
             key={step}
             type="button"
             onClick={() => onStep(step)}
-            aria-label={`${Math.abs(step)} ${label.toLowerCase()} ${step < 0 ? "eraf" : "erbij"}`}
+            aria-label={`${label}: ${plural(Math.abs(step), ...unit)} ${step < 0 ? "eraf" : "erbij"}`}
             className={cn(
                 "type-tv-block-title inline-flex size-24 cursor-pointer items-center justify-center rounded-pill border-[3px] border-white bg-transparent text-white",
                 focusRing,
