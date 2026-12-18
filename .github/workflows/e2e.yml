@@ -5,16 +5,13 @@ name: E2E tests
 # at build time), then tests `next start` against a throwaway Postgres. Payload runs the real
 # migrations on that empty database, so a schema change without a migration fails here.
 # No secrets needed.
+#
+# Merging into main requires the "e2e-result" check (repository ruleset "Require e2e tests").
+# The workflow therefore runs on every PR: a required check that never reports would block the
+# PR forever. `changes` decides whether the web app is affected; if not, `e2e` is skipped and
+# `e2e-result` passes.
 on:
     pull_request:
-        paths:
-            - "apps/web/**"
-            - "packages/**"
-            - "package.json"
-            - "pnpm-lock.yaml"
-            - "pnpm-workspace.yaml"
-            - "turbo.json"
-            - ".github/workflows/e2e.yml"
     workflow_dispatch:
 
 permissions:
@@ -25,7 +22,36 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    changes:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            pull-requests: read
+        outputs:
+            web: ${{ steps.filter.outputs.web }}
+        steps:
+            - id: filter
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR: ${{ github.event.pull_request.number }}
+                  # Paths that can change the web app or how it's built and tested.
+                  WEB_PATHS: '^(apps/web/|packages/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.github/workflows/e2e\.yml$)'
+              run: |
+                  if [ -z "$PR" ]; then
+                      echo "web=true" >> "$GITHUB_OUTPUT"   # workflow_dispatch: always test
+                      exit 0
+                  fi
+                  files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
+                  if grep -qE "$WEB_PATHS" <<< "$files"; then
+                      echo "web=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "web=false" >> "$GITHUB_OUTPUT"
+                      echo "No web app changes: e2e tests skipped."
+                  fi
+
     e2e:
+        needs: changes
+        if: needs.changes.outputs.web == 'true'
         runs-on: ubuntu-latest
         timeout-minutes: 20
 
@@ -115,3 +141,19 @@ jobs:
                       apps/web/playwright-report/
                       apps/web/test-results/
                   retention-days: 7
+
+    # The required check. Passes when the tests passed or were skipped because nothing in the
+    # web app changed; fails when either job failed or was cancelled.
+    e2e-result:
+        needs: [changes, e2e]
+        if: always()
+        runs-on: ubuntu-latest
+        timeout-minutes: 2
+        steps:
+            - env:
+                  CHANGES: ${{ needs.changes.result }}
+                  E2E: ${{ needs.e2e.result }}
+              run: |
+                  echo "changes: $CHANGES, e2e: $E2E"
+                  [ "$CHANGES" = "success" ] || exit 1
+                  [ "$E2E" = "success" ] || [ "$E2E" = "skipped" ] || exit 1
