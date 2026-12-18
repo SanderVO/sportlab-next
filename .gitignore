@@ -70,3 +70,9 @@ turbo/
 .expo/
 apps/mobile/ios/
 apps/mobile/android/
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/
+apps/web/e2e/.state.json
