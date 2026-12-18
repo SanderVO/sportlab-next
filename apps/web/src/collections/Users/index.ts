@@ -18,6 +18,7 @@ import {
 import { User } from "../../payload-types";
 import { deleteUserRecords } from "./hooks/deleteUserRecords";
 import { revalidateUser } from "./hooks/revalidateUser";
+import { shortAdminSessions } from "./hooks/shortAdminSessions";
 import { RolesEnum } from "./roles";
 
 export { RolesEnum };
@@ -107,6 +108,11 @@ const readEmail: FieldAccess = ({ req, id }) => {
 export const Users: CollectionConfig = {
     slug: "users",
     auth: {
+        // 30 days, so members can choose "Ingelogd blijven" in the member zone. Without it the
+        // member-zone login sets a session cookie instead (see src/actions/MemberAuthActions.ts).
+        // Admins are re-signed to 2 hours by the shortAdminSessions hook; coaches and editors
+        // get the 30 days too.
+        tokenExpiration: 60 * 60 * 24 * 30,
         forgotPassword: {
             generateEmailSubject: (args) =>
                 resetPasswordSubject(languageOf(args?.user)),
@@ -133,6 +139,8 @@ export const Users: CollectionConfig = {
     timestamps: true,
     hooks: {
         afterChange: [revalidateUser],
+        // Admins keep 2-hour logins despite the 30-day tokenExpiration.
+        afterOperation: [shortAdminSessions],
         beforeDelete: [
             deleteUserRecords("credit-adjustments"),
             deleteUserRecords("subscriptions"),

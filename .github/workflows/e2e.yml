@@ -1,0 +1,159 @@
+name: E2E tests
+
+# Playwright tests for the member zone's authentication (apps/web/e2e), on every pull request
+# that can change the web app. Builds the app for production like the Docker image (no database
+# at build time), then tests `next start` against a throwaway Postgres. Payload runs the real
+# migrations on that empty database, so a schema change without a migration fails here.
+# No secrets needed.
+#
+# Merging into main requires the "e2e-result" check (repository ruleset "Require e2e tests").
+# The workflow therefore runs on every PR: a required check that never reports would block the
+# PR forever. `changes` decides whether the web app is affected; if not, `e2e` is skipped and
+# `e2e-result` passes.
+on:
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: e2e-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    changes:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            pull-requests: read
+        outputs:
+            web: ${{ steps.filter.outputs.web }}
+        steps:
+            - id: filter
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR: ${{ github.event.pull_request.number }}
+                  # Paths that can change the web app or how it's built and tested.
+                  WEB_PATHS: '^(apps/web/|packages/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.github/workflows/e2e\.yml$)'
+              run: |
+                  if [ -z "$PR" ]; then
+                      echo "web=true" >> "$GITHUB_OUTPUT"   # workflow_dispatch: always test
+                      exit 0
+                  fi
+                  files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
+                  if grep -qE "$WEB_PATHS" <<< "$files"; then
+                      echo "web=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "web=false" >> "$GITHUB_OUTPUT"
+                      echo "No web app changes: e2e tests skipped."
+                  fi
+
+    e2e:
+        needs: changes
+        if: needs.changes.outputs.web == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        services:
+            postgres:
+                # Through Google's public mirror: anonymous Docker Hub pulls from shared runner
+                # IPs hit the rate limit (see docker-image.yml).
+                image: mirror.gcr.io/library/postgres:17
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: sportlab_e2e
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+
+        env:
+            # Throwaway CI database and secret: nothing here is used outside this job.
+            DATABASE_URL: postgres://postgres:postgres@localhost:5432/sportlab_e2e
+            PAYLOAD_SECRET: e2e-ci-only-not-a-real-secret
+            NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+            NEXT_TELEMETRY_DISABLED: "1"
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: pnpm/action-setup@v6
+              with:
+                  version: 10.6.3
+
+            - uses: actions/setup-node@v7
+              with:
+                  # The Node major of the production image (apps/web/Dockerfile).
+                  node-version: 26
+                  cache: pnpm
+
+            - run: pnpm install --frozen-lockfile
+
+            - name: Cache Playwright browsers
+              id: playwright-cache
+              uses: actions/cache@v6
+              with:
+                  path: ~/.cache/ms-playwright
+                  key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+            - name: Install Playwright browser
+              if: steps.playwright-cache.outputs.cache-hit != 'true'
+              run: pnpm web exec playwright install --with-deps chromium
+
+            - name: Install Playwright system dependencies
+              if: steps.playwright-cache.outputs.cache-hit == 'true'
+              run: pnpm web exec playwright install-deps chromium
+
+            - name: Cache Next.js build
+              uses: actions/cache@v6
+              with:
+                  path: apps/web/.next/cache
+                  key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/web/src/**', 'packages/**/src/**', 'packages/**/tokens.json') }}
+                  restore-keys: |
+                      nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+            # Like the Docker build: no database and no runtime secrets at build time.
+            # Through Turborepo, so the design tokens are built first.
+            - name: Build for production
+              run: pnpm exec turbo run build --filter=@sportlab/web
+              env:
+                  DATABASE_URL: ""
+                  PAYLOAD_SECRET: ""
+
+            # E2E_SERVER=start: `next start` on the build above. The seed runs first as production,
+            # which applies all migrations to the empty database (see apps/web/e2e/global-setup.ts).
+            - name: Run Playwright tests
+              run: pnpm web test:e2e
+              env:
+                  E2E_SERVER: start
+
+            - name: Upload Playwright report
+              if: failure()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: playwright-report
+                  path: |
+                      apps/web/playwright-report/
+                      apps/web/test-results/
+                  retention-days: 7
+
+    # The required check. Passes when the tests passed or were skipped because nothing in the
+    # web app changed; fails when either job failed or was cancelled.
+    e2e-result:
+        needs: [changes, e2e]
+        if: always()
+        runs-on: ubuntu-latest
+        timeout-minutes: 2
+        steps:
+            - env:
+                  CHANGES: ${{ needs.changes.result }}
+                  E2E: ${{ needs.e2e.result }}
+              run: |
+                  echo "changes: $CHANGES, e2e: $E2E"
+                  [ "$CHANGES" = "success" ] || exit 1
+                  [ "$E2E" = "success" ] || [ "$E2E" = "skipped" ] || exit 1

@@ -1,0 +1,115 @@
+/**
+ * Seeds the users the Playwright auth tests log in with, and writes a fresh reset-password token
+ * to E2E_STATE_FILE. Run by e2e/global-setup.ts through `payload run`; not meant to be run by hand.
+ *
+ * Only touches the `e2e-*@sportlab.test` accounts: creates them, or resets their password, roles,
+ * status and lockout. Refuses to run against a database that isn't on this machine unless
+ * E2E_ALLOW_REMOTE_DB=true.
+ */
+import { writeFile } from "node:fs/promises";
+import { getPayload } from "payload";
+import configPromise from "../src/payload.config";
+import { RolesEnum } from "../src/collections/Users/roles";
+
+const stateFile = process.env.E2E_STATE_FILE;
+const password = process.env.E2E_PASSWORD;
+
+if (!stateFile || !password) {
+  throw new Error("E2E_STATE_FILE and E2E_PASSWORD must be set.");
+}
+
+const databaseHost = (() => {
+  try {
+    return new URL(process.env.DATABASE_URL ?? "").hostname;
+  } catch {
+    return "";
+  }
+})();
+
+if (
+  !["localhost", "127.0.0.1", "::1"].includes(databaseHost) &&
+  process.env.E2E_ALLOW_REMOTE_DB !== "true"
+) {
+  throw new Error(
+    `Refusing to seed e2e users into the database on "${databaseHost || "unknown"}". ` +
+      "Point DATABASE_URL at a local database, or set E2E_ALLOW_REMOTE_DB=true.",
+  );
+}
+
+/** Keep in sync with e2e/fixtures.ts. */
+const USERS = [
+  {
+    email: "e2e-member@sportlab.test",
+    firstName: "Eva",
+    roles: [RolesEnum.USER],
+  },
+  {
+    email: "e2e-coach@sportlab.test",
+    firstName: "Cas",
+    roles: [RolesEnum.COACH],
+  },
+  {
+    email: "e2e-admin@sportlab.test",
+    firstName: "Ada",
+    roles: [RolesEnum.ADMIN],
+  },
+  {
+    email: "e2e-reset@sportlab.test",
+    firstName: "Rik",
+    roles: [RolesEnum.USER],
+  },
+];
+
+const payload = await getPayload({ config: configPromise });
+const context = { disableRevalidate: true };
+
+for (const { email, firstName, roles } of USERS) {
+  const data = {
+    email,
+    firstName,
+    lastName: "E2E",
+    roles,
+    status: "active" as const,
+    language: "nl" as const,
+    password,
+    loginAttempts: 0,
+    lockUntil: null,
+  };
+
+  const { docs } = await payload.find({
+    collection: "users",
+    where: { email: { equals: email } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+
+  if (docs[0]) {
+    await payload.update({
+      collection: "users",
+      id: docs[0].id,
+      data,
+      overrideAccess: true,
+      context,
+    });
+  } else {
+    await payload.create({
+      collection: "users",
+      data,
+      overrideAccess: true,
+      context,
+    });
+  }
+}
+
+// A reset-password token without sending mail, for the reset-password tests.
+const resetToken = await payload.forgotPassword({
+  collection: "users",
+  data: { email: "e2e-reset@sportlab.test" },
+  disableEmail: true,
+  context,
+});
+
+await writeFile(stateFile, JSON.stringify({ resetToken }, null, 2));
+console.log(`Seeded ${USERS.length} e2e users.`);
+process.exit(0);
