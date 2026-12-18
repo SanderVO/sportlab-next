@@ -1,0 +1,131 @@
+"use client";
+
+import {
+    CalendarDays,
+    Flag,
+    House,
+    TrendingUp,
+    UserRound,
+    type LucideIcon,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { cn } from "@/utilities/ui";
+import { buttonClasses, focusRing } from "./styles";
+
+type NavItem = { href: string; label: string; icon: LucideIcon };
+
+/** MemberNav: five items, in this order, the same on web and in the app. */
+export const MEMBER_NAV: NavItem[] = [
+    { href: "/dashboard", label: "Overzicht", icon: House },
+    { href: "/dashboard/lessen", label: "Lessen", icon: CalendarDays },
+    { href: "/dashboard/events", label: "Events", icon: Flag },
+    { href: "/dashboard/voortgang", label: "Voortgang", icon: TrendingUp },
+    { href: "/dashboard/ik", label: "Ik", icon: UserRound },
+];
+
+const isCurrent = (pathname: string, href: string) =>
+    href === "/dashboard"
+        ? pathname === href
+        : pathname === href || pathname.startsWith(`${href}/`);
+
+/**
+ * Web header (`.app-header`): wordmark, nav and one button. Below 768px only the wordmark stays
+ * and the five items move to a fixed bottom bar, so web and app match.
+ */
+export function MemberHeader() {
+    const pathname = usePathname();
+    // One orange action per screen: on Lessen booking happens in the cards, so the header button is ink.
+    const bookVariant = isCurrent(pathname, "/dashboard/lessen")
+        ? "ink"
+        : "cta";
+
+    return (
+        <>
+            <header className="border-b border-line">
+                <div className="mx-auto box-border flex max-w-app-container flex-wrap items-center gap-x-space-32 gap-y-space-16 px-app-gutter py-3.5">
+                    <Link
+                        href="/dashboard"
+                        className={cn(
+                            "font-label text-base leading-5 font-extrabold tracking-[0.25em] text-text-strong uppercase no-underline",
+                            focusRing,
+                        )}
+                    >
+                        Sportlab
+                    </Link>
+
+                    <nav
+                        aria-label="Ledenomgeving"
+                        className="flex flex-auto flex-wrap gap-1 max-md:hidden"
+                    >
+                        {MEMBER_NAV.map(({ href, label, icon: Icon }) => {
+                            const current = isCurrent(pathname, href);
+
+                            return (
+                                <Link
+                                    key={href}
+                                    href={href}
+                                    aria-current={current ? "page" : undefined}
+                                    className={cn(
+                                        "inline-flex h-11 items-center gap-space-8 px-3.5 type-button no-underline",
+                                        current
+                                            ? "text-text-strong shadow-[inset_0_-2px_0_var(--ink)]"
+                                            : "rounded-pill text-text-body hover:bg-surface-card hover:text-text-strong",
+                                        focusRing,
+                                    )}
+                                >
+                                    <Icon
+                                        size={18}
+                                        strokeWidth={1.75}
+                                        aria-hidden
+                                    />
+                                    {label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+
+                    <Link
+                        href="/dashboard/lessen"
+                        className={buttonClasses(bookVariant, "max-md:hidden")}
+                    >
+                        Les boeken
+                    </Link>
+                </div>
+            </header>
+
+            <MemberTabBar pathname={pathname} />
+        </>
+    );
+}
+
+/** Website below 768px: fixed bottom bar with the same five items (`.app-tabbar.web`). */
+function MemberTabBar({ pathname }: { pathname: string }) {
+    return (
+        <nav
+            aria-label="Ledenomgeving"
+            className="fixed inset-x-0 bottom-0 z-10 hidden border-t border-line bg-warm-white/96 px-space-8 pt-0.5 pb-[calc(8px+env(safe-area-inset-bottom))] max-md:flex"
+        >
+            {MEMBER_NAV.map(({ href, label, icon: Icon }) => {
+                const current = isCurrent(pathname, href);
+
+                return (
+                    <Link
+                        key={href}
+                        href={href}
+                        aria-current={current ? "page" : undefined}
+                        className={cn(
+                            "flex h-13 flex-1 basis-0 flex-col items-center justify-center gap-0.75 type-app-tab no-underline",
+                            current ? "text-text-strong" : "text-text-muted",
+                            focusRing,
+                        )}
+                    >
+                        <Icon size={24} strokeWidth={1.75} aria-hidden />
+                        {label}
+                    </Link>
+                );
+            })}
+        </nav>
+    );
+}

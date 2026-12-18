@@ -2,7 +2,7 @@ import { Anton, Archivo, Poppins } from "next/font/google";
 import type { Metadata } from "next";
 import React from "react";
 
-import "../(frontend)/globals.css";
+import "./member-zone.css";
 
 const anton = Anton({
     subsets: ["latin"],
@@ -13,21 +13,22 @@ const anton = Anton({
 
 const poppins = Poppins({
     subsets: ["latin"],
-    weight: ["400", "700"],
+    weight: ["400", "500", "600", "700"],
     variable: "--font-poppins",
     display: "swap",
 });
 
 const archivo = Archivo({
     subsets: ["latin"],
-    weight: ["800"],
+    weight: ["700", "800"],
     variable: "--font-archivo",
     display: "swap",
 });
 
-// Login and member dashboard: keep out of search results. Not disallowed in
+// Login and member zone: keep out of search results. Not disallowed in
 // robots.txt, so crawlers can still read this noindex.
 export const metadata: Metadata = {
+    title: { default: "Ledenomgeving", template: "%s · Sportlab" },
     robots: { index: false, follow: false },
 };
 

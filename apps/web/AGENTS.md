@@ -4,7 +4,7 @@ Next.js 16 + Payload CMS. The repo-wide rules (design system, styling tracks, sc
 
 - Run commands from this folder, or from the root with `pnpm web <script>`.
 - The public website (`src/app/(frontend)`) and `/tv` use `src/app/(frontend)/sportlab-theme.css` and the legacy `globals.css`.
-- The member zone (`src/app/(dashboard)`) will move to the generated `theme.css` from `@sportlab/design-tokens`, light mode only. That file exists (`pnpm --filter @sportlab/design-tokens build`) but is not wired in yet: leave the existing member-zone styling alone until the member zone is rebuilt. When the member zone is rebuilt, it must match the app and follow the same component READMEs.
+- The member zone (`src/app/(dashboard)`) uses the generated `theme.css` from `@sportlab/design-tokens`, light mode only, through `src/app/(dashboard)/member-zone.css`. Never import the public website's `globals.css` or `sportlab-theme.css` there. It must match the app and follow the same component READMEs; shared parts (AuthShell, fields, buttons, MemberNav) live in `src/components/MemberZone/`.
 - Server-only code (Payload, `payload.config.ts`, DB access) must never be imported by anything under `packages/`: the app consumes those packages too.
 
 # This is NOT the Next.js you know
