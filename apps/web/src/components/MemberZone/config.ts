@@ -1,5 +1,5 @@
-/** Where non-members book a free trial lesson. TODO: confirm the website's real proefles page. */
-export const PROEFLES_URL = "/proefles";
+/** "Plan je gratis proefles" goes to the website's contact page (a Payload page, slug `contact`). */
+export const PROEFLES_URL = "/contact";
 
 /**
  * Login photo (design system: Photography › high-five-after-class.jpg). Not in the repo yet:
