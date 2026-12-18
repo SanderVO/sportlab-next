@@ -5,7 +5,13 @@ import { getTvKey, isTvBackKey } from "@/utilities/tvKeys";
 import { cn } from "@/utilities/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+    type ReactNode,
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from "react";
 import { useTimerTones } from "../[lessonId]/useTimerTones";
 
 type Phase = "setup" | "running" | "paused" | "finished";
@@ -27,7 +33,9 @@ const DEFAULT_INTERVAL_SECONDS = 60;
 const MIN_INTERVAL_SECONDS = 15;
 const MAX_INTERVAL_SECONDS = 600;
 const FINAL_STRETCH_SECONDS = 10;
-const LEAD_IN_SECONDS = 10;
+const DEFAULT_LEAD_IN_SECONDS = 10;
+const MIN_LEAD_IN_SECONDS = 5;
+const MAX_LEAD_IN_SECONDS = 60;
 
 const clamp = (value: number, min: number, max: number) =>
     Math.min(Math.max(value, min), max);
@@ -109,6 +117,9 @@ export function TvTimer() {
     const [emomRounds, setEmomRounds] = useState(DEFAULT_EMOM_ROUNDS);
     const [intervalSeconds, setIntervalSeconds] = useState(
         DEFAULT_INTERVAL_SECONDS,
+    );
+    const [leadInSeconds, setLeadInSeconds] = useState(
+        DEFAULT_LEAD_IN_SECONDS,
     );
     const [phase, setPhase] = useState<Phase>("setup");
     const [elapsed, setElapsed] = useState(0);
@@ -192,6 +203,10 @@ export function TvTimer() {
         setIntervalSeconds((current) =>
             clamp(current + step, MIN_INTERVAL_SECONDS, MAX_INTERVAL_SECONDS),
         );
+    const changeLeadIn = (step: number) =>
+        setLeadInSeconds((current) =>
+            clamp(current + step, MIN_LEAD_IN_SECONDS, MAX_LEAD_IN_SECONDS),
+        );
 
     const rewind = useCallback((startSecond = 0) => {
         elapsedMsRef.current = startSecond * 1000;
@@ -217,7 +232,7 @@ export function TvTimer() {
         if (phase !== "paused") {
             // With the lead-in, "go" sounds when the lead-in reaches 0
             setWithLeadIn(leadIn);
-            rewind(leadIn ? -LEAD_IN_SECONDS : 0);
+            rewind(leadIn ? -leadInSeconds : 0);
 
             if (!leadIn) {
                 play("go");
@@ -501,24 +516,21 @@ export function TvTimer() {
 
             <div className="flex flex-col items-center justify-end gap-space-28">
                 {phase === "setup" ? (
-                    <div
-                        className={cn(
-                            "flex items-center",
-                            mode === "rounds" ? "gap-space-60" : "gap-space-80",
-                        )}
-                    >
+                    <div className="flex items-center gap-space-80">
                         {mode === "emom" ? (
                             <>
                                 <Stepper
                                     label="Rondes"
                                     unit={["ronde", "rondes"]}
-                                    steps={[-5, -1, 1, 5]}
+                                    value={String(emomRounds)}
+                                    step={1}
                                     onStep={changeEmomRounds}
                                 />
                                 <Stepper
                                     label="Interval"
                                     unit={["seconde", "seconden"]}
-                                    steps={[-15, 15]}
+                                    value={formatTime(intervalSeconds)}
+                                    step={15}
                                     onStep={changeInterval}
                                 />
                             </>
@@ -528,20 +540,23 @@ export function TvTimer() {
                                     <Stepper
                                         label="Rondes"
                                         unit={["ronde", "rondes"]}
-                                        steps={[-1, 1]}
+                                        value={String(targetRounds)}
+                                        step={1}
                                         onStep={changeTargetRounds}
                                     />
                                 ) : null}
                                 <Stepper
                                     label="Minuten"
                                     unit={["minuut", "minuten"]}
-                                    steps={[-5, -1, 1, 5]}
+                                    value={String(minutes)}
+                                    step={1}
                                     onStep={changeMinutes}
                                 />
                                 <Stepper
                                     label="Seconden"
                                     unit={["seconde", "seconden"]}
-                                    steps={[-5, 5]}
+                                    value={String(seconds).padStart(2, "0")}
+                                    step={5}
                                     onStep={changeSeconds}
                                 />
                             </>
@@ -570,18 +585,27 @@ export function TvTimer() {
                                 : "Start"}
                     </button>
                     {phase === "setup" ? (
-                        <button
-                            type="button"
-                            disabled={totalSeconds === 0 && mode !== "rounds"}
-                            onClick={() => toggle(true)}
-                            className={cn(
-                                buttonBase,
-                                "border-white bg-transparent text-white",
-                                focusRing,
-                            )}
+                        <Stepper
+                            label="Aftellen"
+                            unit={["seconde", "seconden"]}
+                            step={5}
+                            onStep={changeLeadIn}
                         >
-                            Start met {LEAD_IN_SECONDS} seconden aftellen
-                        </button>
+                            <button
+                                type="button"
+                                disabled={
+                                    totalSeconds === 0 && mode !== "rounds"
+                                }
+                                onClick={() => toggle(true)}
+                                className={cn(
+                                    buttonBase,
+                                    "border-white bg-transparent text-white",
+                                    focusRing,
+                                )}
+                            >
+                                Start met {leadInSeconds} seconden aftellen
+                            </button>
+                        </Stepper>
                     ) : null}
                     {countsRounds &&
                     !gettingReady &&
@@ -617,32 +641,50 @@ export function TvTimer() {
     );
 }
 
-/** "−5 −1 Minuten +1 +5" */
+/**
+ * "−  10 MINUTEN  +": the value sits between two filled round buttons, so a setting
+ * doesn't read as a row of actions. Holding OK repeats the step. With children,
+ * they take the value's place (the button already shows its own value).
+ */
 function Stepper({
     label,
     unit,
-    steps,
+    value,
+    step,
     onStep,
+    children,
 }: {
     label: string;
     /** For the screen reader: [singular, plural], e.g. ["minuut", "minuten"] */
     unit: [string, string];
-    steps: number[];
+    value?: string;
+    step: number;
     onStep: (step: number) => void;
+    children?: ReactNode;
 }) {
-    const renderStep = (step: number) => (
+    const renderStep = (sign: -1 | 1) => (
         <button
-            key={step}
             type="button"
-            onClick={() => onStep(step)}
-            aria-label={`${label}: ${plural(Math.abs(step), ...unit)} ${step < 0 ? "eraf" : "erbij"}`}
+            onClick={() => onStep(sign * step)}
+            aria-label={`${label}: ${plural(step, ...unit)} ${sign < 0 ? "eraf" : "erbij"}`}
             className={cn(
-                "type-tv-block-title inline-flex size-24 cursor-pointer items-center justify-center rounded-pill border-[3px] border-white bg-transparent text-white",
+                // Sand is 9.6:1 or more against every TV background (ink and the glows)
+                "inline-flex size-24 flex-none cursor-pointer items-center justify-center rounded-pill bg-sand text-ink",
                 focusRing,
             )}
         >
-            {step < 0 ? "−" : "+"}
-            {Math.abs(step)}
+            {/* Drawn, not typed: Anton's + and − sit off-centre in the circle */}
+            <svg
+                viewBox="0 0 40 40"
+                className="size-10"
+                fill="currentColor"
+                aria-hidden="true"
+            >
+                <rect x="0" y="17" width="40" height="6" rx="3" />
+                {sign > 0 ? (
+                    <rect x="17" y="0" width="6" height="40" rx="3" />
+                ) : null}
+            </svg>
         </button>
     );
 
@@ -650,13 +692,23 @@ function Stepper({
         <div
             role="group"
             aria-label={label}
-            className="flex items-center gap-space-24"
+            className="flex items-center gap-space-16"
         >
-            {steps.filter((step) => step < 0).map(renderStep)}
-            <span className="type-tv-label w-[200px] text-center text-text-on-panel-muted uppercase">
-                {label}
-            </span>
-            {steps.filter((step) => step > 0).map(renderStep)}
+            {renderStep(-1)}
+            {children ?? (
+                <div className="flex w-[200px] flex-col items-center gap-space-8">
+                    <span
+                        className="type-tv-block-title text-white"
+                        aria-live="polite"
+                    >
+                        {value}
+                    </span>
+                    <span className="type-tv-label text-text-on-panel-muted uppercase">
+                        {label}
+                    </span>
+                </div>
+            )}
+            {renderStep(1)}
         </div>
     );
 }
