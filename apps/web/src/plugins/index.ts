@@ -3,6 +3,7 @@ import { isCoachOnlyAdminUser } from "@/access/isCoachOnlyAdminUser";
 import { rolesOf } from "@/access/rolesOf";
 import { RolesEnum } from "@/collections/Users/roles";
 import { emailLayout } from "@/emails/layout";
+import { revalidateForm, revalidateFormDelete } from "@/hooks/revalidateForms";
 import { revalidateRedirects } from "@/hooks/revalidateRedirects";
 import { verifyTurnstile } from "@/hooks/verifyTurnstile";
 import { Page, Post } from "@/payload-types";
@@ -485,6 +486,10 @@ export const plugins: Plugin[] = [
             labels: {
                 singular: { en: "Form", nl: "Formulier" },
                 plural: { en: "Forms", nl: "Formulieren" },
+            },
+            hooks: {
+                afterChange: [revalidateForm],
+                afterDelete: [revalidateFormDelete],
             },
             fields: ({ defaultFields }: { defaultFields: Field[] }) => {
                 return defaultFields.map((field) => {
