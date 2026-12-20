@@ -46,6 +46,7 @@ Monochrome: a near-black gym world, warm white and sand. **Orange is the one act
 
 - **The orange rule:** `cta` only ever appears on buttons and text links ("Plan je proefles", "Doe mee", "Begin vandaag"). Never use it as a fill, block, background, heading, haakje, sticker or decoration. Headings, haakjes and the kapstok stay `white` on dark or `ink` on light, so the action is always the only thing that lights up.
 - `steel` and `olive` are for quiet sub-campaign accents only, never for actions.
+- `whatsapp` and `whatsapp-dark` are not Sportlab colours: they are brand exceptions for the WhatsApp button only (see Brand exceptions).
 - Page grounds: `surface-page` (#DCD9D1 warm grey) with `surface-card` (#EFECE4) panels; campaign pieces sit on `surface-panel` / `ink`.
 - Text: `text-strong` for headings, `text-body` for copy, `text-muted` for intros and captions, `text-eyebrow` for spaced-caps labels; on dark use `text-on-panel`, `text-on-panel-muted` and `text-on-panel-eyebrow`.
 - **Accessibility (WCAG 2 AA):** every text/ground pair in this system passes 4.5:1 (3:1 for 24px+ display type). To get there, the toolkit's text greys were adjusted while the brand hues stayed exactly the same: `on-cta` is **ink** on orange (6.96:1), never white; `text-muted` and `text-eyebrow` are #625D54 on light grounds (≥4.63:1); `text-on-panel-eyebrow` is #A59B8E on dark panels (≥4.63:1 even on the brightest glow). Use these tokens, never the toolkit's original greys or hard-coded hex. Orange is never used as text on light grounds (2.6:1).
@@ -77,10 +78,19 @@ Three roles, all Google Fonts:
 
 ## Iconography
 
-- Campaign pieces, the website pages, TV and email use **no icon set**. Graphic marks are typographic: "→" for forward actions, "·" as separator, "+1" (the rep counter) as the one-more symbol, and the opening quote mark in Anton.
+- Campaign pieces, the website pages, TV and email use **no icon set**. Graphic marks are typographic: "→" for forward actions, "·" as separator, "+1" (the rep counter) as the one-more symbol, and the opening quote mark in Anton. The one exception is the WhatsApp logo on the WhatsApp button (see Brand exceptions).
 - **The member area (web + app) uses Lucide**, a monochrome line set (`lucide-react` on web, `lucide-react-native` in the app; ISC licence). Only where icons help people scan: the navigation, times (`clock`), places (`map-pin`), status (`check`, `x` for cancelled), week arrows (`chevron-left` / `chevron-right`), manual credits (`circle-plus`) and the password toggle (`eye`). Stroke 1.75 at 18–24px, 2 at 14–16px. Icons are `ink` when active and `text-muted` otherwise, never orange, and always sit next to a text label (or carry an `aria-label` when they stand alone, like the password toggle).
 - Navigation icons: Overzicht `house`, Lessen `calendar-days`, Events `flag`, Voortgang `trending-up`, Ik `user-round`. In the app's native tab bar, iOS can use the matching SF Symbols instead (`house`, `calendar`, `flag`, `chart.line.uptrend.xyaxis`, `person.crop.circle`); choose one per platform and keep it consistent.
 - Still no emoji anywhere.
+
+## Brand exceptions
+
+Some third-party marks keep their own colour and logo, because people recognise them faster than any Sportlab styling. Each exception is limited to the place listed here; nothing else borrows its colour or mark.
+
+- **WhatsApp button** (website header, and wherever the site links to a WhatsApp chat): a `radius-pill` button filled with WhatsApp green `whatsapp` (#25D366), `whatsapp-dark` (#1DA851) on hover. The WhatsApp logo sits before the label.
+  - **Contrast:** label, logo and the 1px border are `ink`: 9.5:1 on `whatsapp`, 6.1:1 on `whatsapp-dark`. Never white text (2:1).
+  - **Logo:** the official WhatsApp glyph, one colour (`ink`), 14px on phones and 18px on large screens. It is hidden from screen readers (`aria-hidden`), because the label already says what the button does.
+  - **Not an action colour:** the orange rule still applies. The WhatsApp button opens a chat; it is not the page's orange action and doesn't count as one.
 
 ## TV dashboard (gym screens)
 
