@@ -1,5 +1,5 @@
 /* Member zone (ledenomgeving): the generated One More Reason theme from
-   @sportlab/design-tokens, light mode only. Not shared with the public website,
+   @sportlab/design-tokens, light or dark by the device's setting. Not shared with the public website,
    which keeps sportlab-theme.css + globals.css (see the root AGENTS.md). */
 @import "tailwindcss";
 @import "@sportlab/design-tokens/theme.css";

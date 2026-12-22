@@ -18,7 +18,7 @@ Run workspace scripts from the root with `pnpm --filter <name> <script>` (`pnpm 
 | Surface | Theme | Notes |
 |---|---|---|
 | Public website (`apps/web`, `(frontend)`) and `/tv` | [sportlab-theme.css](<apps/web/src/app/(frontend)/sportlab-theme.css>) + legacy [globals.css](<apps/web/src/app/(frontend)/globals.css>) | Stays as it is for now. It moves to the generated theme block by block later. Don't migrate it as a side effect of other work. |
-| Web member zone (`apps/web`, `(dashboard)`) and the app (`apps/mobile`) | [packages/design-tokens](packages/design-tokens/README.md) (generated `theme.css` / `native.ts`) | **Light mode only** for now: the design system's member zone has no dark variant yet. The web member zone and the app look the same and follow the same component READMEs. |
+| Web member zone (`apps/web`, `(dashboard)`) and the app (`apps/mobile`) | [packages/design-tokens](packages/design-tokens/README.md) (generated `theme.css` / `native.ts`) | **Light and dark**, following the device's setting. Use the themed tokens (`surface-*`, `on-inverse`, `text-*`, `line`), never `ink`, `white` or `warm-white` on a ground that changes with the theme (see "Dark theme" in the design system README). The web member zone and the app look the same and follow the same component READMEs. |
 
 ## Source of truth
 

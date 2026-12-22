@@ -15,7 +15,7 @@ The tokens of the **One More Reason** design system, the single source for the n
 
 **Only data goes in this package.** That is the tokens and the version stamp. The artifact's `preview.html` pages, `components/bundle.css` and its `sl-*` / `tv-*` / `app-*` / `web-*` classes stay out. They are HTML/CSS component recipes that React Native can't use. Each component is rebuilt per platform from its README in `docs/design-system/components/`.
 
-**Light mode only.** The member zone has no dark variant in the design system yet, so the generated theme only emits the light values for now.
+**Light and dark.** `theme.css` follows the device's setting (`prefers-color-scheme`). `data-theme="light"` or `data-theme="dark"` on an element fixes the theme for it and everything inside, for example a `sand` notice that stays light. `native.ts` exports both sets as `colors.light` and `colors.dark`.
 
 ## Building and using it
 

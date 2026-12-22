@@ -9,8 +9,9 @@ export type ButtonVariant = "cta" | "ink" | "ghost-light" | "sand";
 const buttonVariants: Record<ButtonVariant, string> = {
     // THE action: one per screen. Ink label on orange, never white.
     cta: "bg-cta text-on-cta",
-    ink: "bg-ink text-white",
-    "ghost-light": "border-ink bg-transparent text-ink",
+    // Ink with a white label; in the dark theme sand with an ink label.
+    ink: "bg-surface-inverse text-on-inverse",
+    "ghost-light": "border-text-strong bg-transparent text-text-strong",
     // Secondary on the dark panel only.
     sand: "bg-sand text-ink",
 };
@@ -32,7 +33,7 @@ export const buttonClasses = (
 export const submitButtonClasses = (variant: ButtonVariant = "cta") =>
     buttonClasses(variant, "h-13 w-full text-[15px]");
 
-/** Text link on light grounds (`.web-link`): ink, 2px underline. */
+/** Text link (`.web-link`): `text-strong`, 2px underline. */
 export const linkClasses = (className?: string) =>
     cn(
         "font-semibold text-text-strong underline decoration-2 underline-offset-4",

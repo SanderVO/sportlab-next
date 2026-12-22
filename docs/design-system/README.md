@@ -46,6 +46,7 @@ Monochrome: a near-black gym world, warm white and sand. **Orange is the one act
 
 - **The orange rule:** `cta` only ever appears on buttons and text links ("Plan je proefles", "Doe mee", "Begin vandaag"). Never use it as a fill, block, background, heading, haakje, sticker or decoration. Headings, haakjes and the kapstok stay `white` on dark or `ink` on light, so the action is always the only thing that lights up.
 - `steel` and `olive` are for quiet sub-campaign accents only, never for actions.
+- `whatsapp` and `whatsapp-dark` are not Sportlab colours: they are brand exceptions for the WhatsApp button only (see Brand exceptions).
 - Page grounds: `surface-page` (#DCD9D1 warm grey) with `surface-card` (#EFECE4) panels; campaign pieces sit on `surface-panel` / `ink`.
 - Text: `text-strong` for headings, `text-body` for copy, `text-muted` for intros and captions, `text-eyebrow` for spaced-caps labels; on dark use `text-on-panel`, `text-on-panel-muted` and `text-on-panel-eyebrow`.
 - **Accessibility (WCAG 2 AA):** every text/ground pair in this system passes 4.5:1 (3:1 for 24px+ display type). To get there, the toolkit's text greys were adjusted while the brand hues stayed exactly the same: `on-cta` is **ink** on orange (6.96:1), never white; `text-muted` and `text-eyebrow` are #625D54 on light grounds (≥4.63:1); `text-on-panel-eyebrow` is #A59B8E on dark panels (≥4.63:1 even on the brightest glow). Use these tokens, never the toolkit's original greys or hard-coded hex. Orange is never used as text on light grounds (2.6:1).
@@ -77,10 +78,19 @@ Three roles, all Google Fonts:
 
 ## Iconography
 
-- Campaign pieces, the website pages, TV and email use **no icon set**. Graphic marks are typographic: "→" for forward actions, "·" as separator, "+1" (the rep counter) as the one-more symbol, and the opening quote mark in Anton.
-- **The member area (web + app) uses Lucide**, a monochrome line set (`lucide-react` on web, `lucide-react-native` in the app; ISC licence). Only where icons help people scan: the navigation, times (`clock`), places (`map-pin`), status (`check`, `x` for cancelled), week arrows (`chevron-left` / `chevron-right`), manual credits (`circle-plus`) and the password toggle (`eye`). Stroke 1.75 at 18–24px, 2 at 14–16px. Icons are `ink` when active and `text-muted` otherwise, never orange, and always sit next to a text label (or carry an `aria-label` when they stand alone, like the password toggle).
+- Campaign pieces, the website pages, TV and email use **no icon set**. Graphic marks are typographic: "→" for forward actions, "·" as separator, "+1" (the rep counter) as the one-more symbol, and the opening quote mark in Anton. The one exception is the WhatsApp logo on the WhatsApp button (see Brand exceptions).
+- **The member area (web + app) uses Lucide**, a monochrome line set (`lucide-react` on web, `lucide-react-native` in the app; ISC licence). Only where icons help people scan: the navigation, times (`clock`), places (`map-pin`), status (`check`, `x` for cancelled), week arrows (`chevron-left` / `chevron-right`), manual credits (`circle-plus`) and the password toggle (`eye`). Stroke 1.75 at 18–24px, 2 at 14–16px. Icons are `text-strong` when active and `text-muted` otherwise, never orange, and always sit next to a text label (or carry an `aria-label` when they stand alone, like the password toggle).
 - Navigation icons: Overzicht `house`, Lessen `calendar-days`, Events `flag`, Voortgang `trending-up`, Ik `user-round`. In the app's native tab bar, iOS can use the matching SF Symbols instead (`house`, `calendar`, `flag`, `chart.line.uptrend.xyaxis`, `person.crop.circle`); choose one per platform and keep it consistent.
 - Still no emoji anywhere.
+
+## Brand exceptions
+
+Some third-party marks keep their own colour and logo, because people recognise them faster than any Sportlab styling. Each exception is limited to the place listed here; nothing else borrows its colour or mark.
+
+- **WhatsApp button** (website header, and wherever the site links to a WhatsApp chat): a `radius-pill` button filled with WhatsApp green `whatsapp` (#25D366), `whatsapp-dark` (#1DA851) on hover. The WhatsApp logo sits before the label.
+  - **Contrast:** label, logo and the 1px border are `ink`: 9.5:1 on `whatsapp`, 6.1:1 on `whatsapp-dark`. Never white text (2:1).
+  - **Logo:** the official WhatsApp glyph, one colour (`ink`), 14px on phones and 18px on large screens. It is hidden from screen readers (`aria-hidden`), because the label already says what the button does.
+  - **Not an action colour:** the orange rule still applies. The WhatsApp button opens a chat; it is not the page's orange action and doesn't count as one.
 
 ## TV dashboard (gym screens)
 
@@ -132,14 +142,14 @@ Service emails (proefles, account, lidmaatschap, webshop) are letters, not campa
 
 The logged-in environment for members: login, Overzicht (home), Lessen, Events, Voortgang and Ik. It runs on the website (Next + Payload) and in the React Native app, and **looks the same in both**: the same blocks, in the same order, with the same words. The web is only wider.
 
-- **Grounds and type:** light, like the website: `surface-page` with `surface-card` cards. Dutch Poppins headings (`App — ledenomgeving` type group: `app-h1` 40, `app-h2` 22), Anton for numbers only (`app-time`, `app-number`: times, dates, measurements, program week), Archivo spaced caps for eyebrows and tags. The one dark surface is the "Volgende les" panel (`.sl-dark`), so the next lesson is the first thing you see.
+- **Grounds and type:** `surface-page` with `surface-card` cards, in light and dark (see Dark theme below). Dutch Poppins headings (`App — ledenomgeving` type group: `app-h1` 40, `app-h2` 22), Anton for numbers only (`app-time`, `app-number`: times, dates, measurements, program week), Archivo spaced caps for eyebrows and tags. The "Volgende les" panel (`.sl-dark`) is dark in both themes. In light it is the only dark surface, so the next lesson is the first thing you see.
 - **Campaign:** none in the dashboard; it's a tool people use every week. The login is the only campaign moment (the kapstok once, "TO KEEP GOING.", on a photo).
 - **Navigation, five items in this order:** Overzicht · Lessen · Events · Voortgang · Ik (Lucide icons, see Iconography).
   - *Lessen:* the timetable, booking, the waitlist, credits and the lessons you followed.
   - *Events:* programs (like the Performance Cycle) first, then events not tied to a program (running, Hyrox, specials).
   - *Voortgang:* measurements and the logbook.
   - *Ik:* account, subscription, language and settings.
-  - Web: a header with the wordmark, the nav (active item `ink` with a 2px underline) and one button. App: the **native tab bar** (iOS tab bar / Android bottom navigation), not a custom one: we set only icons, labels and the tint (`ink` active, `text-muted` inactive). There is no avatar or menu button; Ik replaces it.
+  - Web: a header with the wordmark, the nav (active item `text-strong` with a 2px underline) and one button. App: the **native tab bar** (iOS tab bar / Android bottom navigation), not a custom one: we set only icons, labels and the tint (`text-strong` active, `text-muted` inactive). There is no avatar or menu button; Ik replaces it.
 - **Phone layout:** the app, and the website below 768px, use the same phone layout (`.app-m` in previews; `bundle.css` applies it to `.app` automatically under 768px). On the web phone layout, the header nav is replaced by a fixed bottom bar with the same five items.
 - **Orange:** one action per screen. On Overzicht that's "Les boeken" (web header; on phones a full-width button under the week's lessons). On the new-member Overzicht it's "Plan je eerste les", and the header button turns `ink`. Everything else is `sl-btn-ink`, `sl-btn-sand` (on the dark panel) or `sl-btn-ghost-light`. Links are `.web-link`.
 - **Lesson states** (Payload `lesson-enrollments.status`): Inschrijven (room left, ghost button) · Op wachtlijst (full: ghost button, status `waitlisted`) · *Wachtlijst · 2e* (outline tag; place = order of `waitlistedAt`) · Bevestig plek (spot offered, `waitlistNotifiedAt` set: `ink` button, plus a `sand` notice at the top of Overzicht) · *Ingeschreven* (`ink` tag with `check`). Free spots = `spots` minus enrollments that aren't cancelled or waitlisted.
@@ -147,9 +157,25 @@ The logged-in environment for members: login, Overzicht (home), Lessen, Events, 
 - **Credits:** group lessons use groepscredits per calendar month, personal and semi-personal training use PT-credits per week (Monday–Sunday); open gym is free. A member can have one or both types, admins and coaches can add or remove credits by hand ("Inclusief 1 extra credit van Jesse"), and cancelling less than 5 minutes before the start doesn't refund the credit. The credit belongs to the period of the lesson, not of the booking. "Geen credits" and "Niet in abonnement" are disabled dashed buttons, and running out is a `sand` notice, never orange or red. Rules: see Credits. Fields: `subscription-plans`, `subscriptions`, `credit-adjustments` and `lesson-enrollments` (`cancelledAt`) in `data-schema.md`.
 - **Lesson images:** every lesson shows an image: `lesson.image`, else the template's image, else `lesson-fallback.webp` (Assets › Fallbacks) with the `SPORTLAB` wordmark as text on top. The time sits on the image in Anton over `.sl-photo-overlay`; compact lists use a square thumb with the date. Always the Payload image size that fits (card 480×280, thumb 128×128).
 - **Empty states are designed, not blank:** a new member (no enrollments, program or measurements) gets a different Overzicht: a photo panel with "Plan je eerste les", three steps, lessons with room, the next program, and dashed `—` tiles in Voortgang with a line saying what will appear. No lesson planned: the panel says "Nog geen les gepland." with "Bekijk lessen".
-- **Controls:** inputs are 52px tall, 16px text, a 1px `control-border` on `warm-white`, `radius-card`. Touch targets are at least 44px. Labels sit above fields; no placeholder-only fields.
+- **Controls:** inputs are 52px tall, 16px text, a 1px `control-border` on `surface-field`, `radius-card`. Touch targets are at least 44px. Labels sit above fields; no placeholder-only fields.
 - **Copy:** Dutch, *je/jouw*, short: "Goedemiddag, Lisa." (from `users.firstName`), "Lessen deze week", "Nog geen les gepland.". Statuses are plain words, never codes.
 - **Languages:** Dutch and English. Interface text lives in shared message files (`nl.json`, `en.json`) used by both web and app; content (lessons, programs, events) uses Payload localization with Dutch as the fallback. Dates and numbers come from `Intl` ("dinsdag 20 oktober" / "Tuesday 20 October", "68,4" / "68.4"). Campaign lines stay English in both.
+- **Dark theme (member and coach area only):** follows the device's setting. The website, TV and email keep their own fixed look. Same blocks, sizes and words; only the colours change, always through tokens:
+
+| Role | Token | Light | Dark |
+| --- | --- | --- | --- |
+| Page | `surface-page` | #DCD9D1 | #14110D |
+| Cards | `surface-card` | #EFECE4 | #241E17 |
+| Bordered cards, tab bar, bottom sheet | `surface-raised` | #F6F2EA | #241E17 |
+| Fields, stat tiles, selected segment | `surface-field` | #F6F2EA | #14110D |
+| Solid button, selected day, status tag, bars | `surface-inverse` with `on-inverse` | ink, white label | sand, ink label |
+| Outlines and text of ghost buttons and tags, active nav | `text-strong` | ink | white |
+
+  - **Never `ink`, `white` or `warm-white` directly** on a ground that changes with the theme. Where a rule here or in a component README says an `ink` button, tag or fill, it means `surface-inverse` with `on-inverse`. Fixed colours stay on fixed grounds: the `.sl-dark` panel, photos and avatars.
+  - **Orange stays the same:** `cta` with an `on-cta` label, one per screen.
+  - **Sand notices stay sand** with ink text and buttons in both themes: put `data-theme="light"` on the notice.
+  - **The `.sl-dark` panel** gets a 1px `line-panel` edge in dark, so it doesn't melt into the page.
+  - **In previews:** `data-theme="dark"` on `.app`. The screens show both themes.
 - **Performance (app, 60fps):** flat surfaces only: no shadows, blur or animated gradients. Ship the dark panel's radial glow as one pre-rendered image (or a single static `react-native-svg` gradient). Lists use FlashList; the event row is a horizontal FlashList with snapping. The weight line is a plain SVG polyline. Photos are sized to their frame (no full-resolution images in lists).
 - **Screens:** Login, MemberHome (web), MemberHomeNew (web, new member), MemberHomeApp (both, phone), MemberLessons (web), MemberLessonsApp (both, phone). **Parts:** MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb. Field names follow the Payload data schema (`data-schema.md`).
 

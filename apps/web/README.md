@@ -29,7 +29,7 @@ After a schema change, run `pnpm generate:schema-doc` from the root. It writes `
 
 ## End-to-end tests
 
-Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren and reset-password.
+Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren, reset-password and the light and dark theme.
 
 ```bash
 pnpm web exec playwright install chromium   # once

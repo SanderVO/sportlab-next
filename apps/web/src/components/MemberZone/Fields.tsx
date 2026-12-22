@@ -7,7 +7,7 @@ import { cn } from "@/utilities/ui";
 import { focusRing } from "./styles";
 
 const inputClasses = cn(
-    "box-border h-13 w-full rounded-card border border-control-border bg-warm-white px-space-16 type-app-input text-ink placeholder:text-text-muted",
+    "box-border h-13 w-full rounded-card border border-control-border bg-surface-field px-space-16 type-app-input text-text-strong placeholder:text-text-muted",
     focusRing,
 );
 
@@ -53,7 +53,7 @@ function FieldShell({
                 <p
                     id={`${id}-error`}
                     role="alert"
-                    className="m-0 type-body text-ink"
+                    className="m-0 type-body text-text-strong"
                 >
                     {error}
                 </p>
@@ -164,7 +164,7 @@ export function Checkbox({
         >
             <input
                 type="checkbox"
-                className={cn("m-0 size-5 accent-ink", focusRing)}
+                className={cn("m-0 size-5 accent-surface-inverse", focusRing)}
                 {...props}
             />
             {label}
@@ -175,17 +175,18 @@ export function Checkbox({
 /** A form-level message (not tied to one field), e.g. a network error. */
 export function FormError({ children }: { children: React.ReactNode }) {
     return (
-        <p role="alert" className="m-0 type-body text-ink">
+        <p role="alert" className="m-0 type-body text-text-strong">
             {children}
         </p>
     );
 }
 
-/** Quiet confirmation in `sand` (never orange or red). */
+/** Quiet confirmation in `sand` (never orange or red). Sand in both themes, so its text stays ink. */
 export function Notice({ children }: { children: React.ReactNode }) {
     return (
         <div
             role="status"
+            data-theme="light"
             className="rounded-card bg-sand p-5 type-web-small text-text-strong"
         >
             {children}

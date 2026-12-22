@@ -70,7 +70,7 @@ export function MemberHeader() {
                                     className={cn(
                                         "inline-flex h-11 items-center gap-space-8 px-3.5 type-button no-underline",
                                         current
-                                            ? "text-text-strong shadow-[inset_0_-2px_0_var(--ink)]"
+                                            ? "text-text-strong shadow-[inset_0_-2px_0_var(--text-strong)]"
                                             : "rounded-pill text-text-body hover:bg-surface-card hover:text-text-strong",
                                         focusRing,
                                     )}
@@ -105,7 +105,7 @@ function MemberTabBar({ pathname }: { pathname: string }) {
     return (
         <nav
             aria-label="Ledenomgeving"
-            className="fixed inset-x-0 bottom-0 z-10 hidden border-t border-line bg-warm-white/96 px-space-8 pt-0.5 pb-[calc(8px+env(safe-area-inset-bottom))] max-md:flex"
+            className="fixed inset-x-0 bottom-0 z-10 hidden border-t border-line bg-surface-raised/96 px-space-8 pt-0.5 pb-[calc(8px+env(safe-area-inset-bottom))] max-md:flex"
         >
             {MEMBER_NAV.map(({ href, label, icon: Icon }) => {
                 const current = isCurrent(pathname, href);

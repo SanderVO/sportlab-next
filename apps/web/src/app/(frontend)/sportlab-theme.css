@@ -1,5 +1,5 @@
 /* Sportlab theme: tokens from the One More Reason design system (https://claude.ai/code/artifact/b85d45fc-1044-491b-ab0c-827f00966109),
-   snapshot of lastChange.at 2026-11-25T20:40:00Z. Maintained by hand; the artifact is the reference, nothing is synced. */
+   snapshot of lastChange.at 2026-12-22T22:42:14Z. Maintained by hand; the artifact is the reference, nothing is synced. */
 @import "tailwindcss";
 
 :root,
@@ -14,8 +14,11 @@
     --white: #ffffff;
     --surface-page: #dcd9d1;
     --surface-card: #efece4;
+    --surface-raised: #f6f2ea;
+    --surface-field: #f6f2ea;
     --surface-panel: #14110d;
     --surface-inverse: #14110d;
+    --on-inverse: #ffffff;
     --text-strong: #14110d;
     --text-body: #3b362f;
     --text-muted: #625d54;
@@ -38,12 +41,17 @@
     --line-tv: #4a433a;
     --line-panel: #4a433a;
     --control-border: #7a7368;
+    --whatsapp: #25d366;
+    --whatsapp-dark: #1da851;
 }
 [data-theme="dark"] {
     --surface-page: #14110d;
     --surface-card: #241e17;
+    --surface-raised: #241e17;
+    --surface-field: #14110d;
     --surface-panel: #241e17;
     --surface-inverse: #e8e0ce;
+    --on-inverse: #14110d;
     --text-strong: #ffffff;
     --text-body: #b8b2a8;
     --text-muted: #928676;
@@ -64,8 +72,11 @@
     --color-white: var(--white);
     --color-surface-page: var(--surface-page);
     --color-surface-card: var(--surface-card);
+    --color-surface-raised: var(--surface-raised);
+    --color-surface-field: var(--surface-field);
     --color-surface-panel: var(--surface-panel);
     --color-surface-inverse: var(--surface-inverse);
+    --color-on-inverse: var(--on-inverse);
     --color-text-strong: var(--text-strong);
     --color-text-body: var(--text-body);
     --color-text-muted: var(--text-muted);
@@ -88,6 +99,8 @@
     --color-line-tv: var(--line-tv);
     --color-line-panel: var(--line-panel);
     --color-control-border: var(--control-border);
+    --color-whatsapp: var(--whatsapp);
+    --color-whatsapp-dark: var(--whatsapp-dark);
 }
 
 @theme static {
