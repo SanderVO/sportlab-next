@@ -41,6 +41,7 @@
     --line-tv: #4a433a;
     --line-panel: #4a433a;
     --control-border: #7a7368;
+    /* Brand exception: the WhatsApp button only (ink label) */
     --whatsapp: #25d366;
     --whatsapp-dark: #1da851;
 }
