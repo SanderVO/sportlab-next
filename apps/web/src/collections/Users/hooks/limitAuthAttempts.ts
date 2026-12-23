@@ -4,6 +4,7 @@ import {
     type CollectionBeforeOperationHook,
 } from "payload";
 
+import { createAttemptLimit } from "@/utilities/attemptLimit";
 import { getClientIp } from "@/utilities/clientIp";
 import { languageOf, message } from "@/utilities/messages";
 
@@ -12,12 +13,7 @@ import { languageOf, message } from "@/utilities/messages";
  * single account, which doesn't stop one password being tried on many accounts. High enough for
  * members who share the gym's wifi: only failed logins count.
  */
-const MAX_ATTEMPTS = 20;
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_TRACKED = 10_000;
-
-// In-memory: resets on restart and is per instance (the site runs as one container).
-const attempts = new Map<string, { count: number; resetAt: number }>();
+const attempts = createAttemptLimit({ max: 20, windowMs: 15 * 60 * 1000 });
 
 const keyOf = (operation: string, headers: Headers): string | null => {
     const ip = getClientIp(headers);
@@ -25,7 +21,6 @@ const keyOf = (operation: string, headers: Headers): string | null => {
     return ip && `${operation}:${ip}`;
 };
 
-/** Counts the attempt before the password is checked, so parallel requests can't slip through. */
 export const limitAuthAttempts: CollectionBeforeOperationHook = ({
     operation,
     req,
@@ -35,34 +30,14 @@ export const limitAuthAttempts: CollectionBeforeOperationHook = ({
     const key = keyOf(operation, req.headers);
 
     // Scripts and seeds that use the local API have no client address.
-    if (!key) return;
+    if (!key || attempts.take(key)) return;
 
-    const now = Date.now();
-    const current = attempts.get(key);
-
-    if (!current || current.resetAt <= now) {
-        attempts.delete(key);
-
-        // Insertion order is expiry order: drop what expired, and the oldest when it gets too big.
-        for (const [oldKey, { resetAt }] of attempts) {
-            if (resetAt > now && attempts.size < MAX_TRACKED) break;
-            attempts.delete(oldKey);
-        }
-
-        attempts.set(key, { count: 1, resetAt: now + WINDOW_MS });
-        return;
-    }
-
-    if (current.count >= MAX_ATTEMPTS) {
-        throw new APIError(
-            message(languageOf(null, req.headers), "tooManyAttempts"),
-            429,
-            undefined,
-            true,
-        );
-    }
-
-    current.count++;
+    throw new APIError(
+        message(languageOf(null, req.headers), "tooManyAttempts"),
+        429,
+        undefined,
+        true,
+    );
 };
 
 /** A successful login doesn't count. */
@@ -73,9 +48,8 @@ export const forgetSuccessfulLogin: CollectionAfterOperationHook = ({
 }) => {
     if (operation === "login") {
         const key = keyOf(operation, req.headers);
-        const current = key ? attempts.get(key) : undefined;
 
-        if (current && current.count > 0) current.count--;
+        if (key) attempts.refund(key);
     }
 
     return result;

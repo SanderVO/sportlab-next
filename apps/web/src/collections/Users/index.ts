@@ -26,6 +26,7 @@ import {
     forgetSuccessfulLogin,
     limitAuthAttempts,
 } from "./hooks/limitAuthAttempts";
+import { requireCurrentPassword } from "./hooks/requireCurrentPassword";
 import { requirePasswordLength } from "./hooks/requirePasswordLength";
 import { revalidateUser } from "./hooks/revalidateUser";
 import { shortAdminSessions } from "./hooks/shortAdminSessions";
@@ -158,6 +159,7 @@ export const Users: CollectionConfig = {
             limitAuthAttempts,
             uniformLoginFailure,
             requirePasswordLength,
+            requireCurrentPassword,
         ],
         beforeLogin: [refuseInactiveLogin],
         afterRead: [hideInactiveSessions],

@@ -58,7 +58,11 @@ async function withTemporaryMember(
     try {
         await run({ id: doc.id, email });
     } finally {
-        await admin.delete(`/api/users/${doc.id}`);
+        // Opening the account in the CMS locks it for others.
+        const deleted = await admin.delete(
+            `/api/users/${doc.id}?overrideLock=true`,
+        );
+        expect(deleted.status()).toBe(200);
     }
 }
 
@@ -158,6 +162,152 @@ test.describe("Auth hardening", () => {
                 200,
             );
             await member.dispose();
+        });
+    });
+
+    test("members need their current password to change it", async ({
+        playwright,
+        baseURL,
+    }) => {
+        await withTemporaryMember(admin, async ({ id, email }) => {
+            const password = "Nieuw-e2e-wachtwoord-3";
+            const [member, otherDevice] = await Promise.all([
+                newRequest(playwright, baseURL),
+                newRequest(playwright, baseURL),
+            ]);
+            await loginViaApi(member, email);
+            await loginViaApi(otherDevice, email);
+
+            const change = (data: Record<string, string>) =>
+                member.patch(`/api/users/${id}`, { data });
+            const isLoggedIn = async (request: APIRequestContext) => {
+                const res = await request.get("/api/users/me");
+                return !!((await res.json()) as { user: unknown }).user;
+            };
+
+            const missing = await change({ password });
+            expect(missing.status()).toBe(400);
+            expect(await missing.text()).toContain(
+                "Vul je huidige wachtwoord in.",
+            );
+
+            const wrong = await change({ password, currentPassword: "fout" });
+            expect(wrong.status()).toBe(400);
+            expect(await wrong.text()).toContain(
+                "Dit is niet je huidige wachtwoord.",
+            );
+
+            // The bulk endpoint is no way around it.
+            const bulk = await member.patch(
+                `/api/users?where[id][equals]=${id}`,
+                { data: { password } },
+            );
+            expect(bulk.status()).toBe(400);
+
+            // Nothing changed, and other updates don't need it.
+            expect(await isLoggedIn(otherDevice)).toBe(true);
+            expect((await change({ language: "nl" })).status()).toBe(200);
+
+            const changed = await change({
+                password,
+                currentPassword: E2E_PASSWORD,
+            });
+            expect(changed.status()).toBe(200);
+            expect(await changed.text()).not.toContain(E2E_PASSWORD);
+
+            expect(await isLoggedIn(member)).toBe(true);
+            expect(await isLoggedIn(otherDevice)).toBe(false);
+            expect(
+                (await login(otherDevice, email, E2E_PASSWORD)).status(),
+            ).toBe(401);
+            expect((await login(otherDevice, email, password)).status()).toBe(
+                200,
+            );
+            await member.dispose();
+            await otherDevice.dispose();
+        });
+    });
+
+    test("limits guesses of the current password per account", async ({
+        playwright,
+        baseURL,
+    }) => {
+        await withTemporaryMember(admin, async ({ id, email }) => {
+            const member = await newRequest(playwright, baseURL);
+            await loginViaApi(member, email);
+            const change = (currentPassword: string) =>
+                member
+                    .patch(`/api/users/${id}`, {
+                        data: {
+                            password: "Nieuw-e2e-wachtwoord-3",
+                            currentPassword,
+                        },
+                    })
+                    .then((res) => res.status());
+
+            const statuses = await Promise.all(
+                Array.from({ length: 7 }, (_, i) => change(`fout-${i}`)),
+            );
+            expect(statuses.filter((status) => status === 400)).toHaveLength(5);
+            expect(statuses.filter((status) => status === 429)).toHaveLength(2);
+
+            // Also with the right one, until the limit has passed.
+            expect(await change(E2E_PASSWORD)).toBe(429);
+            await member.dispose();
+        });
+    });
+
+    test("admins change passwords in the CMS without a current one", async ({
+        page,
+        playwright,
+        baseURL,
+    }) => {
+        await withTemporaryMember(admin, async ({ id, email }) => {
+            await loginViaForm(page, USERS.admin.email);
+            await expect(page).toHaveURL(/\/dashboard$/);
+
+            const setPassword = async (path: string, password: string) => {
+                await page.goto(path);
+                await page.locator("#change-password").click();
+                await page.locator("#field-password").fill(password);
+                await page.locator("#field-confirm-password").fill(password);
+
+                // Payload ignores a save until its delayed field validation has caught up.
+                await expect(async () => {
+                    const saved = page.waitForResponse(
+                        (res) =>
+                            res.url().includes(`/api/users/${id}`) &&
+                            res.request().method() === "PATCH",
+                        { timeout: 3000 },
+                    );
+                    await page.locator("#action-save").click();
+                    expect((await saved).status()).toBe(200);
+                }).toPass();
+
+                const visitor = await newRequest(playwright, baseURL);
+                expect((await login(visitor, email, password)).status()).toBe(
+                    200,
+                );
+                await visitor.dispose();
+            };
+
+            await setPassword(
+                `/admin/collections/users/${id}`,
+                "Nieuw-e2e-wachtwoord-3",
+            );
+
+            // Their own, as an admin.
+            expect(
+                (
+                    await admin.patch(`/api/users/${id}`, {
+                        data: { roles: ["admin"] },
+                    })
+                ).status(),
+            ).toBe(200);
+            await page.context().clearCookies();
+            await loginViaForm(page, email, "Nieuw-e2e-wachtwoord-3");
+            await expect(page).toHaveURL(/\/dashboard$/);
+            await setPassword("/admin/account", "Nieuw-e2e-wachtwoord-4");
         });
     });
 

@@ -141,6 +141,18 @@ const catalog = {
         nl: "Kies een wachtwoord van minimaal {min} tekens.",
         en: "Choose a password of at least {min} characters.",
     },
+    currentPassword: {
+        nl: "Huidig wachtwoord",
+        en: "Current password",
+    },
+    currentPasswordRequired: {
+        nl: "Vul je huidige wachtwoord in.",
+        en: "Enter your current password.",
+    },
+    currentPasswordWrong: {
+        nl: "Dit is niet je huidige wachtwoord.",
+        en: "This isn't your current password.",
+    },
     turnstileUnavailable: {
         nl: "Formulier tijdelijk niet beschikbaar.",
         en: "The form is temporarily unavailable.",
