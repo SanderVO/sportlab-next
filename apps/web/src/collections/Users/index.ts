@@ -26,6 +26,7 @@ import {
     forgetSuccessfulLogin,
     limitAuthAttempts,
 } from "./hooks/limitAuthAttempts";
+import { releaseResetConnection } from "./hooks/releaseResetConnection";
 import { requireCurrentPassword } from "./hooks/requireCurrentPassword";
 import { requirePasswordLength } from "./hooks/requirePasswordLength";
 import { revalidateUser } from "./hooks/revalidateUser";
@@ -68,7 +69,7 @@ const updateUsers: Access = async ({ req }) => {
 
     if (!user?.id) return false;
 
-    if (await userHasAdminAccess({ payload: req.payload, user })) {
+    if (await userHasAdminAccess({ payload: req.payload, req, user })) {
         return true;
     }
 
@@ -157,6 +158,7 @@ export const Users: CollectionConfig = {
     hooks: {
         beforeOperation: [
             limitAuthAttempts,
+            releaseResetConnection,
             uniformLoginFailure,
             requirePasswordLength,
             requireCurrentPassword,

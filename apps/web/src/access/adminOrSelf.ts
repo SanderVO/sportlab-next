@@ -13,6 +13,7 @@ export const adminOrSelf: Access = async ({ req }) => {
     if (
         await userHasAdminAccess({
             payload: req.payload,
+            req,
             user: req.user,
         })
     ) {

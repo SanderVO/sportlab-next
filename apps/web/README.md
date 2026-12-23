@@ -58,3 +58,5 @@ docker build -f apps/web/Dockerfile .
 ```
 
 `next.config.ts` sets `outputFileTracingRoot` to the repo root, so the standalone server ends up at `apps/web/server.js` inside the image. CI (`.github/workflows/docker-image.yml`) builds and pushes the image to GHCR, then triggers Coolify.
+
+Coolify checks `/api/health`, which only says that the server runs, so a database outage doesn't take the container out of service. Point uptime monitoring at `/api/health/db`: it answers 503 when the database doesn't respond or every connection is taken.

@@ -267,6 +267,9 @@ export default buildConfig({
         allowIDOnCreate: true,
         pool: {
             connectionString: process.env.DATABASE_URL,
+            // By default a request waits forever for a free connection. Failing instead gives the
+            // connections it holds back, so a burst of requests can't lock up the site for good.
+            connectionTimeoutMillis: 10_000,
         },
         migrationDir: path.resolve(dirname, "migrations-postgres"),
         prodMigrations: migrations,

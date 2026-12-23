@@ -397,6 +397,27 @@ test.describe("Auth hardening", () => {
         await visitor.dispose();
     });
 
+    // The database pool has 10 connections: a request may not wait for a second one.
+    test("a burst of profile updates doesn't lock up the server", async ({
+        playwright,
+        baseURL,
+    }) => {
+        await withTemporaryMember(admin, async ({ id, email }) => {
+            const member = await newRequest(playwright, baseURL);
+            await loginViaApi(member, email);
+            const statuses = await Promise.all(
+                Array.from({ length: 20 }, () =>
+                    member
+                        .patch(`/api/users/${id}`, { data: { language: "nl" } })
+                        .then((res) => res.status()),
+                ),
+            );
+
+            expect(statuses).toEqual(Array(20).fill(200));
+            await member.dispose();
+        });
+    });
+
     test("the auth cookie is Secure in production", async ({
         page,
         context,
