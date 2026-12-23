@@ -8,7 +8,7 @@ The tokens of the **One More Reason** design system, the single source for the n
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | `tokens.json`                               | The artifact's `tokens.json`, copied as-is: colours (with light/dark values), type, spacing and radius                      | Refresh from the artifact, never by hand |
 | `design-system.json`                        | The artifact's version stamp (`lastChange.at`)                                                                              | Refresh from the artifact                |
-| `fonts/` _(planned)_                        | Anton, Poppins and Archivo `.ttf` files, shared by `next/font/local` and `expo-font`                                        | Added once                               |
+| `fonts/` _(planned)_                        | Anton, Poppins, Archivo and Bebas Neue `.ttf` files, shared by `next/font/local` and `expo-font`                            | Added once                               |
 | `scripts/build.ts`                          | Generates `dist/` from `tokens.json`. No dependencies: Node 24+ runs it directly                                            | Code                                     |
 | `dist/theme.css` _(generated, git-ignored)_ | Tailwind v4 `@theme` block, CSS variables and `type-*` utilities, for the web member zone and the app (NativeWind/Uniwind)  | Generated                                |
 | `dist/native.ts` _(generated, git-ignored)_ | Typed token object and React Native `TextStyle`s: px values as numbers, em letter-spacing in px, one font family per weight | Generated                                |
@@ -23,7 +23,7 @@ The tokens of the **One More Reason** design system, the single source for the n
 pnpm --filter @sportlab/design-tokens build   # or `pnpm build` for every workspace
 ```
 
-Web (Tailwind v4). `theme.css` doesn't import Tailwind itself. It reads the fonts from the `next/font` variables `--font-anton`, `--font-poppins` and `--font-archivo`, and falls back to the plain family names:
+Web (Tailwind v4). `theme.css` doesn't import Tailwind itself. It reads the fonts from the `next/font` variables `--font-anton`, `--font-poppins`, `--font-archivo` and `--font-bebas`, and falls back to the plain family names:
 
 ```css
 @import "tailwindcss";

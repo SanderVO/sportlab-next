@@ -54,11 +54,12 @@ Monochrome: a near-black gym world, warm white and sand. **Orange is the one act
 
 ## Typography
 
-Three roles, all Google Fonts:
+Three roles plus the wordmark, all Google Fonts:
 
 - **Display: Anton** (`--font-display`). Gritty caps for power: the kapstok, haakjes, campaign line and statements. Always UPPERCASE, tracking 0, tight leading (`display-xl` 116/.86, `display-l` 58/.86, `display-m` 30/1, `display-s` 28/.93, `quote` 20/1.2, `chip` 15).
 - **Warm: Poppins** (`--font-sans`). Rounded and human: warm headings in 700 (`heading-warm` 34/36, e.g. "Samen werken aan jouw doelen."), body in 400 (`lead` 17/26, `body` 14/22, `small` 12.5/18, `caption` 12/18), buttons in 600 (`button` 14), the promise in 600 (`promise` 15/20).
-- **Label: Archivo** (`--font-label`). The tight wordmark font: `wordmark` (800, +0.25em), `section-title` (800, 26px, −0.01em), spaced-caps `eyebrow` / `eyebrow-s` (700, +0.2em) and `haakjes-line` (700, +0.14em).
+- **Label: Archivo** (`--font-label`). Labels and section titles: `section-title` (800, 26px, −0.01em), spaced-caps `eyebrow` / `eyebrow-s` (700, +0.2em) and `haakjes-line` (700, +0.14em).
+- **Wordmark: Bebas Neue** (`--font-wordmark`). Only for the `SPORTLAB` wordmark (`wordmark`, 400, +0.13em, uppercase), matched to the logo image. Never for headings or other text. It runs narrow: set it about 1.5× the size of Archivo caps next to it.
 - Never mix the roles: no Anton for Dutch body copy, and no Poppins for the kapstok.
 
 ## Layout, shape and surfaces
@@ -196,7 +197,7 @@ Coaches use the same app and login as members. When `users.roles` contains `coac
 
 ## Components
 
-Pure CSS in `components/bundle.css` (class prefixes `sl-`, `tv-`, `web-`, `app-`, `hp-`); load it after `tokens.css`. It imports Anton, Poppins and Archivo from Google Fonts.
+Pure CSS in `components/bundle.css` (class prefixes `sl-`, `tv-`, `web-`, `app-`, `hp-`); load it after `tokens.css`. It imports Anton, Poppins, Archivo and Bebas Neue from Google Fonts.
 
 - **Brand:** Wordmark (fixed `SPORTLAB` + co-branding), Lockup (A stacked poster · B woven patch · C inline/systeem).
 - **Campaign:** HaakjeTile, HaakjeChip, Belofte, PullQuote.

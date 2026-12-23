@@ -9,7 +9,7 @@ Transactional emails for Sportlab (proefles, account, lidmaatschap, webshop): a 
 ## Anatomy (600px)
 
 - **Ground:** `surface-page`, 32px around the card (0 on phones).
-- **Header:** `ink` band, `radius-card` on top. `SPORTLAB` wordmark in `white` (Archivo 800, 15px, +0.25em) left, `GRONINGEN` eyebrow in `text-on-panel-eyebrow` right. Typeset, never an image.
+- **Header:** `ink` band, `radius-card` on top. `SPORTLAB` wordmark in `white` (Bebas Neue, 22px, +0.13em) left, `GRONINGEN` eyebrow in `text-on-panel-eyebrow` right. Typeset, never an image.
 - **Body:** `warm-white` card, 40px padding (24px on phones), `radius-card` at the bottom. In order: eyebrow (`eyebrow`, `text-eyebrow`), heading (Poppins 700 28/34, `text-strong`, sentence case, ends in a full stop), body (Poppins 400 15/24, `text-body`), then the blocks below.
 - **Footer:** on `surface-page`. Small `ink` wordmark with the social links on the right (`INSTAGRAM · FACEBOOK`: Archivo 700 11px spaced caps in `ink`, stacked under the wordmark on phones; typographic, no icons), then "Vragen? Beantwoord deze e-mail gewoon", address and site link (`ink`, underlined), and the reason line, all Poppins 12/18 in `text-muted`. Transactional, so no unsubscribe link.
 
@@ -46,7 +46,7 @@ Transactional emails for Sportlab (proefles, account, lidmaatschap, webshop): a 
 ## Why it survives Resend and mail clients
 
 - Layout is nested `<table role="presentation">` (no flex, grid or CSS variables); every style is inline, with hex values from this system's tokens. The `<style>` block only adds the phone breakpoint and client fixes, so Gmail stripping it costs nothing but the phone padding.
-- Fonts: Anton, Poppins and Archivo load from Google Fonts where the client allows (Apple Mail, iOS Mail). Gmail and Outlook use the fallbacks: Impact / Arial Narrow for Anton, Helvetica / Arial for Poppins and Archivo.
+- Fonts: Anton, Poppins, Archivo and Bebas Neue load from Google Fonts where the client allows (Apple Mail, iOS Mail). Gmail and Outlook use the fallbacks: Impact / Arial Narrow for Anton, Arial Narrow / Arial for the wordmark, Helvetica / Arial for Poppins and Archivo.
 - Colour scheme is declared light (`color-scheme: light`), so Apple Mail keeps the brand colours; clients that force dark mode invert a palette that stays legible.
 - No images: the wordmark is live text and nothing depends on a background image, so emails look the same with images blocked.
 - Every email ships an HTML and a plain-text part, and stays far below Gmail's 102 KB clipping limit (8–14 KB).

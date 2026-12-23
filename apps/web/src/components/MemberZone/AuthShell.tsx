@@ -33,7 +33,7 @@ export function AuthShell({
 
                 <Link
                     href="/"
-                    className="absolute top-12 left-14 font-label text-lg font-extrabold tracking-[0.25em] uppercase leading-5.5 text-text-on-panel no-underline max-md:top-15.5 max-md:left-6 max-md:text-sm max-md:leading-4.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="absolute top-12 left-14 type-wordmark text-[28px] leading-[28px] text-text-on-panel no-underline max-md:top-15.5 max-md:left-6 max-md:text-[22px] max-md:leading-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                     Sportlab
                 </Link>

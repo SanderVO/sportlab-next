@@ -48,7 +48,7 @@ export function MemberHeader() {
                     <Link
                         href="/dashboard"
                         className={cn(
-                            "font-label text-base leading-5 font-extrabold tracking-[0.25em] text-text-strong uppercase no-underline",
+                            "type-wordmark text-[24px] leading-[24px] text-text-strong no-underline",
                             focusRing,
                         )}
                     >

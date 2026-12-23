@@ -167,7 +167,7 @@ export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
                                             ) : (
                                                 <span
                                                     aria-hidden="true"
-                                                    className="type-wordmark absolute inset-0 flex items-center justify-center text-line-panel"
+                                                    className="type-wordmark text-[22px] leading-none absolute inset-0 flex items-center justify-center text-line-panel"
                                                 >
                                                     SPORTLAB
                                                 </span>

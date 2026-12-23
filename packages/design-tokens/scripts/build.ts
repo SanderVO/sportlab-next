@@ -47,6 +47,7 @@ const WEB_FONT_VARIABLES: Record<string, string> = {
     display: "--font-anton",
     sans: "--font-poppins",
     label: "--font-archivo",
+    wordmark: "--font-bebas",
 };
 
 /** React Native needs one family per weight. These are the fonts' PostScript names. */
@@ -63,7 +64,17 @@ const NATIVE_FONTS: Record<string, Record<number, string>> = {
         700: "Archivo-Bold",
         800: "Archivo-ExtraBold",
     },
+    wordmark: { 400: "BebasNeue-Regular" },
 };
+
+/** Anton and the Bebas Neue wordmark are always uppercase. */
+const UPPERCASE_FAMILIES = ["display", "wordmark"];
+
+/**
+ * Bebas Neue has about 0.1em more space below its capitals than above, so the wordmark needs this top
+ * padding to look vertically centred.
+ */
+const WORDMARK_PADDING_TOP_EM = 0.12;
 
 /** The design system's phone layout applies below 768px. */
 const PHONE_QUERY = "@media (max-width: 767px)";
@@ -167,9 +178,10 @@ function buildThemeCss(): string {
         if (style.letterSpacing) {
             lines.push(`letter-spacing: ${style.letterSpacing};`);
         }
-        // Anton is always uppercase.
-        if (style.family === "display")
+        if (UPPERCASE_FAMILIES.includes(style.family))
             lines.push("text-transform: uppercase;");
+        if (style.family === "wordmark")
+            lines.push(`padding-top: ${WORDMARK_PADDING_TOP_EM}em;`);
         if (style.phone) {
             lines.push(
                 `${PHONE_QUERY} {`,
@@ -261,7 +273,10 @@ function buildNativeTs(): string {
             );
             native.letterSpacing = round(Number(em) * fontSize);
         }
-        if (style.family === "display") native.textTransform = "uppercase";
+        if (UPPERCASE_FAMILIES.includes(style.family))
+            native.textTransform = "uppercase";
+        if (style.family === "wordmark")
+            native.paddingTop = round(WORDMARK_PADDING_TOP_EM * fontSize);
         return [style.name, native] as const;
     });
 

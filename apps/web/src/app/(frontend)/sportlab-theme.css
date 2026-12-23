@@ -1,5 +1,5 @@
 /* Sportlab theme: tokens from the One More Reason design system (https://claude.ai/code/artifact/b85d45fc-1044-491b-ab0c-827f00966109),
-   snapshot of lastChange.at 2026-12-22T22:42:14Z. Maintained by hand; the artifact is the reference, nothing is synced. */
+   snapshot of lastChange.at 2026-12-22T23:08:00Z. Maintained by hand; the artifact is the reference, nothing is synced. */
 @import "tailwindcss";
 
 :root,
@@ -110,6 +110,8 @@
     --font-sans: var(--font-poppins), Poppins, system-ui, sans-serif;
     --font-label:
         var(--font-archivo), Archivo, "Helvetica Neue", Arial, sans-serif;
+    --font-wordmark:
+        var(--font-bebas), "Bebas Neue", "Arial Narrow", Impact, sans-serif;
     --spacing-space-8: 8px;
     --spacing-space-16: 16px;
     --spacing-space-22: 22px;
@@ -238,11 +240,14 @@
     font-weight: 400;
 }
 @utility type-wordmark {
-    font-family: var(--font-label);
-    font-size: 30px;
-    line-height: 36px;
-    font-weight: 800;
-    letter-spacing: 0.25em;
+    font-family: var(--font-wordmark);
+    font-size: 44px;
+    line-height: 44px;
+    font-weight: 400;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    /* Bebas Neue has about 0.1em more space below the capitals than above. */
+    padding-top: 0.12em;
 }
 @utility type-section-title {
     font-family: var(--font-label);

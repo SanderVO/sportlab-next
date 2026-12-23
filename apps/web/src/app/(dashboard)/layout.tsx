@@ -1,4 +1,4 @@
-import { Anton, Archivo, Poppins } from "next/font/google";
+import { Anton, Archivo, Bebas_Neue, Poppins } from "next/font/google";
 import type { Metadata } from "next";
 import React from "react";
 
@@ -25,6 +25,14 @@ const archivo = Archivo({
     display: "swap",
 });
 
+// Only for the SPORTLAB wordmark.
+const bebasNeue = Bebas_Neue({
+    subsets: ["latin"],
+    weight: ["400"],
+    variable: "--font-bebas",
+    display: "swap",
+});
+
 // Login and member zone: keep out of search results. Not disallowed in
 // robots.txt, so crawlers can still read this noindex.
 export const metadata: Metadata = {
@@ -40,7 +48,7 @@ export default function DashboardRootLayout({
     return (
         <html
             lang="nl"
-            className={`${anton.variable} ${poppins.variable} ${archivo.variable}`}
+            className={`${anton.variable} ${poppins.variable} ${archivo.variable} ${bebasNeue.variable}`}
             suppressHydrationWarning
         >
             <head>
