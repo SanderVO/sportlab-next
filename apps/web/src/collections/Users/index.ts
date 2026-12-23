@@ -16,9 +16,20 @@ import {
     type Where,
 } from "payload";
 import { User } from "../../payload-types";
+import {
+    endSessionsOnDeactivation,
+    hideInactiveSessions,
+    refuseInactiveLogin,
+} from "./hooks/blockInactiveUsers";
 import { deleteUserRecords } from "./hooks/deleteUserRecords";
+import {
+    forgetSuccessfulLogin,
+    limitAuthAttempts,
+} from "./hooks/limitAuthAttempts";
+import { requirePasswordLength } from "./hooks/requirePasswordLength";
 import { revalidateUser } from "./hooks/revalidateUser";
 import { shortAdminSessions } from "./hooks/shortAdminSessions";
+import { uniformLoginFailure } from "./hooks/uniformLoginFailure";
 import { RolesEnum } from "./roles";
 
 export { RolesEnum };
@@ -113,6 +124,11 @@ export const Users: CollectionConfig = {
         // Admins are re-signed to 2 hours by the shortAdminSessions hook; coaches and editors
         // get the 30 days too.
         tokenExpiration: 60 * 60 * 24 * 30,
+        // Payload's default is not Secure. Development runs on plain http.
+        cookies: {
+            sameSite: "Lax",
+            secure: process.env.NODE_ENV === "production",
+        },
         forgotPassword: {
             generateEmailSubject: (args) =>
                 resetPasswordSubject(languageOf(args?.user)),
@@ -138,9 +154,16 @@ export const Users: CollectionConfig = {
     },
     timestamps: true,
     hooks: {
+        beforeOperation: [
+            limitAuthAttempts,
+            uniformLoginFailure,
+            requirePasswordLength,
+        ],
+        beforeLogin: [refuseInactiveLogin],
+        afterRead: [hideInactiveSessions],
         afterChange: [revalidateUser],
         // Admins keep 2-hour logins despite the 30-day tokenExpiration.
-        afterOperation: [shortAdminSessions],
+        afterOperation: [shortAdminSessions, forgetSuccessfulLogin],
         beforeDelete: [
             deleteUserRecords("credit-adjustments"),
             deleteUserRecords("subscriptions"),
@@ -189,6 +212,7 @@ export const Users: CollectionConfig = {
             },
         ],
         beforeChange: [
+            endSessionsOnDeactivation,
             ({ data }) => {
                 if (data?.roles !== undefined) {
                     data.isCoach = Array.isArray(data.roles)
@@ -241,6 +265,8 @@ export const Users: CollectionConfig = {
         },
         create: isAdmin,
         delete: isAdmin,
+        // Payload's default lets every member lift the login lock of any account.
+        unlock: isAdmin,
         read: readUsers,
         update: updateUsers,
     },

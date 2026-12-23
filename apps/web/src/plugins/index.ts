@@ -317,6 +317,11 @@ export const plugins: Plugin[] = [
                 overrideAccess: true,
             });
 
+            // Deactivated staff must not keep access through a key.
+            if (user.status === "inactive") {
+                throw new APIError("Unauthorized", 401, undefined, true);
+            }
+
             return {
                 ...settings,
                 user: {

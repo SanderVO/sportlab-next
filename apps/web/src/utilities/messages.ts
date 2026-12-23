@@ -109,6 +109,10 @@ const catalog = {
         nl: "Er is nog geen plek voor je vrijgekomen.",
         en: "No spot has opened up for you yet.",
     },
+    cannotJoinWaitlist: {
+        nl: "Je kunt deze inschrijving niet meer op de wachtlijst zetten.",
+        en: "You can't move this booking to the waitlist anymore.",
+    },
     lessonFull: {
         nl: "Deze les is vol. Je kunt je op de wachtlijst zetten.",
         en: "This lesson is full. You can join the waitlist.",
@@ -128,6 +132,14 @@ const catalog = {
     noPtCredits: {
         nl: "Je hebt geen PT-credits meer voor {period}.",
         en: "You have no PT credits left for {period}.",
+    },
+    tooManyAttempts: {
+        nl: "Te veel pogingen. Probeer het over een kwartier opnieuw.",
+        en: "Too many attempts. Try again in fifteen minutes.",
+    },
+    passwordTooShort: {
+        nl: "Kies een wachtwoord van minimaal {min} tekens.",
+        en: "Choose a password of at least {min} characters.",
     },
     turnstileUnavailable: {
         nl: "Formulier tijdelijk niet beschikbaar.",

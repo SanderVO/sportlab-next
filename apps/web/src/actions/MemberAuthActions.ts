@@ -1,13 +1,13 @@
 "use server";
 
 import configPromise from "@payload-config";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getPayload } from "payload";
 import { generatePayloadCookie } from "payload/shared";
 
 export type LoginResult =
     | { ok: true }
-    | { ok: false; error: "credentials" | "generic" };
+    | { ok: false; error: "credentials" | "rateLimited" | "generic" };
 
 /**
  * Member-zone login. Checks the password through Payload (same `users` collection and token as
@@ -38,12 +38,18 @@ export async function loginMember({
         ({ token, exp } = await payload.login({
             collection: "users",
             data: { email: email.trim(), password },
+            // For the limit per IP address (Users/hooks/limitAuthAttempts.ts).
+            req: { headers: await headers() },
         }));
     } catch (error) {
         // Wrong credentials and a locked account (both 401 in Payload) get the same answer.
         const name = (error as Error | undefined)?.name;
         if (name === "AuthenticationError" || name === "LockedAuth") {
             return { ok: false, error: "credentials" };
+        }
+
+        if ((error as { status?: number } | undefined)?.status === 429) {
+            return { ok: false, error: "rateLimited" };
         }
 
         payload.logger.error({ err: error, msg: "Member login failed" });

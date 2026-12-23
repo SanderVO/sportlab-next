@@ -1,3 +1,4 @@
+import { getClientIp } from "@/utilities/clientIp";
 import {
     TV_ACCESS_COOKIE,
     createTvAccessToken,
@@ -7,9 +8,7 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 
 // A 4-digit PIN has 10,000 combinations, so limit guesses per IP. In-memory: resets on
-// restart and is per instance, which is fine as a deterrent. The key prefers Cloudflare's
-// overwritten CF-Connecting-IP header and the proxy-set X-Real-IP before trusting the
-// client-supplied X-Forwarded-For chain.
+// restart and is per instance, which is fine as a deterrent.
 const MAX_ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_TRACKED_IPS = 10_000;
@@ -17,17 +16,8 @@ const attempts = new Map<string, { count: number; resetAt: number }>();
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 5;
 
-function getClientIp(request: NextRequest): string {
-    return (
-        request.headers.get("cf-connecting-ip")?.trim() ||
-        request.headers.get("x-real-ip")?.trim() ||
-        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-        "unknown"
-    );
-}
-
 export async function POST(request: NextRequest): Promise<NextResponse> {
-    const ip = getClientIp(request);
+    const ip = getClientIp(request.headers) ?? "unknown";
     const now = Date.now();
 
     for (const [key, entry] of attempts) {

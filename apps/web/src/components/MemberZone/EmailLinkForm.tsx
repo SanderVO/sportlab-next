@@ -51,7 +51,7 @@ export function EmailLinkForm({
             setSent(true);
         } else if (result.status === 429) {
             setFormError(
-                "Te veel aanvragen. Probeer het over een paar minuten opnieuw.",
+                "Te veel aanvragen. Probeer het over een kwartier opnieuw.",
             );
         } else {
             setFormError(GENERIC_ERROR);

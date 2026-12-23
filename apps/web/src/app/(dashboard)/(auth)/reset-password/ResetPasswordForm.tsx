@@ -10,8 +10,7 @@ import {
     submitButtonClasses,
     linkClasses,
 } from "@/components/MemberZone/styles";
-
-const MIN_LENGTH = 8;
+import { MIN_PASSWORD_LENGTH } from "@/utilities/passwordPolicy";
 
 export default function ResetPasswordForm({ token }: { token: string }) {
     const router = useRouter();
@@ -28,9 +27,9 @@ export default function ResetPasswordForm({ token }: { token: string }) {
         setConfirmError(null);
         setFormError(null);
 
-        if (password.length < MIN_LENGTH) {
+        if (password.length < MIN_PASSWORD_LENGTH) {
             setPasswordError(
-                `Kies een wachtwoord van minimaal ${MIN_LENGTH} tekens.`,
+                `Kies een wachtwoord van minimaal ${MIN_PASSWORD_LENGTH} tekens.`,
             );
             return;
         }
@@ -77,7 +76,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
                     label="Nieuw wachtwoord"
                     name="password"
                     required
-                    minLength={MIN_LENGTH}
+                    minLength={MIN_PASSWORD_LENGTH}
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

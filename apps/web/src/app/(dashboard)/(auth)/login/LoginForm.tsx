@@ -63,6 +63,10 @@ export default function LoginForm() {
             setCredentialsError(
                 "Dit e-mailadres en wachtwoord horen niet bij elkaar.",
             );
+        } else if (result.error === "rateLimited") {
+            setFormError(
+                "Te veel pogingen. Probeer het over een kwartier opnieuw.",
+            );
         } else {
             setFormError(GENERIC_ERROR);
         }
