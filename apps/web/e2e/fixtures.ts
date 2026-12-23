@@ -33,8 +33,11 @@ export const DAY = 24 * HOUR;
 export const CREDENTIALS_ERROR =
     "Dit e-mailadres en wachtwoord horen niet bij elkaar.";
 
-export const readState = (): { resetToken: string } =>
-    JSON.parse(readFileSync(STATE_FILE, "utf8"));
+export const readState = (): {
+    resetToken: string;
+    /** Logins from 13 hours ago. */
+    oldTokens: { coach: string; member: string };
+} => JSON.parse(readFileSync(STATE_FILE, "utf8"));
 
 /** Fills in and submits the member-zone login form. */
 export async function loginViaForm(

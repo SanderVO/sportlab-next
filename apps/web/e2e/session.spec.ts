@@ -10,6 +10,7 @@ import {
     cookieSecondsLeft,
     loginViaApi,
     loginViaForm,
+    readState,
     tokenSecondsLeft,
 } from "./fixtures";
 
@@ -53,18 +54,30 @@ test.describe("Session lifetime ('Ingelogd blijven')", () => {
         expect(cookie!.httpOnly).toBe(true);
     });
 
-    test("coach, remembered: 30 days like members", async ({
-        page,
-        context,
-    }) => {
+    test("coach, remembered: only 12 hours", async ({ page, context }) => {
         await loginViaForm(page, USERS.coach.email, undefined, {
             remember: true,
         });
         await expect(page).toHaveURL(/\/dashboard$/);
 
         const cookie = await authCookie(context);
-        expectAbout(cookieSecondsLeft(cookie!.expires), 30 * DAY);
-        expectAbout(tokenSecondsLeft(cookie!.value), 30 * DAY);
+        expectAbout(cookieSecondsLeft(cookie!.expires), 12 * HOUR);
+        expectAbout(tokenSecondsLeft(cookie!.value), 12 * HOUR);
+    });
+
+    test("the server ends an older staff login, whatever its token says", async ({
+        request,
+    }) => {
+        const { oldTokens } = readState();
+        const userOf = async (token: string) => {
+            const res = await request.get("/api/users/me", {
+                headers: { Authorization: `JWT ${token}` },
+            });
+            return ((await res.json()) as { user: unknown }).user;
+        };
+
+        expect(await userOf(oldTokens.coach)).toBeNull();
+        expect(await userOf(oldTokens.member)).toBeTruthy();
     });
 
     test("admin, remembered: only 2 hours", async ({ page, context }) => {
@@ -104,12 +117,13 @@ test.describe("Session lifetime ('Ingelogd blijven')", () => {
         expectAbout(tokenSecondsLeft(cookieToken!), 2 * HOUR);
     });
 
-    test("admin token refresh stays at 2 hours; member refresh at 30 days", async ({
+    test("token refresh keeps each role's limit", async ({
         playwright,
         baseURL,
     }) => {
         for (const [user, expected] of [
             [USERS.admin, 2 * HOUR],
+            [USERS.coach, 12 * HOUR],
             [USERS.member, 30 * DAY],
         ] as const) {
             // Payload only reads the auth cookie when the request carries an allowed Origin (csrf).

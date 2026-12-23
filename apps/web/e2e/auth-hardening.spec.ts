@@ -311,6 +311,128 @@ test.describe("Auth hardening", () => {
         });
     });
 
+    test("the first-user endpoint is closed", async ({
+        playwright,
+        baseURL,
+    }) => {
+        const visitor = await newRequest(playwright, baseURL);
+        const res = await visitor.post("/api/users/first-register", {
+            data: {
+                email: "eerste@sportlab.test",
+                password: E2E_PASSWORD,
+                roles: ["admin"],
+            },
+        });
+
+        expect(res.status()).toBe(403);
+        // In development Payload's own endpoint answers, which only works on an empty database.
+        if (E2E_SERVER === "start") {
+            expect(await res.text()).toContain("ALLOW_FIRST_USER_REGISTRATION");
+        }
+        await visitor.dispose();
+    });
+
+    test("MCP keys expire, admins can end them, and a new password does too", async ({
+        playwright,
+        baseURL,
+    }) => {
+        const KEYS = "/api/payload-mcp-api-keys";
+        const inDays = (days: number) =>
+            new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+
+        await withTemporaryMember(admin, async ({ id, email }) => {
+            const patchUser = async (data: Record<string, unknown>) =>
+                expect(
+                    (await admin.patch(`/api/users/${id}`, { data })).status(),
+                ).toBe(200);
+            await patchUser({ roles: ["coach"] });
+
+            const coach = await newRequest(playwright, baseURL);
+            await loginViaApi(coach, email);
+            const createKey = async (request: APIRequestContext) => {
+                const secret = randomUUID();
+                const res = await request.post(KEYS, {
+                    data: { label: "e2e", apiKey: secret, enableAPIKey: true },
+                });
+                expect(res.status()).toBe(201);
+                const { doc } = (await res.json()) as {
+                    doc: { id: number; expiresAt: string };
+                };
+                return { ...doc, secret };
+            };
+            const useKey = (secret: string) =>
+                coach
+                    .post("/api/mcp", {
+                        headers: {
+                            Authorization: `Bearer ${secret}`,
+                            accept: "application/json, text/event-stream",
+                        },
+                        data: {
+                            jsonrpc: "2.0",
+                            id: 1,
+                            method: "initialize",
+                            params: {
+                                protocolVersion: "2025-03-26",
+                                capabilities: {},
+                                clientInfo: { name: "e2e", version: "1" },
+                            },
+                        },
+                    })
+                    .then((res) => res.status());
+
+            // A year by default, and at most. Admins can end the key of someone else.
+            const first = await createKey(coach);
+            const daysLeft =
+                (new Date(first.expiresAt).getTime() - Date.now()) / 864e5;
+            expect(daysLeft).toBeGreaterThan(364);
+            expect(daysLeft).toBeLessThan(367);
+            expect(await useKey(first.secret)).toBe(200);
+
+            const setExpiry = async (expiresAt: string) =>
+                (
+                    await admin.patch(`${KEYS}/${first.id}`, {
+                        data: { expiresAt },
+                    })
+                ).status();
+            expect(await setExpiry(inDays(400))).toBe(400);
+            expect(await setExpiry(inDays(-1))).toBe(200);
+            expect(await useKey(first.secret)).toBe(401);
+            expect((await admin.delete(`${KEYS}/${first.id}`)).status()).toBe(
+                200,
+            );
+
+            // Coaches still can't touch the keys of others.
+            const adminKey = await createKey(admin);
+            expect((await coach.get(`${KEYS}/${adminKey.id}`)).status()).toBe(
+                404,
+            );
+            expect(
+                (await coach.delete(`${KEYS}/${adminKey.id}`)).status(),
+            ).toBe(403);
+
+            // A new password ends the user's own keys only.
+            const second = await createKey(coach);
+            await patchUser({ firstName: "Anders" });
+            expect(await useKey(second.secret)).toBe(200);
+            await patchUser({ password: "Nieuw-e2e-wachtwoord-3" });
+            expect(await useKey(second.secret)).toBe(401);
+            expect(await useKey(adminKey.secret)).toBe(200);
+            await admin.delete(`${KEYS}/${adminKey.id}`);
+
+            // Keys don't come back with a reactivated account.
+            expect(
+                (await login(coach, email, "Nieuw-e2e-wachtwoord-3")).status(),
+            ).toBe(200);
+            const third = await createKey(coach);
+            await patchUser({ status: "inactive" });
+            await patchUser({ status: "active" });
+            expect(await useKey(third.secret)).toBe(401);
+
+            await admin.delete(`${KEYS}?where[user][equals]=${id}`);
+            await coach.dispose();
+        });
+    });
+
     test("a locked account answers like an unknown one", async ({
         playwright,
         baseURL,

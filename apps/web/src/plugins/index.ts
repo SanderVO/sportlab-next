@@ -6,7 +6,7 @@ import { emailLayout } from "@/emails/layout";
 import { revalidateForm, revalidateFormDelete } from "@/hooks/revalidateForms";
 import { revalidateRedirects } from "@/hooks/revalidateRedirects";
 import { verifyTurnstile } from "@/hooks/verifyTurnstile";
-import { Page, Post } from "@/payload-types";
+import type { Page, PayloadMcpApiKey, Post } from "@/payload-types";
 import { getServerSideURL } from "@/utilities/getURL";
 import { relationshipID } from "@/utilities/relationshipID";
 import { formBuilderPlugin } from "@payloadcms/plugin-form-builder";
@@ -18,7 +18,9 @@ import {
     FixedToolbarFeature,
     lexicalEditor,
 } from "@payloadcms/richtext-lexical";
+import { adminOrSelf } from "@/access/adminOrSelf";
 import { translateMcpApiKeyCollection } from "./mcpApiKeyCollection";
+import { mcpKeyExpiryField, refuseExpiredMcpKey } from "./mcpKeyExpiry";
 import { APIError } from "payload";
 import type {
     Access,
@@ -306,6 +308,9 @@ export const plugins: Plugin[] = [
         // with the roles of the user the key belongs to.
         overrideAuth: async (req, getDefaultMcpAccessSettings) => {
             const settings = await getDefaultMcpAccessSettings();
+
+            refuseExpiredMcpKey(settings as unknown as PayloadMcpApiKey);
+
             const userID = relationshipID(settings.user);
 
             if (!userID) return settings;
@@ -341,7 +346,13 @@ export const plugins: Plugin[] = [
                     // Members must not self-issue long-lived API keys. Keys act as the
                     // user they belong to, so only staff may create them.
                     create: isStaff,
+                    // Admins can also see and end the keys of others, for example when a coach
+                    // leaves.
+                    read: adminOrSelf,
+                    update: adminOrSelf,
+                    delete: adminOrSelf,
                 },
+                fields: [...translated.fields, mcpKeyExpiryField],
                 admin: {
                     ...translated.admin,
                     hidden: ({ user }) => isCoachOnlyAdminUser(user),

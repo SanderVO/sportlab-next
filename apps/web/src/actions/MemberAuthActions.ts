@@ -12,7 +12,7 @@ export type LoginResult =
 /**
  * Member-zone login. Checks the password through Payload (same `users` collection and token as
  * the admin and the app), then sets the auth cookie itself so "Ingelogd blijven" can decide its
- * lifetime: remembered keeps the token's expiry (30 days, or 2 hours for admins),
+ * lifetime: remembered keeps the token's expiry (30 days, shorter for staff),
  * otherwise it's a session cookie that the browser drops when it closes.
  */
 export async function loginMember({
@@ -78,7 +78,7 @@ export async function loginMember({
             | "none"
             | undefined,
         // No expiry = session cookie. The token itself still expires after tokenExpiration.
-        // When remembered, the cookie lives as long as the token: 30 days, or 2 hours for admins.
+        // When remembered, the cookie lives as long as the token: 30 days, shorter for staff.
         ...(remember && exp ? { expires: new Date(exp * 1000) } : {}),
     });
 

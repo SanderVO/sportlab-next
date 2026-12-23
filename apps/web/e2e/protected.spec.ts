@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { USERS, authCookie, greeting, loginViaApi } from "./fixtures";
+import {
+    USERS,
+    authCookie,
+    greeting,
+    loginViaApi,
+    loginViaForm,
+} from "./fixtures";
 
 const SECTIONS = [
     { name: "Overzicht", path: "/dashboard" },
@@ -30,6 +36,19 @@ test.describe("Protected member zone", () => {
         ]);
 
         await page.goto("/dashboard");
+        await expect(page).toHaveURL(/\/login$/);
+    });
+
+    test("moving between pages after the session ended goes to /login", async ({
+        page,
+        context,
+    }) => {
+        await loginViaForm(page, USERS.member.email);
+        await expect(page).toHaveURL(/\/dashboard$/);
+        await context.clearCookies();
+
+        // Client-side navigation: the layout isn't rendered again.
+        await page.getByRole("link", { name: "Lessen" }).first().click();
         await expect(page).toHaveURL(/\/login$/);
     });
 

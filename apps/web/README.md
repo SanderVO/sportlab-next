@@ -29,7 +29,7 @@ After a schema change, run `pnpm generate:schema-doc` from the root. It writes `
 
 ## End-to-end tests
 
-Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren, reset-password, the auth hardening (unlock, inactive accounts, password length, current password when changing it, limits per IP address, uniform login errors), waitlist credits and the light and dark theme.
+Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 12 hours for coaches and editors, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren, reset-password, the auth hardening (unlock, inactive accounts, password length, current password when changing it, limits per IP address, uniform login errors, MCP keys, the first-user endpoint), waitlist credits and the light and dark theme.
 
 ```bash
 pnpm web exec playwright install chromium   # once
@@ -58,5 +58,7 @@ docker build -f apps/web/Dockerfile .
 ```
 
 `next.config.ts` sets `outputFileTracingRoot` to the repo root, so the standalone server ends up at `apps/web/server.js` inside the image. CI (`.github/workflows/docker-image.yml`) builds and pushes the image to GHCR, then triggers Coolify.
+
+For a new, empty production database, set `ALLOW_FIRST_USER_REGISTRATION=true` while you create the first admin at `/admin`, and remove it afterwards. Without it, creating the first user is refused, so nobody else can claim the site.
 
 Coolify checks `/api/health`, which only says that the server runs, so a database outage doesn't take the container out of service. Point uptime monitoring at `/api/health/db`: it answers 503 when the database doesn't respond or every connection is taken.

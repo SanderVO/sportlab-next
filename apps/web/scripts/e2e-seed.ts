@@ -1,6 +1,6 @@
 /**
  * Seeds the users the Playwright auth tests log in with, and writes a fresh reset-password token
- * to E2E_STATE_FILE. Run by e2e/global-setup.ts through `payload run`; not meant to be run by hand.
+ * and the tokens of two older logins to E2E_STATE_FILE. Run by e2e/global-setup.ts through `payload run`; not meant to be run by hand.
  *
  * Only touches the `e2e-*@sportlab.test` accounts: creates them, or resets their password, roles,
  * status and lockout. Refuses to run against a database that isn't on this machine unless
@@ -110,6 +110,46 @@ const resetToken = await payload.forgotPassword({
   context,
 });
 
-await writeFile(stateFile, JSON.stringify({ resetToken }, null, 2));
+// Tokens that are still valid, of logins from 13 hours ago: past the limit for coaches, not for
+// members.
+const oldTokens: Record<string, string> = {};
+
+for (const name of ["coach", "member"]) {
+  const email = `e2e-${name}@sportlab.test`;
+  const { token } = await payload.login({
+    collection: "users",
+    data: { email, password },
+  });
+  const { id, sid } = JSON.parse(
+    Buffer.from(token!.split(".")[1]!, "base64url").toString("utf8"),
+  ) as { id: number; sid: string };
+  const stored = await payload.db.findOne<{
+    id: number;
+    sessions: { id: string; createdAt: string; expiresAt: string }[];
+  }>({ collection: "users", where: { id: { equals: id } } });
+
+  await payload.db.updateOne({
+    collection: "users",
+    id,
+    data: {
+      sessions: stored!.sessions.map((session) =>
+        session.id === sid
+          ? {
+              ...session,
+              expiresAt: new Date(
+                new Date(session.expiresAt).getTime() - 13 * 60 * 60 * 1000,
+              ).toISOString(),
+            }
+          : session,
+      ),
+    },
+  });
+  oldTokens[name] = token!;
+}
+
+await writeFile(
+  stateFile,
+  JSON.stringify({ resetToken, oldTokens }, null, 2),
+);
 console.log(`Seeded ${USERS.length} e2e users.`);
 process.exit(0);

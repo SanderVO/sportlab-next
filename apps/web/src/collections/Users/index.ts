@@ -23,6 +23,11 @@ import {
 } from "./hooks/blockInactiveUsers";
 import { deleteUserRecords } from "./hooks/deleteUserRecords";
 import {
+    disableKeysOnDeactivation,
+    disableKeysOnNewPassword,
+    notePasswordChange,
+} from "./hooks/disableMcpKeys";
+import {
     forgetSuccessfulLogin,
     limitAuthAttempts,
 } from "./hooks/limitAuthAttempts";
@@ -30,7 +35,11 @@ import { releaseResetConnection } from "./hooks/releaseResetConnection";
 import { requireCurrentPassword } from "./hooks/requireCurrentPassword";
 import { requirePasswordLength } from "./hooks/requirePasswordLength";
 import { revalidateUser } from "./hooks/revalidateUser";
-import { shortAdminSessions } from "./hooks/shortAdminSessions";
+import {
+    hideExpiredStaffSessions,
+    MEMBER_SESSION_SECONDS,
+    shortStaffSessions,
+} from "./hooks/shortStaffSessions";
 import { uniformLoginFailure } from "./hooks/uniformLoginFailure";
 import { RolesEnum } from "./roles";
 
@@ -123,9 +132,8 @@ export const Users: CollectionConfig = {
     auth: {
         // 30 days, so members can choose "Ingelogd blijven" in the member zone. Without it the
         // member-zone login sets a session cookie instead (see src/actions/MemberAuthActions.ts).
-        // Admins are re-signed to 2 hours by the shortAdminSessions hook; coaches and editors
-        // get the 30 days too.
-        tokenExpiration: 60 * 60 * 24 * 30,
+        // The shortStaffSessions hook limits admins to 2 hours, and coaches and editors to 12.
+        tokenExpiration: MEMBER_SESSION_SECONDS,
         // Payload's default is not Secure. Development runs on plain http.
         cookies: {
             sameSite: "Lax",
@@ -154,6 +162,30 @@ export const Users: CollectionConfig = {
             description: true,
         },
     },
+    // Whoever calls this first on an empty database becomes an admin. In production that's only
+    // allowed while ALLOW_FIRST_USER_REGISTRATION is set; this replaces Payload's own endpoint.
+    endpoints:
+        process.env.NODE_ENV !== "production" ||
+        process.env.ALLOW_FIRST_USER_REGISTRATION === "true"
+            ? []
+            : [
+                  {
+                      path: "/first-register",
+                      method: "post",
+                      handler: () =>
+                          Response.json(
+                              {
+                                  errors: [
+                                      {
+                                          message:
+                                              "Set ALLOW_FIRST_USER_REGISTRATION=true to create the first user.",
+                                      },
+                                  ],
+                              },
+                              { status: 403 },
+                          ),
+                  },
+              ],
     timestamps: true,
     hooks: {
         beforeOperation: [
@@ -162,12 +194,16 @@ export const Users: CollectionConfig = {
             uniformLoginFailure,
             requirePasswordLength,
             requireCurrentPassword,
+            notePasswordChange,
         ],
         beforeLogin: [refuseInactiveLogin],
-        afterRead: [hideInactiveSessions],
-        afterChange: [revalidateUser],
-        // Admins keep 2-hour logins despite the 30-day tokenExpiration.
-        afterOperation: [shortAdminSessions, forgetSuccessfulLogin],
+        afterRead: [hideInactiveSessions, hideExpiredStaffSessions],
+        afterChange: [disableKeysOnDeactivation, revalidateUser],
+        afterOperation: [
+            shortStaffSessions,
+            forgetSuccessfulLogin,
+            disableKeysOnNewPassword,
+        ],
         beforeDelete: [
             deleteUserRecords("credit-adjustments"),
             deleteUserRecords("subscriptions"),

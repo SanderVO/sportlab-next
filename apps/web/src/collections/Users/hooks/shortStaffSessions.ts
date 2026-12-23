@@ -1,20 +1,35 @@
-import { jwtSign, type CollectionAfterOperationHook } from "payload";
+import {
+    jwtSign,
+    type CollectionAfterOperationHook,
+    type CollectionAfterReadHook,
+} from "payload";
 
 import type { User } from "../../../payload-types";
 import { RolesEnum } from "../roles";
 
-/** Roles whose logins stay short: they can read and change every account. */
-const SHORT_SESSION_ROLES: string[] = [RolesEnum.ADMIN];
+const HOUR = 60 * 60;
 
-/** 2 hours, Payload's default. Everyone else gets the collection's tokenExpiration (30 days). */
-export const SHORT_SESSION_SECONDS = 60 * 60 * 2;
+/** 30 days: the collection's tokenExpiration, and how long members can stay signed in. */
+export const MEMBER_SESSION_SECONDS = 30 * 24 * HOUR;
 
-const hasShortSession = (user: unknown) => {
+/** Staff can read other people's data, so their logins are shorter. The strictest role counts. */
+const STAFF_SESSION_SECONDS: [role: string, seconds: number][] = [
+    // Admins can change every account.
+    [RolesEnum.ADMIN, 2 * HOUR],
+    // A working day, so coaches and editors log in once a day.
+    [RolesEnum.EDITOR, 12 * HOUR],
+    [RolesEnum.COACH, 12 * HOUR],
+];
+
+/** Undefined for members. */
+const staffSessionSeconds = (user: unknown): number | undefined => {
     const roles = (user as Pick<User, "roles"> | null | undefined)?.roles;
-    return (
-        Array.isArray(roles) &&
-        roles.some((role) => SHORT_SESSION_ROLES.includes(role))
-    );
+
+    if (!Array.isArray(roles)) return undefined;
+
+    return STAFF_SESSION_SECONDS.find(([role]) =>
+        (roles as string[]).includes(role),
+    )?.[1];
 };
 
 /** The claims of a token Payload just signed (no verification needed: it never left the server). */
@@ -30,12 +45,11 @@ const claimsOf = (token: string): Record<string, unknown> => {
 };
 
 /**
- * Payload signs every token with the collection's single tokenExpiration. For admins, sign it
- * again with SHORT_SESSION_SECONDS on login, refresh and password reset, so their session ends
- * after 2 hours whatever the cookie says. The admin panel's refresh keeps an active admin
- * signed in, 2 hours at a time.
+ * Payload signs every token with the collection's single tokenExpiration. For staff, sign it again
+ * with their own limit on login, refresh and password reset, so their session ends whatever the
+ * cookie says. The admin panel's refresh keeps active staff signed in, one period at a time.
  */
-export const shortAdminSessions: CollectionAfterOperationHook = async ({
+export const shortStaffSessions: CollectionAfterOperationHook = async ({
     operation,
     req,
     result,
@@ -61,18 +75,43 @@ export const shortAdminSessions: CollectionAfterOperationHook = async ({
 
     // `roles` is saved to the JWT, so the token's own claims are the fallback.
     const claims = claimsOf(token);
-    if (!hasShortSession(res.user ?? req.user) && !hasShortSession(claims)) {
-        return result;
-    }
+    const tokenExpiration =
+        staffSessionSeconds(res.user ?? req.user) ??
+        staffSessionSeconds(claims);
+
+    if (!tokenExpiration) return result;
 
     const { exp, token: shortToken } = await jwtSign({
         fieldsToSign: claims,
         secret: req.payload.secret,
-        tokenExpiration: SHORT_SESSION_SECONDS,
+        tokenExpiration,
     });
 
     res[tokenKey] = shortToken;
     res.exp = exp;
 
     return result;
+};
+
+/**
+ * The same limit on the session itself. A token keeps the lifetime it was signed with, so without
+ * this a member who becomes staff would keep a 30-day login. Payload refuses a token when its
+ * session isn't on the user it loads for the request.
+ */
+export const hideExpiredStaffSessions: CollectionAfterReadHook<User> = ({
+    doc,
+}) => {
+    const limit = staffSessionSeconds(doc);
+
+    if (!limit || !doc.sessions?.length) return doc;
+
+    // Payload moves expiresAt to a full tokenExpiration from now on every login and refresh.
+    const earliest = Date.now() + (MEMBER_SESSION_SECONDS - limit) * 1000;
+
+    return {
+        ...doc,
+        sessions: doc.sessions.filter(
+            ({ expiresAt }) => new Date(expiresAt).getTime() > earliest,
+        ),
+    };
 };
