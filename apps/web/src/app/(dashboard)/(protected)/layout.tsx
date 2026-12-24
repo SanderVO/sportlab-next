@@ -1,34 +1,21 @@
-import { SideNav } from "@/components/Dashboard/SideNav";
-import Logo from "@/components/Logo/Logo";
-import { getMeUser } from "@/utilities/getMeUser";
 import React from "react";
+
+import { MemberHeader } from "@/components/MemberZone/MemberNav";
+import { getMeUser } from "@/utilities/getMeUser";
 
 export default async function ProtectedLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const { user } = await getMeUser({
-        nullUserRedirect: "/login",
-    });
+    await getMeUser({ nullUserRedirect: "/login" });
 
     return (
-        <div className="min-h-screen">
-            <header className="border-b border-sand/10 bg-ink">
-                <div className="relative w-full px-4 py-3 sm:px-6 lg:px-8 flex items-center justify-center min-h-16">
-                    <div className="absolute left-4 sm:left-6 lg:left-8">
-                        <SideNav user={user} />
-                    </div>
+        <div className="min-h-svh">
+            <MemberHeader />
 
-                    <div className="flex items-center justify-center -translaet-y-1">
-                        <div className="max-h-8 w-auto scale-50 origin-center">
-                            <Logo />
-                        </div>
-                    </div>
-                </div>
-            </header>
-
-            <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            {/* `.app-main`; on phones extra bottom room for the fixed tab bar. */}
+            <main className="mx-auto box-border flex max-w-app-container flex-col gap-space-32 px-app-gutter pt-10 pb-space-80 max-md:gap-space-28 max-md:pt-5 max-md:pb-33">
                 {children}
             </main>
         </div>

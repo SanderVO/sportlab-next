@@ -4,7 +4,7 @@ The /tv day overview for the gym TVs: today's classes as big rows you can read f
 
 **Consumer provides:** the date (`?date=YYYY-MM-DD`), and per class: start time, class name (e.g. "Conditioning - Aerobic Engine"), the session title ("Conditioning Groningen"), coach ("Lieuwe van der Bijl"), category ("Groepslessen"), status ("Open") and the link to `/tv/<id>`.
 
-- Frame: `.tv-screen.sl-dark`, 1920×1080, padding `tv-safe-y` / `tv-safe-x`. Top bar: `SPORTLAB` wordmark (32px) and a live clock (`tv-heading` size). The clock is an addition; the website doesn't show one.
+- Frame: `.tv-screen.sl-dark`, 1920×1080, padding `tv-safe-y` / `tv-safe-x`. Top bar: `SPORTLAB` wordmark (48px) and a live clock (`tv-heading` size). The clock is an addition; the website doesn't show one.
 - Date block: eyebrow "VANDAAG" in `sand`, date in `tv-title` ("MAANDAG 12 OKTOBER"), year and class count in `tv-body`. The day arrows ‹ › are 96px round `.tv-nav` buttons.
 - Rows: `.tv-class` on `charcoal`, `radius-tv`. Columns: time (`tv-time` 104px plus a short date), name (`tv-heading`) with meta in `tv-body`, a `.tv-status` pill, and "→". Rows are 40px apart (`tv-gap`).
 - **1–3 classes:** full-width rows as above.

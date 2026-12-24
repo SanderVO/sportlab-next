@@ -390,7 +390,7 @@ export function TVLessonDashboard({
     return (
         <main className="relative box-border flex h-[1080px] flex-col px-tv-safe-x py-tv-safe-y text-white">
             <header className="flex h-[72px] flex-none items-center justify-between">
-                <span className="font-label text-[32px] leading-none font-extrabold tracking-[0.25em] uppercase">
+                <span className="type-wordmark text-[48px] leading-none">
                     Sportlab
                 </span>
                 <span className="flex items-center gap-10">

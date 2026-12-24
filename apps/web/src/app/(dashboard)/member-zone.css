@@ -1,0 +1,51 @@
+/* Member zone (ledenomgeving): the generated One More Reason theme from
+   @sportlab/design-tokens, light or dark by the device's setting. Not shared with the public website,
+   which keeps sportlab-theme.css + globals.css (see the root AGENTS.md). */
+@import "tailwindcss";
+@import "@sportlab/design-tokens/theme.css";
+
+@layer base {
+    body {
+        margin: 0;
+        background: var(--surface-page);
+        color: var(--text-body);
+        font-family: var(--font-sans);
+    }
+}
+
+/* Login photo panel (Login component: .app-login-photo and its .shade).
+   The glow is the fallback when no photo is set. The shade keeps the wordmark, the eyebrow
+   (text-on-panel-muted) and the line above 4.5:1 on the current photo, from 360px to 1920px:
+   measure again when the photo changes. */
+@utility bg-login-glow {
+    background: radial-gradient(
+        120% 80% at 80% 15%,
+        var(--panel-glow) 0%,
+        var(--charcoal) 35%,
+        var(--panel-deep) 100%
+    );
+}
+
+@utility bg-login-shade {
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ink) 75%, transparent) 0%,
+        color-mix(in srgb, var(--ink) 50%, transparent) 18%,
+        transparent 42%,
+        color-mix(in srgb, var(--ink) 72%, transparent) 68%,
+        color-mix(in srgb, var(--ink) 92%, transparent) 100%
+    );
+}
+
+/* The one campaign line on the login (Login: Anton 72px, 44px on phones).
+   tokens.json has no 72/44 display style yet: see the note in the PR. */
+@utility type-login-line {
+    font-family: var(--font-display);
+    font-size: 72px;
+    line-height: 0.9;
+    font-weight: 400;
+    text-transform: uppercase;
+    @media (max-width: 767px) {
+        font-size: 44px;
+    }
+}

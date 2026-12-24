@@ -3402,6 +3402,11 @@ export const payload_mcp_api_keys = pgTable(
         coachNotes_find: boolean("coach_notes_find").default(false),
         coachNotes_create: boolean("coach_notes_create").default(false),
         coachNotes_update: boolean("coach_notes_update").default(false),
+        expiresAt: timestamp("expires_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
         updatedAt: timestamp("updated_at", {
             mode: "string",
             withTimezone: true,

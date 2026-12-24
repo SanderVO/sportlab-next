@@ -9,8 +9,8 @@ Pill buttons as on the existing Sportlab ads: the only place CTA orange appears.
 | `.sl-btn.sl-btn-cta` | any | THE action — one per piece. `cta` fill, `on-cta` (ink) label. |
 | `.sl-btn.sl-btn-ghost-dark` | dark | Secondary on dark: 1px `white` outline. |
 | `.sl-btn.sl-btn-sand` | dark | Secondary on dark, filled `sand`, `ink` label. |
-| `.sl-btn.sl-btn-ink` | light | Secondary on light, `ink` fill, `white` label. |
-| `.sl-btn.sl-btn-ghost-light` | light | Tertiary on light: 1px `ink` outline. |
+| `.sl-btn.sl-btn-ink` | light | Secondary, `surface-inverse` fill, `on-inverse` label: ink with white, in the dark theme sand with ink. |
+| `.sl-btn.sl-btn-ghost-light` | light | Tertiary: 1px `text-strong` outline and label, so it follows the theme. |
 | `.sl-link` | dark | Text link in `cta` with "→" ("Let’s talk goals →"). |
 
 - Size: 45px tall, `space-22` side padding, `radius-pill`, Poppins 600 14px (`button`), sentence case.

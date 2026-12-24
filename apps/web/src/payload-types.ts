@@ -1765,6 +1765,10 @@ export interface PayloadMcpApiKey {
      */
     update?: boolean | null;
   };
+  /**
+   * A year at most. The key also stops working when its user gets a new password or is deactivated.
+   */
+  expiresAt?: string | null;
   updatedAt: string;
   createdAt: string;
   enableAPIKey?: boolean | null;
@@ -2924,6 +2928,7 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         create?: T;
         update?: T;
       };
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
   enableAPIKey?: T;

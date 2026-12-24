@@ -118,9 +118,7 @@ export function TvTimer() {
     const [intervalSeconds, setIntervalSeconds] = useState(
         DEFAULT_INTERVAL_SECONDS,
     );
-    const [leadInSeconds, setLeadInSeconds] = useState(
-        DEFAULT_LEAD_IN_SECONDS,
-    );
+    const [leadInSeconds, setLeadInSeconds] = useState(DEFAULT_LEAD_IN_SECONDS);
     const [phase, setPhase] = useState<Phase>("setup");
     const [elapsed, setElapsed] = useState(0);
     const [roundsDone, setRoundsDone] = useState(0);
@@ -368,7 +366,7 @@ export function TvTimer() {
         >
             <div className="flex flex-col justify-between pb-space-32">
                 <header className="flex h-[72px] items-center justify-between">
-                    <span className="font-label text-[32px] leading-none font-extrabold tracking-[0.25em] uppercase">
+                    <span className="type-wordmark text-[48px] leading-none">
                         Sportlab
                     </span>
                     <span className="flex items-center gap-tv-gap">

@@ -18,7 +18,7 @@ Run workspace scripts from the root with `pnpm --filter <name> <script>` (`pnpm 
 | Surface | Theme | Notes |
 |---|---|---|
 | Public website (`apps/web`, `(frontend)`) and `/tv` | [sportlab-theme.css](<apps/web/src/app/(frontend)/sportlab-theme.css>) + legacy [globals.css](<apps/web/src/app/(frontend)/globals.css>) | Stays as it is for now. It moves to the generated theme block by block later. Don't migrate it as a side effect of other work. |
-| Web member zone (`apps/web`, `(dashboard)`) and the app (`apps/mobile`) | [packages/design-tokens](packages/design-tokens/README.md) (generated `theme.css` / `native.ts`) | **Light mode only** for now: the design system's member zone has no dark variant yet. The web member zone and the app look the same and follow the same component READMEs. |
+| Web member zone (`apps/web`, `(dashboard)`) and the app (`apps/mobile`) | [packages/design-tokens](packages/design-tokens/README.md) (generated `theme.css` / `native.ts`) | **Light and dark**, following the device's setting. Use the themed tokens (`surface-*`, `on-inverse`, `text-*`, `line`), never `ink`, `white` or `warm-white` on a ground that changes with the theme (see "Dark theme" in the design system README). The web member zone and the app look the same and follow the same component READMEs. |
 
 ## Source of truth
 
@@ -32,13 +32,14 @@ Run workspace scripts from the root with `pnpm --filter <name> <script>` (`pnpm 
 
 ## Styling rules for AI-generated UI changes
 
-1. **Use the tokens.** Never hard-code hex values, font sizes or spacing that exist as tokens. Colour utilities (`bg-ink`, `text-cta`, `bg-surface-card`, `text-text-on-panel-muted`, `border-line-tv`, `bg-orange-300`), spacing (`p-space-24`, `gap-tv-gap`), radii (`rounded-card`, `rounded-tv`, `rounded-pill`), fonts (`font-display`, `font-sans`, `font-label`) and type styles (`type-tv-body`, `type-display-l`, `type-eyebrow`) live in the theme for the surface you are working on (see "Two styling tracks"). If something is missing, propose adding it to the design system instead of inventing a value.
+1. **Use the tokens.** Never hard-code hex values, font sizes or spacing that exist as tokens. Colour utilities (`bg-ink`, `text-cta`, `bg-surface-card`, `text-text-on-panel-muted`, `border-line-tv`, `bg-orange-300`), spacing (`p-space-24`, `gap-tv-gap`), radii (`rounded-card`, `rounded-tv`, `rounded-pill`), fonts (`font-display`, `font-sans`, `font-label`, `font-wordmark`) and type styles (`type-tv-body`, `type-display-l`, `type-eyebrow`) live in the theme for the surface you are working on (see "Two styling tracks"). If something is missing, propose adding it to the design system instead of inventing a value.
 2. **Start from the design system's component.** Recreate it in React (or React Native) with Tailwind utilities and the tokens, following its README (and its `preview.html` when you can open the artifact). The `sl-*` / `tv-*` / `app-*` / `web-*` classes the READMEs mention are not in this repo: map them to the tokens instead of using the class names.
 3. **Orange rule.** `cta` (#e8842b) is only for buttons and links, with `on-cta` (ink) text, never white. The one exception is `/tv`, which uses the orange family (`orange-200/300/700` and the ember glows) for details and keeps solid `cta` for the single action and the main block.
 4. **Fonts.**
    - Anton (`font-display`) is for display text and is always uppercase.
    - Poppins (`font-sans`) is for body text, warm headings and buttons.
-   - Archivo (`font-label`) is for the wordmark (`SPORTLAB`, 800, 0.25em tracking) and spaced-caps labels.
+   - Archivo (`font-label`) is for spaced-caps labels and section titles.
+   - Bebas Neue (`font-wordmark`, `type-wordmark`) is only for the wordmark (`SPORTLAB`, 400, 0.13em tracking), matched to the logo image.
    - Never mix the roles.
 5. **Contrast.** Every text/background pair must meet WCAG AA. Use `text-*` tokens on light grounds and `text-on-panel-*` tokens on dark.
 6. **Focus.** Use the `focus-ring` outline: 2px on the web, 6px with a 6px offset on TV (`.tv-focusable`). In the app, rely on the platform focus and set accessibility roles and labels.

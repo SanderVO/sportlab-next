@@ -20,6 +20,7 @@ import * as migration_20261108_195432_add_coach_environment from './20261108_195
 import * as migration_20261108_201509_add_event_timeline from './20261108_201509_add_event_timeline';
 import * as migration_20261108_210727_mcp_create_permissions from './20261108_210727_mcp_create_permissions';
 import * as migration_20261123_202129_rename_long_fk_constraints from './20261123_202129_rename_long_fk_constraints';
+import * as migration_20261223_145112_add_mcp_key_expiry from './20261223_145112_add_mcp_key_expiry';
 
 export const migrations = [
   {
@@ -130,6 +131,11 @@ export const migrations = [
   {
     up: migration_20261123_202129_rename_long_fk_constraints.up,
     down: migration_20261123_202129_rename_long_fk_constraints.down,
-    name: '20261123_202129_rename_long_fk_constraints'
+    name: '20261123_202129_rename_long_fk_constraints',
+  },
+  {
+    up: migration_20261223_145112_add_mcp_key_expiry.up,
+    down: migration_20261223_145112_add_mcp_key_expiry.down,
+    name: '20261223_145112_add_mcp_key_expiry'
   },
 ];

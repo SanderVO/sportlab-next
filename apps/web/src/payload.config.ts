@@ -34,6 +34,8 @@ import { SubscriptionPlanPrices } from "./collections/SubscriptionPlanPrices";
 import { SubscriptionPlans } from "./collections/SubscriptionPlans";
 import { Subscriptions } from "./collections/Subscriptions";
 import { Users } from "./collections/Users";
+import { hideLockedAccount } from "./collections/Users/hooks/uniformLoginFailure";
+import { backgroundResetEmails } from "./emails/backgroundResetEmails";
 import { Footer } from "./components/Footer/config";
 import { Header } from "./components/Header/config";
 import { Organization } from "./components/Organization/config";
@@ -128,11 +130,13 @@ const emailFromName = process.env.EMAIL_FROM_NAME;
 
 const emailAdapter =
     resendApiKey && emailFromAddress && emailFromName
-        ? resendAdapter({
-              apiKey: resendApiKey,
-              defaultFromAddress: emailFromAddress,
-              defaultFromName: emailFromName,
-          })
+        ? backgroundResetEmails(
+              resendAdapter({
+                  apiKey: resendApiKey,
+                  defaultFromAddress: emailFromAddress,
+                  defaultFromName: emailFromName,
+              }),
+          )
         : undefined;
 
 const coachAccessibleCollections = new Set([
@@ -248,6 +252,9 @@ export default buildConfig({
         withCoachGlobalVisibility(Organization),
         TvAccess,
     ],
+    hooks: {
+        afterError: [hideLockedAccount],
+    },
     cors: allowedOrigins,
     csrf: allowedOrigins,
     editor: lexicalEditor(),
@@ -260,6 +267,9 @@ export default buildConfig({
         allowIDOnCreate: true,
         pool: {
             connectionString: process.env.DATABASE_URL,
+            // By default a request waits forever for a free connection. Failing instead gives the
+            // connections it holds back, so a burst of requests can't lock up the site for good.
+            connectionTimeoutMillis: 10_000,
         },
         migrationDir: path.resolve(dirname, "migrations-postgres"),
         prodMigrations: migrations,

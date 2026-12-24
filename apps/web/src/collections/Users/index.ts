@@ -16,8 +16,31 @@ import {
     type Where,
 } from "payload";
 import { User } from "../../payload-types";
+import {
+    endSessionsOnDeactivation,
+    hideInactiveSessions,
+    refuseInactiveLogin,
+} from "./hooks/blockInactiveUsers";
 import { deleteUserRecords } from "./hooks/deleteUserRecords";
+import {
+    disableKeysOnDeactivation,
+    disableKeysOnNewPassword,
+    notePasswordChange,
+} from "./hooks/disableMcpKeys";
+import {
+    forgetSuccessfulLogin,
+    limitAuthAttempts,
+} from "./hooks/limitAuthAttempts";
+import { releaseResetConnection } from "./hooks/releaseResetConnection";
+import { requireCurrentPassword } from "./hooks/requireCurrentPassword";
+import { requirePasswordLength } from "./hooks/requirePasswordLength";
 import { revalidateUser } from "./hooks/revalidateUser";
+import {
+    hideExpiredStaffSessions,
+    MEMBER_SESSION_SECONDS,
+    shortStaffSessions,
+} from "./hooks/shortStaffSessions";
+import { uniformLoginFailure } from "./hooks/uniformLoginFailure";
 import { RolesEnum } from "./roles";
 
 export { RolesEnum };
@@ -55,7 +78,7 @@ const updateUsers: Access = async ({ req }) => {
 
     if (!user?.id) return false;
 
-    if (await userHasAdminAccess({ payload: req.payload, user })) {
+    if (await userHasAdminAccess({ payload: req.payload, req, user })) {
         return true;
     }
 
@@ -107,6 +130,15 @@ const readEmail: FieldAccess = ({ req, id }) => {
 export const Users: CollectionConfig = {
     slug: "users",
     auth: {
+        // 30 days, so members can choose "Ingelogd blijven" in the member zone. Without it the
+        // member-zone login sets a session cookie instead (see src/actions/MemberAuthActions.ts).
+        // The shortStaffSessions hook limits admins to 2 hours, and coaches and editors to 12.
+        tokenExpiration: MEMBER_SESSION_SECONDS,
+        // Payload's default is not Secure. Development runs on plain http.
+        cookies: {
+            sameSite: "Lax",
+            secure: process.env.NODE_ENV === "production",
+        },
         forgotPassword: {
             generateEmailSubject: (args) =>
                 resetPasswordSubject(languageOf(args?.user)),
@@ -130,9 +162,48 @@ export const Users: CollectionConfig = {
             description: true,
         },
     },
+    // Whoever calls this first on an empty database becomes an admin. In production that's only
+    // allowed while ALLOW_FIRST_USER_REGISTRATION is set; this replaces Payload's own endpoint.
+    endpoints:
+        process.env.NODE_ENV !== "production" ||
+        process.env.ALLOW_FIRST_USER_REGISTRATION === "true"
+            ? []
+            : [
+                  {
+                      path: "/first-register",
+                      method: "post",
+                      handler: () =>
+                          Response.json(
+                              {
+                                  errors: [
+                                      {
+                                          message:
+                                              "Set ALLOW_FIRST_USER_REGISTRATION=true to create the first user.",
+                                      },
+                                  ],
+                              },
+                              { status: 403 },
+                          ),
+                  },
+              ],
     timestamps: true,
     hooks: {
-        afterChange: [revalidateUser],
+        beforeOperation: [
+            limitAuthAttempts,
+            releaseResetConnection,
+            uniformLoginFailure,
+            requirePasswordLength,
+            requireCurrentPassword,
+            notePasswordChange,
+        ],
+        beforeLogin: [refuseInactiveLogin],
+        afterRead: [hideInactiveSessions, hideExpiredStaffSessions],
+        afterChange: [disableKeysOnDeactivation, revalidateUser],
+        afterOperation: [
+            shortStaffSessions,
+            forgetSuccessfulLogin,
+            disableKeysOnNewPassword,
+        ],
         beforeDelete: [
             deleteUserRecords("credit-adjustments"),
             deleteUserRecords("subscriptions"),
@@ -181,6 +252,7 @@ export const Users: CollectionConfig = {
             },
         ],
         beforeChange: [
+            endSessionsOnDeactivation,
             ({ data }) => {
                 if (data?.roles !== undefined) {
                     data.isCoach = Array.isArray(data.roles)
@@ -233,6 +305,8 @@ export const Users: CollectionConfig = {
         },
         create: isAdmin,
         delete: isAdmin,
+        // Payload's default lets every member lift the login lock of any account.
+        unlock: isAdmin,
         read: readUsers,
         update: updateUsers,
     },

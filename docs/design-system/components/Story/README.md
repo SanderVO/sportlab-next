@@ -4,7 +4,7 @@ Instagram Story template (9:16) in three treatments: hero/instap, manifesto open
 
 **Consumer provides:** a gym photo or a dark placeholder, the haakje, one supporting sentence, and the CTA label.
 
-- Structure: `.sl-social.sl-story` + a ground class. `SPORTLAB` wordmark (15px) top-left; content bottom-aligned; one orange CTA pill at most.
+- Structure: `.sl-social.sl-story` + a ground class. `SPORTLAB` wordmark (22px) top-left; content bottom-aligned; one orange CTA pill at most.
 - **Hero · instap** (`.sl-dark`): Tag "ONE MORE REASON" → Anton kapstok + haakje → Poppins sentence → CTA.
 - **Manifesto · opener** (`.sl-dark-steel`): Poppins 700 warm heading + three short "Tot…" lines, "SWIPE VERDER →" in Anton. No CTA.
 - **Campagnezin** (`ink`): the campaign line, second half in `sand`, footer "ONE MORE REASON · 2026".
