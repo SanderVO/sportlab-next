@@ -178,7 +178,14 @@ The logged-in environment for members: login, Overzicht (home), Lessen, Events, 
   - **The `.sl-dark` panel** gets a 1px `line-panel` edge in dark, so it doesn't melt into the page.
   - **In previews:** `data-theme="dark"` on `.app`. The screens show both themes.
 - **Performance (app, 60fps):** flat surfaces only: no shadows, blur or animated gradients. Ship the dark panel's radial glow as one pre-rendered image (or a single static `react-native-svg` gradient). Lists use FlashList; the event row is a horizontal FlashList with snapping. The weight line is a plain SVG polyline. Photos are sized to their frame (no full-resolution images in lists).
-- **Screens:** Login, MemberHome (web), MemberHomeNew (web, new member), MemberHomeApp (both, phone), MemberLessons (web), MemberLessonsApp (both, phone). **Parts:** MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb. Field names follow the Payload data schema (`data-schema.md`).
+- **Pages without a screen of their own** are put together from the parts, in this order:
+  - *Lesson detail:* DetailHead · WorkoutLog.
+  - *Events:* ProgramCards (active first, then upcoming) · EventCards. *Event and program detail:* DetailHead.
+  - *Voortgang:* ProgressStats · Measurements · the full logbook (the ProgressStats rows, 20 at a time).
+  - *Ik:* SubscriptionCard · CreditHistory · AccountSettings.
+- **Who books what:** members book group lessons, semi-personal training and open gym themselves while the lesson is open and hasn't started. Personal training is planned by a coach, who enrolls the member. Members can cancel until the start (CancelBooking).
+- **Gevolgd** means: the lesson is over and went ahead, and the member had a spot and wasn't marked as *niet gekomen*. It is worked out, not stored.
+- **Screens:** Login, MemberHome (web), MemberHomeNew (web, new member), MemberHomeApp (both, phone), MemberLessons (web), MemberLessonsApp (both, phone). **Parts:** MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb, DetailHead, CancelBooking, WorkoutLog, Measurements, SubscriptionCard, CreditHistory, AccountSettings. Field names follow the Payload data schema (`data-schema.md`).
 
 ## Coachomgeving (coaches: app)
 
@@ -208,7 +215,7 @@ Pure CSS in `components/bundle.css` (class prefixes `sl-`, `tv-`, `web-`, `app-`
 - **Website · evenementen:** EventTimeline (see above).
 - **Website · homepage:** Homepage, HomepageProof, SiteChrome (see above).
 - **Email:** transactional emails for Resend (see above).
-- **Ledenomgeving (web + app):** Login, MemberHome, MemberHomeNew, MemberHomeApp, MemberLessons, MemberLessonsApp; MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb (see above).
+- **Ledenomgeving (web + app):** Login, MemberHome, MemberHomeNew, MemberHomeApp, MemberLessons, MemberLessonsApp; MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb, DetailHead, CancelBooking, WorkoutLog, Measurements, SubscriptionCard, CreditHistory, AccountSettings (see above).
 - **Coachomgeving (app):** CoachHome, CoachLesson, CoachMembers, CoachMember; AttendanceList, CancelLessonSheet, CoachNotes (see above).
 - **Social templates:** Story 9:16, CarouselSlide 4:5, FeedPost 1:1 / 4:5. Every one has the wordmark top-left, white type, at most one orange CTA.
 
