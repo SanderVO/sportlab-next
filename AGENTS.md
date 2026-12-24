@@ -14,6 +14,21 @@ A pnpm workspace with Turborepo. Each project has its own `README.md`, and `AGEN
 
 Run workspace scripts from the root with `pnpm --filter <name> <script>` (`pnpm web <script>` for `apps/web`).
 
+## TypeScript style
+
+New and changed code follows the [Google TypeScript Style Guide](https://ts.dev/style/). Where it conflicts with this file, oxlint, oxfmt or a framework (Next.js, Payload, React), those win. oxlint enforces what a tool can check (`.oxlintrc.json`); these rules need your judgement:
+
+- `UpperCamelCase` for types, interfaces, enums and React components. `lowerCamelCase` for variables, parameters, functions and properties. `CONSTANT_CASE` only for module-level constants and enum values.
+- Treat acronyms as words: `loadHttpUrl`, not `loadHTTPURL`. Names a platform or library defines stay as they are.
+- No `_` prefix or suffix, and no `I` prefix on interfaces.
+- Use descriptive names that a new reader understands. No unclear abbreviations.
+- Use named exports, except where Next.js, Payload or a config file needs a default export.
+- Avoid non-null assertions (`!`): check the value instead. If one is really needed, say why in a comment.
+- Never edit generated files (migrations, `payload-types.ts`, `importMap.js`) to match the style.
+- Apply this to code you add or change. Don't rename or restyle existing code as a side effect.
+
+Before finishing, run `pnpm lint` and `pnpm format:check` from the root. Both must pass, and your change must not add lint warnings. Don't disable a rule to get there without saying so.
+
 ## Two styling tracks
 
 | Surface | Theme | Notes |

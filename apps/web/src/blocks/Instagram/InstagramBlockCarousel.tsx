@@ -2,7 +2,7 @@
 
 import { Media } from "@/components/Media";
 import type { InstagramBlock as InstagramBlockProps } from "@/payload-types";
-import { EmblaViewportRefType } from "embla-carousel-react";
+import type { EmblaViewportRefType } from "embla-carousel-react";
 import Link from "next/link";
 import React from "react";
 

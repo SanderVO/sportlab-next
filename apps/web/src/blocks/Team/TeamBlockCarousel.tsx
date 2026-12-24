@@ -32,7 +32,7 @@ export const TeamBlockCarousel: React.FC<Props> = ({
     });
 
     const [showInfo, setShowInfo] = useState<{ [key: number]: boolean }>({});
-    const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
 
     const hideInfo = () => setShowInfo({});
 

@@ -1,5 +1,5 @@
 import type { Lesson, LessonTemplate } from "@/payload-types";
-import { BasePayload } from "payload";
+import type { BasePayload } from "payload";
 
 const DAY_MAP: Record<string, number> = {
     sunday: 0,

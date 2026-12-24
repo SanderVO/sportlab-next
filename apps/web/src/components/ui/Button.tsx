@@ -1,4 +1,5 @@
-import { Size, uiVariants, Variant } from "@/lib/ui/variants";
+import type { Size, Variant } from "@/lib/ui/variants";
+import { uiVariants } from "@/lib/ui/variants";
 import { cn } from "@/utilities/ui";
 import Link from "next/link";
 

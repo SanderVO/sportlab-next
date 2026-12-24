@@ -1,5 +1,5 @@
 import { resolveLessonImage } from "@/utilities/resolveLessonImage";
-import {
+import type {
     CollectionBeforeChangeHook,
     CollectionBeforeValidateHook,
 } from "payload";

@@ -1,4 +1,4 @@
-import { CollectionSlug, PayloadRequest } from "payload";
+import type { CollectionSlug, PayloadRequest } from "payload";
 
 const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
     posts: "/blog",

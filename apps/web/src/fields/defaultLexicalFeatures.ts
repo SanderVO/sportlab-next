@@ -1,3 +1,4 @@
+import type { LinkFields } from "@payloadcms/richtext-lexical";
 import {
     BoldFeature,
     defaultEditorFeatures,
@@ -7,11 +8,10 @@ import {
     InlineToolbarFeature,
     ItalicFeature,
     LinkFeature,
-    LinkFields,
     ParagraphFeature,
     UnderlineFeature,
 } from "@payloadcms/richtext-lexical";
-import { TextFieldSingleValidation } from "payload";
+import type { TextFieldSingleValidation } from "payload";
 import { textState } from "../utilities/textState";
 import {
     alignmentField,

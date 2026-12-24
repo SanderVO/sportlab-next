@@ -54,6 +54,8 @@ Useful commands from the repo root:
 
 [Oxc](https://oxc.rs) handles all three: `oxlint` lints and type-checks (`typeCheck` is on in `.oxlintrc.json`), `oxfmt` formats. Both configs live at the repo root and cover every workspace. They are also registered as Turborepo root tasks, so `pnpm exec turbo run lint format:check` runs both in parallel and caches the result.
 
+The code style follows the [Google TypeScript Style Guide](https://ts.dev/style/), with the exceptions in [AGENTS.md](AGENTS.md#typescript-style). `.github/workflows/lint.yml` runs `pnpm lint` and `pnpm format:check` on every pull request.
+
 ## Deployment
 
 GitHub Actions builds `apps/web/Dockerfile` with the **repo root as the build context**, pushes it to GHCR and triggers Coolify. It only runs when something that ends up in the web image changes, so changes to `apps/mobile` or `docs` don't deploy.

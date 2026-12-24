@@ -2,7 +2,8 @@ import { userHasAdminAccess } from "@/access/admin";
 import { generateLessons } from "@/utilities/generateLessons";
 import config from "@payload-config";
 import { timingSafeEqual } from "node:crypto";
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import type { PayloadRequest } from "payload";
 import { getPayload } from "payload";
 

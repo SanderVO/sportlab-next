@@ -1,5 +1,5 @@
-import { Size, Variant } from "@/lib/ui/variants";
-import { Page, Post, User } from "@/payload-types";
+import type { Size, Variant } from "@/lib/ui/variants";
+import type { Page, Post, User } from "@/payload-types";
 import { Button } from "./Button";
 
 const labelColorClasses: Record<string, string> = {

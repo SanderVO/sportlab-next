@@ -1,7 +1,7 @@
 import type { SelectField } from "payload";
 
 export const variantField = (
-    variants: { label: string; value: string }[],
+    variants: Array<{ label: string; value: string }>,
 ): SelectField => ({
     label: { en: "Variant", nl: "Variant" },
     name: "variant",
@@ -11,7 +11,7 @@ export const variantField = (
 });
 
 export const sizeField = (
-    sizes: { label: string; value: string }[],
+    sizes: Array<{ label: string; value: string }>,
 ): SelectField => ({
     label: { en: "Size", nl: "Grootte" },
     name: "size",
@@ -21,7 +21,7 @@ export const sizeField = (
 });
 
 export const buttonSpacingField = (
-    spacingOptions: { label: string; value: string }[],
+    spacingOptions: Array<{ label: string; value: string }>,
 ): SelectField => ({
     label: { en: "Button spacing", nl: "Knop marge" },
     name: "buttonSpacing",

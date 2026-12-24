@@ -1,5 +1,5 @@
 import RichText from "@/components/RichText";
-import { DefaultTypedEditorState } from "@payloadcms/richtext-lexical";
+import type { DefaultTypedEditorState } from "@payloadcms/richtext-lexical";
 import React from "react";
 import { Width } from "../Width";
 
