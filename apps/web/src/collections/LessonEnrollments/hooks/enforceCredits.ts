@@ -1,5 +1,6 @@
 import { rolesOf } from "@/access/rolesOf";
 import { RolesEnum } from "@/collections/Users/roles";
+import { creditRefusal, type CreditRefusal } from "@/utilities/bookingRules";
 import { creditTypeForLessonType } from "@/utilities/creditPeriod";
 import {
     creditPeriodLabel,
@@ -17,18 +18,12 @@ import { APIError, type CollectionBeforeChangeHook } from "payload";
 import { isOccupyingStatus, toId } from "../waitlist";
 
 /** The reason a booking is refused, in the words (and language) the member sees. */
-const refusalMessage = (balance: CreditBalance, language: Language): string => {
-    if (balance.access === "none") {
-        return message(language, "notInSubscription");
-    }
-
-    if (balance.access === "inactive") {
-        return message(language, "subscriptionInactive");
-    }
-
-    if (balance.planCredits === 0 && balance.adjustments <= 0) {
-        return message(language, "notInSubscription");
-    }
+const refusalMessage = (
+    refusal: CreditRefusal,
+    balance: CreditBalance,
+    language: Language,
+): string => {
+    if (refusal !== "noCredits") return message(language, refusal);
 
     return message(
         language,
@@ -112,9 +107,11 @@ export const enforceCredits: CollectionBeforeChangeHook = async ({
         excludeEnrollmentId: toId(originalDoc?.id),
     });
 
-    if (balance.left < 1) {
+    const refusal = creditRefusal(balance);
+
+    if (refusal) {
         throw new APIError(
-            refusalMessage(balance, languageOf(req.user, req.headers)),
+            refusalMessage(refusal, balance, languageOf(req.user, req.headers)),
             400,
             undefined,
             true,

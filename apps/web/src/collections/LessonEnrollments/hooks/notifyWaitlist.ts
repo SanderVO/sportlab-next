@@ -3,6 +3,7 @@ import {
     waitlistSpotAvailableEmail,
     waitlistSpotAvailableSubject,
 } from "@/emails/waitlistSpotAvailable";
+import { lessonRefusal } from "@/utilities/bookingRules";
 import { getLessonCreditBalance } from "@/utilities/credits";
 import { languageOf } from "@/utilities/messages";
 import { getServerSideURL } from "@/utilities/getURL";
@@ -38,6 +39,24 @@ export const notifyWaitlist = async (
 
     if (freeSpots <= 0) return;
 
+    const lesson = await payload.findByID({
+        collection: "lessons",
+        id: lessonId,
+        depth: 0,
+        select: {
+            title: true,
+            startDate: true,
+            endDate: true,
+            type: true,
+            status: true,
+        },
+        overrideAccess: true,
+        req,
+    });
+
+    // Don't offer a spot the member couldn't take: the lesson is closed, cancelled or has started.
+    if (lessonRefusal(lesson)) return;
+
     const { docs: waiting } = await payload.find({
         collection: "lesson-enrollments",
         where: {
@@ -55,15 +74,6 @@ export const notifyWaitlist = async (
     });
 
     if (waiting.length === 0) return;
-
-    const lesson = await payload.findByID({
-        collection: "lessons",
-        id: lessonId,
-        depth: 0,
-        select: { title: true, startDate: true, type: true },
-        overrideAccess: true,
-        req,
-    });
 
     let offered = 0;
 
