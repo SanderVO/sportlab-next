@@ -1,5 +1,6 @@
 "use client";
 
+import type { Messages } from "@sportlab/i18n";
 import {
     CalendarDays,
     Flag,
@@ -9,20 +10,21 @@ import {
     type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/utilities/ui";
 import { buttonClasses, focusRing } from "./styles";
 
-type NavItem = { href: string; label: string; icon: LucideIcon };
+type NavItem = { href: string; label: keyof Messages["nav"]; icon: LucideIcon };
 
 /** MemberNav: five items, in this order, the same on web and in the app. */
 export const MEMBER_NAV: NavItem[] = [
-    { href: "/dashboard", label: "Overzicht", icon: House },
-    { href: "/dashboard/lessen", label: "Lessen", icon: CalendarDays },
-    { href: "/dashboard/events", label: "Events", icon: Flag },
-    { href: "/dashboard/voortgang", label: "Voortgang", icon: TrendingUp },
-    { href: "/dashboard/ik", label: "Ik", icon: UserRound },
+    { href: "/dashboard", label: "home", icon: House },
+    { href: "/dashboard/lessen", label: "lessons", icon: CalendarDays },
+    { href: "/dashboard/events", label: "events", icon: Flag },
+    { href: "/dashboard/voortgang", label: "progress", icon: TrendingUp },
+    { href: "/dashboard/ik", label: "me", icon: UserRound },
 ];
 
 const isCurrent = (pathname: string, href: string) =>
@@ -35,6 +37,7 @@ const isCurrent = (pathname: string, href: string) =>
  * and the five items move to a fixed bottom bar, so web and app match.
  */
 export function MemberHeader() {
+    const t = useTranslations();
     const pathname = usePathname();
     // One orange action per screen: on Lessen booking happens in the cards, so the header button is ink.
     const bookVariant = isCurrent(pathname, "/dashboard/lessen")
@@ -56,7 +59,7 @@ export function MemberHeader() {
                     </Link>
 
                     <nav
-                        aria-label="Ledenomgeving"
+                        aria-label={t("common.memberZone")}
                         className="flex flex-auto flex-wrap gap-1 max-md:hidden"
                     >
                         {MEMBER_NAV.map(({ href, label, icon: Icon }) => {
@@ -80,7 +83,7 @@ export function MemberHeader() {
                                         strokeWidth={1.75}
                                         aria-hidden
                                     />
-                                    {label}
+                                    {t(`nav.${label}`)}
                                 </Link>
                             );
                         })}
@@ -90,7 +93,7 @@ export function MemberHeader() {
                         href="/dashboard/lessen"
                         className={buttonClasses(bookVariant, "max-md:hidden")}
                     >
-                        Les boeken
+                        {t("nav.bookLesson")}
                     </Link>
                 </div>
             </header>
@@ -102,9 +105,11 @@ export function MemberHeader() {
 
 /** Website below 768px: fixed bottom bar with the same five items (`.app-tabbar.web`). */
 function MemberTabBar({ pathname }: { pathname: string }) {
+    const t = useTranslations();
+
     return (
         <nav
-            aria-label="Ledenomgeving"
+            aria-label={t("common.memberZone")}
             className="fixed inset-x-0 bottom-0 z-10 hidden border-t border-line bg-surface-raised/96 px-space-8 pt-0.5 pb-[calc(8px+env(safe-area-inset-bottom))] max-md:flex"
         >
             {MEMBER_NAV.map(({ href, label, icon: Icon }) => {
@@ -122,7 +127,7 @@ function MemberTabBar({ pathname }: { pathname: string }) {
                         )}
                     >
                         <Icon size={24} strokeWidth={1.75} aria-hidden />
-                        {label}
+                        {t(`nav.${label}`)}
                     </Link>
                 );
             })}

@@ -1,0 +1,10 @@
+{
+    "name": "@sportlab/i18n",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "description": "Dutch and English interface texts of the member zone and the app, and the language settings they share.",
+    "exports": {
+        ".": "./src/index.ts"
+    }
+}

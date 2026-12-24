@@ -1,10 +1,8 @@
 import { getClientSideURL } from "@/utilities/getURL";
 
-export const GENERIC_ERROR = "Er ging iets mis. Probeer het opnieuw.";
-
 type AuthResult = { ok: true } | { ok: false; status: number };
 
-/** POSTs to a Payload auth endpoint on the users collection. Payload's messages are English, so callers map the status to Dutch copy. */
+/** POSTs to a Payload auth endpoint on the users collection. Payload's messages follow the browser's language, so callers map the status to their own text. */
 export async function postAuth(
     endpoint: "login" | "logout" | "forgot-password" | "reset-password",
     body?: Record<string, unknown>,

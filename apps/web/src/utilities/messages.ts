@@ -7,20 +7,22 @@
  * - Everything members get (booking refusals, the member actions, emails) uses the language saved
  *   on the user. It is always set, Dutch by default. Someone without an account gets Dutch.
  * - Staff (admins, editors, coaches) work in Payload, so the messages they trigger there follow
- *   Payload's language.
+ *   Payload's language. In the member zone they are members too: its actions leave out the request
+ *   headers, so they get the language saved on their account.
  */
 
 import { rolesOf } from "@/access/rolesOf";
 import { RolesEnum } from "@/collections/Users/roles";
+import {
+    DEFAULT_LANGUAGE,
+    isLanguage,
+    LOCALES,
+    messages,
+    TIME_ZONE,
+    type Language,
+} from "@sportlab/i18n";
 
-export type Language = "nl" | "en";
-
-export const LANGUAGES: readonly Language[] = ["nl", "en"];
-
-export const DEFAULT_LANGUAGE: Language = "nl";
-
-const isLanguage = (value: unknown): value is Language =>
-    LANGUAGES.some((language) => language === value);
+export type { Language };
 
 /** The language of the request: the Payload language cookie, else the browser's preferred language. */
 export const requestLanguage = (
@@ -76,83 +78,8 @@ export const languageOf = (
 export const adminLanguage = (headers?: Headers | null): Language =>
     requestLanguage(headers) ?? DEFAULT_LANGUAGE;
 
-const catalog = {
-    genericError: {
-        nl: "Er ging iets mis. Probeer het opnieuw.",
-        en: "Something went wrong. Please try again.",
-    },
-    notSignedIn: {
-        nl: "Je bent niet ingelogd.",
-        en: "You're not signed in.",
-    },
-    lessonNotFound: {
-        nl: "Deze les bestaat niet.",
-        en: "This lesson doesn't exist.",
-    },
-    lessonOver: {
-        nl: "Deze les is al afgelopen.",
-        en: "This lesson has already ended.",
-    },
-    spotsAvailable: {
-        nl: "Er zijn nog plekken beschikbaar in deze les.",
-        en: "There are still spots available in this lesson.",
-    },
-    alreadyOnWaitlist: {
-        nl: "Je staat al op de wachtlijst.",
-        en: "You're already on the waitlist.",
-    },
-    alreadyEnrolled: {
-        nl: "Je bent al ingeschreven voor deze les.",
-        en: "You're already enrolled in this lesson.",
-    },
-    noSpotYet: {
-        nl: "Er is nog geen plek voor je vrijgekomen.",
-        en: "No spot has opened up for you yet.",
-    },
-    cannotJoinWaitlist: {
-        nl: "Je kunt deze inschrijving niet meer op de wachtlijst zetten.",
-        en: "You can't move this booking to the waitlist anymore.",
-    },
-    lessonFull: {
-        nl: "Deze les is vol. Je kunt je op de wachtlijst zetten.",
-        en: "This lesson is full. You can join the waitlist.",
-    },
-    notInSubscription: {
-        nl: "Dit zit niet in je abonnement.",
-        en: "This isn't included in your subscription.",
-    },
-    subscriptionInactive: {
-        nl: "Je abonnement is niet actief.",
-        en: "Your subscription isn't active.",
-    },
-    noGroupCredits: {
-        nl: "Je hebt geen groepscredits meer voor {period}.",
-        en: "You have no group credits left for {period}.",
-    },
-    noPtCredits: {
-        nl: "Je hebt geen PT-credits meer voor {period}.",
-        en: "You have no PT credits left for {period}.",
-    },
-    tooManyAttempts: {
-        nl: "Te veel pogingen. Probeer het over een kwartier opnieuw.",
-        en: "Too many attempts. Try again in fifteen minutes.",
-    },
-    passwordTooShort: {
-        nl: "Kies een wachtwoord van minimaal {min} tekens.",
-        en: "Choose a password of at least {min} characters.",
-    },
-    currentPassword: {
-        nl: "Huidig wachtwoord",
-        en: "Current password",
-    },
-    currentPasswordRequired: {
-        nl: "Vul je huidige wachtwoord in.",
-        en: "Enter your current password.",
-    },
-    currentPasswordWrong: {
-        nl: "Dit is niet je huidige wachtwoord.",
-        en: "This isn't your current password.",
-    },
+/** Messages only the website's forms and the CMS use. What members and the app see is in @sportlab/i18n. */
+const websiteCatalog = {
     turnstileUnavailable: {
         nl: "Formulier tijdelijk niet beschikbaar.",
         en: "The form is temporarily unavailable.",
@@ -187,16 +114,28 @@ const catalog = {
     },
 } as const satisfies Record<string, Record<Language, string>>;
 
-export type MessageKey = keyof typeof catalog;
+const serverMessages = (language: Language) => ({
+    genericError: messages[language].common.genericError,
+    ...messages[language].server,
+});
+
+const isWebsiteKey = (key: MessageKey): key is keyof typeof websiteCatalog =>
+    key in websiteCatalog;
+
+export type MessageKey =
+    | keyof ReturnType<typeof serverMessages>
+    | keyof typeof websiteCatalog;
 
 export const message = (
     language: Language,
     key: MessageKey,
     vars?: Record<string, string>,
 ): string =>
-    Object.entries(vars ?? {}).reduce(
+    Object.entries(vars ?? {}).reduce<string>(
         (text, [name, value]) => text.replaceAll(`{${name}}`, value),
-        catalog[key][language] as string,
+        isWebsiteKey(key)
+            ? websiteCatalog[key][language]
+            : serverMessages(language)[key],
     );
 
 /** The month or week a credit refusal is about: "november" / "de week van 9 november". */
@@ -205,10 +144,9 @@ export const creditPeriodLabel = (
     creditType: "group" | "pt",
     periodStart: Date,
 ): string => {
-    const locale = language === "nl" ? "nl-NL" : "en-GB";
     const format = (options: Intl.DateTimeFormatOptions) =>
-        new Intl.DateTimeFormat(locale, {
-            timeZone: "Europe/Amsterdam",
+        new Intl.DateTimeFormat(LOCALES[language], {
+            timeZone: TIME_ZONE,
             ...options,
         }).format(periodStart);
 

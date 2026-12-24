@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -8,6 +9,7 @@ import { FormError } from "@/components/MemberZone/Fields";
 import { buttonClasses } from "@/components/MemberZone/styles";
 
 export function LogoutButton() {
+    const t = useTranslations("me");
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [failed, setFailed] = useState(false);
@@ -37,13 +39,9 @@ export function LogoutButton() {
                 disabled={loading}
                 className={buttonClasses("ghost-light")}
             >
-                {loading ? "Bezig met uitloggen…" : "Uitloggen"}
+                {loading ? t("loggingOut") : t("logout")}
             </button>
-            {failed && (
-                <FormError>
-                    Uitloggen lukte niet. Probeer het opnieuw.
-                </FormError>
-            )}
+            {failed && <FormError>{t("logoutFailed")}</FormError>}
         </div>
     );
 }

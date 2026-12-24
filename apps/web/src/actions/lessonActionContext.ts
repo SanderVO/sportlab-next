@@ -5,13 +5,16 @@ import { APIError, getPayload } from "payload";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
-/** The Payload instance, the signed-in user and the language to answer them in. */
+/**
+ * The Payload instance, the signed-in user and the language to answer them in: the one saved on
+ * their account, also for coaches and admins, because this is the member zone and not the CMS.
+ */
 export const getLessonActionContext = async () => {
     const payload = await getPayload({ config });
     const requestHeaders = await headers();
     const { user } = await payload.auth({ headers: requestHeaders });
 
-    return { payload, user, language: languageOf(user, requestHeaders) };
+    return { payload, user, language: languageOf(user) };
 };
 
 /** An error for the user: what a hook refused with, or a generic message for anything else. */

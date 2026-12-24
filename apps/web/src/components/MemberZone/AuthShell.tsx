@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import React from "react";
 
 import { LOGIN_PHOTO } from "./config";
+import { LanguageSwitch } from "./LanguageSwitch";
 
 /**
  * How wide the photo is drawn, so the browser picks the right size from the CDN. From 1040px (560 +
@@ -26,13 +28,15 @@ export function AuthShell({
     intro?: React.ReactNode;
     children: React.ReactNode;
 }) {
+    const t = useTranslations();
+
     return (
         <div className="flex min-h-svh flex-wrap max-md:flex-col max-md:flex-nowrap">
             <div className="relative min-h-105 flex-[1_1_560px] overflow-hidden bg-login-glow max-md:h-78 max-md:min-h-0 max-md:flex-none">
                 {LOGIN_PHOTO && (
                     <Image
-                        src={LOGIN_PHOTO.src}
-                        alt={LOGIN_PHOTO.alt}
+                        src={LOGIN_PHOTO}
+                        alt={t("auth.photoAlt")}
                         fill
                         preload
                         sizes={PHOTO_SIZES}
@@ -48,6 +52,11 @@ export function AuthShell({
                     Sportlab
                 </Link>
 
+                <LanguageSwitch
+                    onPhoto
+                    className="absolute top-9.5 right-14 max-md:top-2.75 max-md:right-6"
+                />
+
                 <div className="absolute right-14 bottom-14 left-14 flex flex-col gap-3 max-md:right-6 max-md:bottom-10 max-md:left-6 max-md:gap-2">
                     <p className="m-0 type-eyebrow text-text-on-panel-muted uppercase">
                         One More Reason
@@ -62,7 +71,7 @@ export function AuthShell({
                 <div className="flex w-full max-w-105 flex-col gap-space-28 max-md:max-w-none max-md:gap-space-22">
                     <div className="flex flex-col gap-3">
                         <p className="m-0 type-eyebrow text-text-eyebrow uppercase max-md:hidden">
-                            Ledenomgeving
+                            {t("common.memberZone")}
                         </p>
                         <h1 className="m-0 type-app-h1 text-text-strong">
                             {title}

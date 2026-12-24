@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
-import { GENERIC_ERROR, isValidEmail, postAuth } from "./authApi";
+import { isValidEmail, postAuth } from "./authApi";
 import { FormError, Notice, TextField } from "./Fields";
 import { submitButtonClasses, linkClasses } from "./styles";
 
@@ -19,6 +20,8 @@ export function EmailLinkForm({
     submitLabel: string;
     sentMessage: string;
 }) {
+    const t = useTranslations("auth");
+    const tCommon = useTranslations("common");
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState<string | null>(null);
     const [formError, setFormError] = useState<string | null>(null);
@@ -37,7 +40,7 @@ export function EmailLinkForm({
         setFormError(null);
 
         if (!isValidEmail(email)) {
-            setEmailError("Vul een geldig e-mailadres in.");
+            setEmailError(t("invalidEmail"));
             return;
         }
 
@@ -50,11 +53,9 @@ export function EmailLinkForm({
         if (result.ok) {
             setSent(true);
         } else if (result.status === 429) {
-            setFormError(
-                "Te veel aanvragen. Probeer het over een kwartier opnieuw.",
-            );
+            setFormError(t("tooManyRequests"));
         } else {
-            setFormError(GENERIC_ERROR);
+            setFormError(tCommon("genericError"));
         }
     };
 
@@ -67,7 +68,7 @@ export function EmailLinkForm({
             >
                 <Notice>{sentMessage}</Notice>
                 <Link href="/login" className={linkClasses("self-start")}>
-                    Terug naar inloggen
+                    {tCommon("backToLogin")}
                 </Link>
             </div>
         );
@@ -80,12 +81,12 @@ export function EmailLinkForm({
             className="flex flex-col gap-space-28 max-md:gap-space-22"
         >
             <TextField
-                label="E-mailadres"
+                label={tCommon("email")}
                 type="email"
                 name="email"
                 required
                 autoComplete="email"
-                placeholder="naam@voorbeeld.nl"
+                placeholder={tCommon("emailPlaceholder")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 error={emailError}
@@ -98,11 +99,11 @@ export function EmailLinkForm({
                 disabled={loading}
                 className={submitButtonClasses()}
             >
-                {loading ? "Bezig…" : submitLabel}
+                {loading ? tCommon("busy") : submitLabel}
             </button>
 
             <Link href="/login" className={linkClasses("self-center")}>
-                Terug naar inloggen
+                {tCommon("backToLogin")}
             </Link>
         </form>
     );

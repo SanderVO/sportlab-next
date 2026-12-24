@@ -1,6 +1,6 @@
 import type { PayloadEmailAdapter, SendEmailOptions } from "payload";
 import { resetPasswordSubject } from "./resetPassword";
-import { LANGUAGES } from "@/utilities/messages";
+import { LANGUAGES } from "@sportlab/i18n";
 
 const resetPasswordSubjects = new Set(
     LANGUAGES.map((language) => resetPasswordSubject(language)),

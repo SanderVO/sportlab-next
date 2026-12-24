@@ -47,7 +47,7 @@ test.describe("Theme", () => {
             route.fulfill({ json: { message: "Success" } }),
         );
         await page.getByLabel("E-mailadres").fill("e2e-member@sportlab.test");
-        await page.locator('button[type="submit"]').click();
+        await page.getByRole("button", { name: "Stuur me een link" }).click();
 
         const notice = page.getByRole("status");
         await expect(notice).toHaveCSS("background-color", SAND);

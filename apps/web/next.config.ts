@@ -1,5 +1,6 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { fileURLToPath } from "node:url";
 
 // A strict script/style CSP would break GTM, Turnstile and the Payload admin, so only
@@ -24,6 +25,8 @@ const nextConfig: NextConfig = {
     output: "standalone",
     // Monorepo: trace from the repo root so workspace packages end up in the standalone build.
     outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
+    // A workspace package that is plain TypeScript source.
+    transpilePackages: ["@sportlab/i18n"],
     trailingSlash: false,
     experimental: {
         serverActions: {
@@ -111,5 +114,8 @@ const nextConfig: NextConfig = {
     },
 };
 
-const payloadNextConfig = withPayload(nextConfig);
+// Only the member zone (`src/app/(dashboard)`) uses next-intl.
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+const payloadNextConfig = withPayload(withNextIntl(nextConfig));
 export default payloadNextConfig;

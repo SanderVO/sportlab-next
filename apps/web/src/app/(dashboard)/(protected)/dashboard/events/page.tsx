@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { ComingSoon, PageHeading } from "@/components/MemberZone/Page";
 import { getMeUser } from "@/utilities/getMeUser";
 
-export const metadata: Metadata = { title: "Events" };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations("nav");
+
+    return { title: t("events") };
+}
 
 export default async function EventsPage() {
     // The layout does not run again when a member moves between pages.
     await getMeUser({ nullUserRedirect: "/login" });
 
+    const t = await getTranslations();
+
     return (
         <>
-            <PageHeading title="Events" />
-            <ComingSoon what="de events waarvoor je je kunt inschrijven" />
+            <PageHeading title={t("nav.events")} />
+            <ComingSoon>{t("events.comingSoon")}</ComingSoon>
         </>
     );
 }
