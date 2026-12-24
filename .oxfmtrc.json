@@ -6,6 +6,7 @@
     "ignorePatterns": [
         "apps/web/src/payload-generated-schema.ts",
         "apps/web/src/payload-types.ts",
+        "apps/web/src/app/(payload)/admin/importMap.js",
         "apps/web/src/migrations-postgres",
         "packages/design-tokens/tokens.json",
         "packages/design-tokens/design-system.json",

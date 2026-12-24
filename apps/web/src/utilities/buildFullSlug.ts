@@ -1,4 +1,4 @@
-import { BasePayload, PaginatedDocs } from "payload";
+import type { BasePayload, PaginatedDocs } from "payload";
 
 export async function buildFullSlug(
     page: PaginatedDocs["docs"][0],

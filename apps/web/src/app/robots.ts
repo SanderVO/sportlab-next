@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { MetadataRoute } from "next/types";
+import type { MetadataRoute } from "next/types";
 
 // Runtime-only so ALLOW_INDEXING isn't baked in at build time.
 export const dynamic = "force-dynamic";

@@ -124,7 +124,7 @@ export const FormBlock: React.FC<
                     );
 
                     const res: {
-                        errors: { message: string }[];
+                        errors: Array<{ message: string }>;
                         status: string;
                     } = await req.json();
 

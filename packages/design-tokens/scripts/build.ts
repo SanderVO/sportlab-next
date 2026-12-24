@@ -21,13 +21,13 @@ interface TypeStyle {
 }
 
 interface Tokens {
-    color: { tokens: { name: string; value: Themed }[] };
+    color: { tokens: Array<{ name: string; value: Themed }> };
     type: {
         families: Record<string, string>;
-        groups: { name: string; family: string; styles: TypeStyle[] }[];
+        groups: Array<{ name: string; family: string; styles: TypeStyle[] }>;
     };
-    spacing: { tokens: { name: string; value: string }[] };
-    radius: { tokens: { name: string; value: string }[] };
+    spacing: { tokens: Array<{ name: string; value: string }> };
+    radius: { tokens: Array<{ name: string; value: string }> };
 }
 
 interface PhoneSize {
@@ -94,7 +94,7 @@ const px = (value: string, what: string) =>
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
-function uniqueNames(items: { name: string }[], what: string) {
+function uniqueNames(items: Array<{ name: string }>, what: string) {
     const seen = new Set<string>();
     for (const { name } of items) {
         match(name, /^([a-z][a-z0-9-]*)$/, `${what} name`);
@@ -280,7 +280,10 @@ function buildNativeTs(): string {
         return [style.name, native] as const;
     });
 
-    const constant = (name: string, entries: (readonly [string, unknown])[]) =>
+    const constant = (
+        name: string,
+        entries: Array<readonly [string, unknown]>,
+    ) =>
         `export const ${name} = ${JSON.stringify(Object.fromEntries(entries), null, 4)} as const;\n`;
     const toPx = ({ name, value }: { name: string; value: string }) =>
         [name, px(value, name)] as const;

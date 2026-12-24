@@ -13,7 +13,7 @@ const HOUR = 60 * 60;
 export const MEMBER_SESSION_SECONDS = 30 * 24 * HOUR;
 
 /** Staff can read other people's data, so their logins are shorter. The strictest role counts. */
-const STAFF_SESSION_SECONDS: [role: string, seconds: number][] = [
+const STAFF_SESSION_SECONDS: Array<[role: string, seconds: number]> = [
     // Admins can change every account.
     [RolesEnum.ADMIN, 2 * HOUR],
     // A working day, so coaches and editors log in once a day.

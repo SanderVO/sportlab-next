@@ -26,16 +26,22 @@
     "rules": {
         "eslint/no-unused-vars": "warn",
         "eslint/no-unused-expressions": "warn",
+        "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
+        "eslint/no-var": "error",
+        "eslint/prefer-const": "error",
         "import/no-anonymous-default-export": "warn",
         "react/display-name": "error",
         "react/jsx-no-comment-textnodes": "error",
         "react/no-unescaped-entities": "error",
         "react/rules-of-hooks": "error",
         "react/exhaustive-deps": "warn",
+        "typescript/array-type": ["error", { "default": "array-simple" }],
         "typescript/ban-ts-comment": "error",
+        "typescript/consistent-type-imports": "error",
         "typescript/no-empty-object-type": "error",
         "typescript/no-explicit-any": "error",
         "typescript/no-namespace": "error",
+        "typescript/no-non-null-assertion": "warn",
         "typescript/no-require-imports": "error",
         "typescript/no-unnecessary-type-constraint": "error",
         "typescript/no-unsafe-function-type": "error",
@@ -58,7 +64,14 @@
         {
             "files": ["apps/web/src/migrations-postgres/**"],
             "rules": {
-                "eslint/no-unused-vars": "off"
+                "eslint/no-unused-vars": "off",
+                "typescript/consistent-type-imports": "off"
+            }
+        },
+        {
+            "files": ["apps/web/e2e/**", "apps/web/scripts/e2e-seed.ts"],
+            "rules": {
+                "typescript/no-non-null-assertion": "off"
             }
         }
     ]

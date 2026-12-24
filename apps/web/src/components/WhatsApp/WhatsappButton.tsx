@@ -1,4 +1,4 @@
-import { WhatsApp } from "@/payload-types";
+import type { WhatsApp } from "@/payload-types";
 import Link from "next/link";
 import { WhatsappIcon } from "../Social/Icons";
 

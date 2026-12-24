@@ -1,7 +1,8 @@
 import { getCachedTvMonthSummary } from "@/utilities/getCachedTvLessons";
 import { parseTvMonthParam } from "@/utilities/getTvLessons";
 import { hasTvAccess } from "@/utilities/tvAccess";
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
     if (!(await hasTvAccess())) {

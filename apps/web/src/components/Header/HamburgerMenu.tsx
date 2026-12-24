@@ -1,6 +1,6 @@
 "use client";
 
-import { Header } from "@/payload-types";
+import type { Header } from "@/payload-types";
 import { cn } from "@/utilities/ui";
 import { MenuIcon } from "lucide-react";
 import { usePathname } from "next/navigation";

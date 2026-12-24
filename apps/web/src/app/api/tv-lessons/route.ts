@@ -1,7 +1,8 @@
 import { getCachedTvLessons } from "@/utilities/getCachedTvLessons";
 import { getTvDateRange, parseTvDateParam } from "@/utilities/getTvLessons";
 import { hasTvAccess } from "@/utilities/tvAccess";
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
 // Short browser cache: the TV polls this and lessons rarely change within a minute.
 // Private so a shared CDN never serves it to clients without the PIN cookie.

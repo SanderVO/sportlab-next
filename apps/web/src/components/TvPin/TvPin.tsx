@@ -36,7 +36,7 @@ export function TvPin({ redirectTo = "/tv" }: { redirectTo?: string }) {
     const [pin, setPin] = useState("");
     const [status, setStatus] = useState<Status>({ kind: "typing" });
     const [now, setNow] = useState(() => Date.now());
-    const keyRefs = useRef<(HTMLButtonElement | null)[]>([]);
+    const keyRefs = useRef<Array<HTMLButtonElement | null>>([]);
     const pinRef = useRef("");
     const statusRef = useRef<Status>(status);
 

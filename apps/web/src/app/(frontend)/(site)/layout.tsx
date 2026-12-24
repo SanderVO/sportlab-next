@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer/Footer";
 import { Header } from "@/components/Header/Header";
 import { HeaderStateProvider } from "@/components/Header/HeaderContext";
 import { MainWrapper } from "@/components/MainWrapper";
-import { Organization } from "@/payload-types";
+import type { Organization } from "@/payload-types";
 import { getCachedGlobal } from "@/utilities/getGlobals";
 import { getServerSideURL, toAbsoluteUrl } from "@/utilities/getURL";
 import { GoogleTagManager } from "@next/third-parties/google";

@@ -5,7 +5,8 @@ import {
     getTvAccessSettings,
     isValidTvPin,
 } from "@/utilities/tvAccess";
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
 // A 4-digit PIN has 10,000 combinations, so limit guesses per IP. In-memory: resets on
 // restart and is per instance, which is fine as a deterrent.

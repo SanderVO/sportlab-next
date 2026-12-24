@@ -2,15 +2,15 @@ import { FAQBlock } from "@/blocks/FAQ/FAQBlock";
 import { FormBlock } from "@/blocks/Form/FormBlock";
 import { ServiceCardBlock } from "@/blocks/ServiceCard/ServiceCardBlock";
 import { VirtuagymRosterBlock } from "@/blocks/VirtuagymRoster/VirtuagymRoster";
-import { Size, Variant } from "@/lib/ui/variants";
-import {
+import type { Size, Variant } from "@/lib/ui/variants";
+import type {
     ColumnsBlock,
     FAQBlock as FAQBlockType,
     ServiceCardBlock as ServiceCardBlockType,
 } from "@/payload-types";
 import { textState } from "@/utilities/textState";
 import { cn } from "@/utilities/ui";
-import {
+import type {
     DefaultNodeTypes,
     LinkFields,
     SerializedBlockNode,
@@ -19,17 +19,19 @@ import {
     SerializedListItemNode,
     SerializedListNode,
     SerializedTextNode,
-    type DefaultTypedEditorState,
 } from "@payloadcms/richtext-lexical";
-import {
-    RichText as ConvertRichText,
+import { type DefaultTypedEditorState } from "@payloadcms/richtext-lexical";
+import type {
     JSXConverter,
     JSXConvertersFunction,
-    LinkJSXConverter,
     SerializedLexicalNodeWithParent,
 } from "@payloadcms/richtext-lexical/react";
+import {
+    RichText as ConvertRichText,
+    LinkJSXConverter,
+} from "@payloadcms/richtext-lexical/react";
 import React from "react";
-import { FormBlockType } from "../../blocks/Form/FormBlock";
+import type { FormBlockType } from "../../blocks/Form/FormBlock";
 import { Button } from "../ui/Button";
 
 type NodeTypes = DefaultNodeTypes;

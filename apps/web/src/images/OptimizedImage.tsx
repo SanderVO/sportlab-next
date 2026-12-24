@@ -1,7 +1,8 @@
 "use client";
 
 import customImageLoader from "@/utilities/imageLoader";
-import Image, { ImageProps } from "next/image";
+import type { ImageProps } from "next/image";
+import Image from "next/image";
 
 interface CustomImageProps extends Omit<ImageProps, "loader"> {
     fit?: "fill" | "contain" | "cover" | "none" | "scale-down";

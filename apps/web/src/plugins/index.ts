@@ -13,7 +13,7 @@ import { formBuilderPlugin } from "@payloadcms/plugin-form-builder";
 import { mcpPlugin } from "@payloadcms/plugin-mcp";
 import { redirectsPlugin } from "@payloadcms/plugin-redirects";
 import { seoPlugin } from "@payloadcms/plugin-seo";
-import { GenerateURL } from "@payloadcms/plugin-seo/types";
+import type { GenerateURL } from "@payloadcms/plugin-seo/types";
 import {
     FixedToolbarFeature,
     lexicalEditor,

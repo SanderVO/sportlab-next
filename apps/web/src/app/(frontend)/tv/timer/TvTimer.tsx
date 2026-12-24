@@ -17,7 +17,7 @@ import { useTimerTones } from "../[lessonId]/useTimerTones";
 type Phase = "setup" | "running" | "paused" | "finished";
 type Mode = "countdown" | "amrap" | "emom" | "rounds";
 
-const MODES: { value: Mode; label: string }[] = [
+const MODES: Array<{ value: Mode; label: string }> = [
     { value: "countdown", label: "Timer" },
     { value: "amrap", label: "AMRAP" },
     { value: "emom", label: "EMOM" },

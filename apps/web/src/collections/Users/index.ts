@@ -15,7 +15,7 @@ import {
     type FieldAccess,
     type Where,
 } from "payload";
-import { User } from "../../payload-types";
+import type { User } from "../../payload-types";
 import {
     endSessionsOnDeactivation,
     hideInactiveSessions,
