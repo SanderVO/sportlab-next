@@ -84,9 +84,9 @@
   ],
   "lastChange": {
     "by": "Sander",
-    "at": "2026-12-22T23:08:00Z",
+    "at": "2026-12-24T13:05:56Z",
     "via": "Claude Code",
-    "note": "The SPORTLAB wordmark is now Bebas Neue (400, +0.13em) instead of Archivo, matched to the logo image: new wordmark font family and type style, about 1.5x larger so it keeps its width. It has 0.12em top padding so the capitals sit in the vertical middle."
+    "note": "Login: darker shade at the top and bottom of the photo, the eyebrow in text-on-panel-muted, and the wordmark 24px from the top on phones (web). All text on the photo is at least 4.5:1. No token changes."
   },
   "layout": "files",
   "libraries": [],
