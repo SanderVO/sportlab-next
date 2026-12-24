@@ -1,7 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
 import { LOGIN_PHOTO } from "./config";
+
+/**
+ * How wide the photo is drawn, so the browser picks the right size from the CDN. From 1040px (560 +
+ * 480) the panel is half the screen plus 40px. The photo fills the full height there and is 1.09
+ * times as wide as it is high, so on tall screens the height decides.
+ */
+const PHOTO_SIZES = "(min-width: 1040px) max(50vw + 40px, 109vh), 100vw";
 
 /**
  * The design system's Login layout (`.app-login`), shared by every signed-out screen:
@@ -22,24 +30,26 @@ export function AuthShell({
         <div className="flex min-h-svh flex-wrap max-md:flex-col max-md:flex-nowrap">
             <div className="relative min-h-105 flex-[1_1_560px] overflow-hidden bg-login-glow max-md:h-78 max-md:min-h-0 max-md:flex-none">
                 {LOGIN_PHOTO && (
-                    // eslint-disable-next-line @next/next/no-img-element -- static brand photo, no CDN resizing needed
-                    <img
+                    <Image
                         src={LOGIN_PHOTO.src}
                         alt={LOGIN_PHOTO.alt}
-                        className="absolute inset-0 size-full object-cover object-[center_30%]"
+                        fill
+                        preload
+                        sizes={PHOTO_SIZES}
+                        className="object-cover object-[center_30%]"
                     />
                 )}
                 <div className="absolute inset-0 bg-login-shade" />
 
                 <Link
                     href="/"
-                    className="absolute top-12 left-14 type-wordmark text-[28px] leading-[28px] text-text-on-panel no-underline max-md:top-15.5 max-md:left-6 max-md:text-[22px] max-md:leading-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="absolute top-12 left-14 type-wordmark text-[28px] leading-[28px] text-text-on-panel no-underline max-md:top-space-24 max-md:left-6 max-md:text-[22px] max-md:leading-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                     Sportlab
                 </Link>
 
                 <div className="absolute right-14 bottom-14 left-14 flex flex-col gap-3 max-md:right-6 max-md:bottom-10 max-md:left-6 max-md:gap-2">
-                    <p className="m-0 type-eyebrow text-text-on-panel-eyebrow uppercase">
+                    <p className="m-0 type-eyebrow text-text-on-panel-muted uppercase">
                         One More Reason
                     </p>
                     <p className="m-0 type-login-line text-text-on-panel">

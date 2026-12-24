@@ -14,7 +14,9 @@
 }
 
 /* Login photo panel (Login component: .app-login-photo and its .shade).
-   The glow is the fallback when no photo is set. */
+   The glow is the fallback when no photo is set. The shade keeps the wordmark, the eyebrow
+   (text-on-panel-muted) and the line above 4.5:1 on the current photo, from 360px to 1920px:
+   measure again when the photo changes. */
 @utility bg-login-glow {
     background: radial-gradient(
         120% 80% at 80% 15%,
@@ -27,9 +29,10 @@
 @utility bg-login-shade {
     background: linear-gradient(
         180deg,
-        color-mix(in srgb, var(--ink) 55%, transparent) 0%,
-        transparent 28%,
-        transparent 45%,
+        color-mix(in srgb, var(--ink) 75%, transparent) 0%,
+        color-mix(in srgb, var(--ink) 50%, transparent) 18%,
+        transparent 42%,
+        color-mix(in srgb, var(--ink) 72%, transparent) 68%,
         color-mix(in srgb, var(--ink) 92%, transparent) 100%
     );
 }
