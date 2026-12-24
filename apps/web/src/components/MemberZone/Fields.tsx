@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import React, { useId, useState } from "react";
 
 import { cn } from "@/utilities/ui";
@@ -15,7 +16,7 @@ type InputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "id"> & {
     label: string;
     /** Shown next to the label, e.g. the "Wachtwoord vergeten?" link on the web. */
     labelAside?: React.ReactNode;
-    /** A short Dutch line under the field. Never only a red border. */
+    /** A short line under the field. Never only a red border. */
     error?: string | null;
     hint?: string;
 };
@@ -105,6 +106,7 @@ export function PasswordField({
     ...props
 }: Omit<InputProps, "type">) {
     const id = useId();
+    const t = useTranslations("common");
     const [visible, setVisible] = useState(false);
 
     return (
@@ -127,9 +129,7 @@ export function PasswordField({
                 <button
                     type="button"
                     onClick={() => setVisible((v) => !v)}
-                    aria-label={
-                        visible ? "Wachtwoord verbergen" : "Wachtwoord tonen"
-                    }
+                    aria-label={visible ? t("hidePassword") : t("showPassword")}
                     aria-pressed={visible}
                     className={cn(
                         "absolute top-1 right-1 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-text-body",

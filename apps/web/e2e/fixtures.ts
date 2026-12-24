@@ -84,3 +84,6 @@ export const cookieSecondsLeft = (expires: number) =>
 /** The Overzicht greeting: "Goedemorgen, Eva." / "Goedemiddag, Eva." / "Goedenavond, Eva." */
 export const greeting = (firstName: string) =>
     new RegExp(`^Goede(morgen|middag|navond), ${firstName}\\.$`);
+
+export const englishGreeting = (firstName: string) =>
+    new RegExp(`^Good (morning|afternoon|evening), ${firstName}\\.$`);

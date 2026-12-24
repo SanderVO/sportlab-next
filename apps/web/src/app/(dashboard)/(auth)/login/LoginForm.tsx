@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { loginMember } from "@/actions/MemberAuthActions";
-import { GENERIC_ERROR } from "@/components/MemberZone/authApi";
 import { PROEFLES_URL } from "@/components/MemberZone/config";
 import {
     Checkbox,
@@ -19,13 +19,9 @@ import {
     linkClasses,
 } from "@/components/MemberZone/styles";
 
-const forgotLink = (className: string) => (
-    <Link href="/forgot-password" className={linkClasses(className)}>
-        Wachtwoord vergeten?
-    </Link>
-);
-
 export default function LoginForm() {
+    const t = useTranslations("login");
+    const tCommon = useTranslations("common");
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -58,19 +54,21 @@ export default function LoginForm() {
 
         setLoading(false);
 
-        // Keep what was typed; say what's wrong in one Dutch line.
+        // Keep what was typed; say what's wrong in one line.
         if (result.error === "credentials") {
-            setCredentialsError(
-                "Dit e-mailadres en wachtwoord horen niet bij elkaar.",
-            );
+            setCredentialsError(t("wrongCredentials"));
         } else if (result.error === "rateLimited") {
-            setFormError(
-                "Te veel pogingen. Probeer het over een kwartier opnieuw.",
-            );
+            setFormError(t("tooManyAttempts"));
         } else {
-            setFormError(GENERIC_ERROR);
+            setFormError(tCommon("genericError"));
         }
     };
+
+    const forgotLink = (className: string) => (
+        <Link href="/forgot-password" className={linkClasses(className)}>
+            {t("forgotPassword")}
+        </Link>
+    );
 
     return (
         <form
@@ -80,17 +78,17 @@ export default function LoginForm() {
         >
             <div className="flex flex-col gap-5 max-md:gap-space-16">
                 <TextField
-                    label="E-mailadres"
+                    label={tCommon("email")}
                     type="email"
                     name="email"
                     required
                     autoComplete="email"
-                    placeholder="naam@voorbeeld.nl"
+                    placeholder={tCommon("emailPlaceholder")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                 />
                 <PasswordField
-                    label="Wachtwoord"
+                    label={tCommon("password")}
                     name="password"
                     required
                     autoComplete="current-password"
@@ -100,7 +98,7 @@ export default function LoginForm() {
                     error={credentialsError}
                 />
                 <Checkbox
-                    label="Ingelogd blijven"
+                    label={t("remember")}
                     name="remember"
                     checked={remember}
                     onChange={(e) => setRemember(e.target.checked)}
@@ -115,7 +113,7 @@ export default function LoginForm() {
                 disabled={loading}
                 className={submitButtonClasses()}
             >
-                {loading ? "Bezig met inloggen…" : "Inloggen"}
+                {loading ? t("submitting") : t("submit")}
             </button>
 
             {forgotLink(
@@ -128,18 +126,18 @@ export default function LoginForm() {
 
             <div className="flex flex-col gap-space-8">
                 <p className="m-0 type-web-small text-text-body">
-                    Nog geen lid?{" "}
+                    {t("notAMember")}{" "}
                     <span className="max-md:hidden">
-                        Je account wordt aangemaakt zodra je lid wordt.{" "}
+                        {t("accountIsCreated")}{" "}
                     </span>
                     <a href={PROEFLES_URL} className={linkClasses()}>
-                        Plan je gratis proefles →
+                        {t("freeTrial")}
                     </a>
                 </p>
                 <p className="m-0 type-web-small text-text-body">
-                    Wel lid, maar nog nooit ingelogd?{" "}
+                    {t("neverLoggedIn")}{" "}
                     <Link href="/register" className={linkClasses()}>
-                        Activeer je account
+                        {t("activate")}
                     </Link>
                 </p>
             </div>

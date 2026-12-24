@@ -1,5 +1,7 @@
 import { Anton, Archivo, Bebas_Neue, Poppins } from "next/font/google";
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import React from "react";
 
 import "./member-zone.css";
@@ -35,19 +37,23 @@ const bebasNeue = Bebas_Neue({
 
 // Login and member zone: keep out of search results. Not disallowed in
 // robots.txt, so crawlers can still read this noindex.
-export const metadata: Metadata = {
-    title: { default: "Ledenomgeving", template: "%s · Sportlab" },
-    robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations("common");
 
-export default function DashboardRootLayout({
+    return {
+        title: { default: t("memberZone"), template: "%s · Sportlab" },
+        robots: { index: false, follow: false },
+    };
+}
+
+export default async function DashboardRootLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
     return (
         <html
-            lang="nl"
+            lang={await getLocale()}
             className={`${anton.variable} ${poppins.variable} ${archivo.variable} ${bebasNeue.variable}`}
             suppressHydrationWarning
         >
@@ -59,7 +65,9 @@ export default function DashboardRootLayout({
                 />
             </head>
 
-            <body>{children}</body>
+            <body>
+                <NextIntlClientProvider>{children}</NextIntlClientProvider>
+            </body>
         </html>
     );
 }

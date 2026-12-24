@@ -9,6 +9,7 @@ A pnpm workspace with Turborepo. Each project has its own `README.md`, and `AGEN
 - [apps/web](apps/web/README.md): Next.js 16 + Payload CMS. The public website, `/tv`, the Payload admin/API and the web member zone. Next.js-specific rules are in [apps/web/AGENTS.md](apps/web/AGENTS.md).
 - [apps/mobile](apps/mobile/README.md): Expo (React Native) app for iOS and Android, the member zone for members and coaches. Not scaffolded yet.
 - [packages/design-tokens](packages/design-tokens/README.md): `tokens.json` from the design system, the single source for the new theme.
+- [packages/i18n](packages/i18n/README.md): Dutch and English interface texts of the member zone and the app. Never hard-code those texts in a component.
 - [packages/api](packages/api/README.md): shared Payload types and API client. Not created yet.
 
 Run workspace scripts from the root with `pnpm --filter <name> <script>` (`pnpm web <script>` for `apps/web`).

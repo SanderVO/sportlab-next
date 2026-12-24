@@ -4,7 +4,7 @@ import {
     CREDENTIALS_ERROR,
     E2E_PASSWORD,
     USERS,
-    greeting,
+    englishGreeting,
     loginViaForm,
     readState,
 } from "./fixtures";
@@ -175,12 +175,18 @@ test.describe("Nieuw wachtwoord (/reset-password)", () => {
                 page.getByText("De wachtwoorden zijn niet hetzelfde."),
             ).toBeVisible();
 
-            await repeat.fill(NEW_PASSWORD);
-            await save.click();
+            // The language chosen here goes along to the account, like at login.
+            await page
+                .getByRole("button", { name: "English", exact: true })
+                .click();
+            await page
+                .getByLabel("Repeat password", { exact: true })
+                .fill(NEW_PASSWORD);
+            await page.getByRole("button", { name: "Save password" }).click();
 
             await expect(page).toHaveURL(/\/dashboard$/);
             await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-                greeting(USERS.reset.firstName),
+                englishGreeting(USERS.reset.firstName),
             );
         });
 

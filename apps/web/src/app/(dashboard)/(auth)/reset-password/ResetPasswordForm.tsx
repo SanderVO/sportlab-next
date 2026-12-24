@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { GENERIC_ERROR, postAuth } from "@/components/MemberZone/authApi";
+import { carryOverLanguageAfterReset } from "@/actions/LanguageActions";
+import { postAuth } from "@/components/MemberZone/authApi";
 import { FormError, PasswordField } from "@/components/MemberZone/Fields";
 import {
     submitButtonClasses,
@@ -13,6 +15,8 @@ import {
 import { MIN_PASSWORD_LENGTH } from "@/utilities/passwordPolicy";
 
 export default function ResetPasswordForm({ token }: { token: string }) {
+    const t = useTranslations("resetPassword");
+    const tCommon = useTranslations("common");
     const router = useRouter();
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -29,13 +33,13 @@ export default function ResetPasswordForm({ token }: { token: string }) {
 
         if (password.length < MIN_PASSWORD_LENGTH) {
             setPasswordError(
-                `Kies een wachtwoord van minimaal ${MIN_PASSWORD_LENGTH} tekens.`,
+                t("tooShort", { min: String(MIN_PASSWORD_LENGTH) }),
             );
             return;
         }
 
         if (password !== confirmPassword) {
-            setConfirmError("De wachtwoorden zijn niet hetzelfde.");
+            setConfirmError(t("notTheSame"));
             return;
         }
 
@@ -43,7 +47,9 @@ export default function ResetPasswordForm({ token }: { token: string }) {
         const result = await postAuth("reset-password", { password, token });
 
         if (result.ok) {
-            // Payload sets the login cookie on a successful reset.
+            // Payload sets the login cookie on a successful reset. The language is only a nicety:
+            // go on without it if this fails.
+            await carryOverLanguageAfterReset().catch(() => {});
             router.push("/dashboard");
             router.refresh();
             return;
@@ -53,15 +59,16 @@ export default function ResetPasswordForm({ token }: { token: string }) {
 
         if (result.status === 400 || result.status === 403) {
             setFormError(
-                <>
-                    Deze link is verlopen of al gebruikt.{" "}
-                    <Link href="/forgot-password" className={linkClasses()}>
-                        Vraag een nieuwe aan
-                    </Link>
-                </>,
+                t.rich("expired", {
+                    link: (chunks) => (
+                        <Link href="/forgot-password" className={linkClasses()}>
+                            {chunks}
+                        </Link>
+                    ),
+                }),
             );
         } else {
-            setFormError(GENERIC_ERROR);
+            setFormError(tCommon("genericError"));
         }
     };
 
@@ -73,7 +80,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
         >
             <div className="flex flex-col gap-5 max-md:gap-4">
                 <PasswordField
-                    label="Nieuw wachtwoord"
+                    label={t("newPassword")}
                     name="password"
                     required
                     minLength={MIN_PASSWORD_LENGTH}
@@ -83,7 +90,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
                     error={passwordError}
                 />
                 <PasswordField
-                    label="Herhaal wachtwoord"
+                    label={t("repeatPassword")}
                     name="confirmPassword"
                     required
                     autoComplete="new-password"
@@ -100,7 +107,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
                 disabled={loading}
                 className={submitButtonClasses()}
             >
-                {loading ? "Bezig…" : "Wachtwoord opslaan"}
+                {loading ? tCommon("busy") : t("submit")}
             </button>
         </form>
     );

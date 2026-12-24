@@ -1,14 +1,18 @@
+import { TIME_ZONE } from "@sportlab/i18n";
 import type { Metadata } from "next";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import { ComingSoon, PageHeading } from "@/components/MemberZone/Page";
 import { getMeUser } from "@/utilities/getMeUser";
 
-export const metadata: Metadata = { title: "Overzicht" };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations("nav");
 
-const TIME_ZONE = "Europe/Amsterdam";
+    return { title: t("home") };
+}
 
-/** goedemorgen / goedemiddag / goedenavond, in the gym's time zone. */
-function greeting(now: Date) {
+/** The part of the day in the gym's time zone, for the greeting. */
+function daypartOf(now: Date) {
     const hour = Number(
         new Intl.DateTimeFormat("nl-NL", {
             hour: "numeric",
@@ -17,31 +21,37 @@ function greeting(now: Date) {
         }).format(now),
     );
 
-    if (hour < 12) return "Goedemorgen";
-    if (hour < 18) return "Goedemiddag";
-    return "Goedenavond";
+    if (hour < 12) return "morning";
+    if (hour < 18) return "afternoon";
+    return "evening";
 }
 
 export default async function DashboardPage() {
     const { user } = await getMeUser({ nullUserRedirect: "/login" });
 
+    const t = await getTranslations("home");
+    const format = await getFormatter();
     const now = new Date();
-    const date = new Intl.DateTimeFormat("nl-NL", {
+    const date = format.dateTime(now, {
         weekday: "long",
         day: "numeric",
         month: "long",
-        timeZone: TIME_ZONE,
-    }).format(now);
+    });
+    const daypart = daypartOf(now);
     const firstName = user.firstName?.trim();
 
     return (
         <>
             <PageHeading
                 eyebrow={date}
-                title={`${greeting(now)}${firstName ? `, ${firstName}` : ""}.`}
+                title={
+                    firstName
+                        ? t("greeting", { daypart, name: firstName })
+                        : t("greetingWithoutName", { daypart })
+                }
             />
 
-            <ComingSoon what="je volgende les, je programma en de lessen van deze week" />
+            <ComingSoon>{t("comingSoon")}</ComingSoon>
         </>
     );
 }

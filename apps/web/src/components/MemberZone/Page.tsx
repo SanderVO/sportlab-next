@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React from "react";
 
 /** Page heading block: optional eyebrow, `app-h1`, optional muted line. */
@@ -44,12 +45,12 @@ export function Card({
 }
 
 /** Placeholder for a section that isn't built yet. */
-export function ComingSoon({ what }: { what: string }) {
+export function ComingSoon({ children }: { children: React.ReactNode }) {
+    const t = useTranslations("common");
+
     return (
-        <Card title="Binnenkort">
-            <p className="m-0 type-web-small text-text-body">
-                Hier zie je straks {what}.
-            </p>
+        <Card title={t("comingSoon")}>
+            <p className="m-0 type-web-small text-text-body">{children}</p>
         </Card>
     );
 }

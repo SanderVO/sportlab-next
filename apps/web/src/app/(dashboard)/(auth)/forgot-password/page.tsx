@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { AuthShell } from "@/components/MemberZone/AuthShell";
 import { EmailLinkForm } from "@/components/MemberZone/EmailLinkForm";
 
-export const metadata: Metadata = { title: "Wachtwoord vergeten" };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations("forgotPassword");
 
-export default function ForgotPasswordPage() {
+    return { title: t("pageTitle") };
+}
+
+export default async function ForgotPasswordPage() {
+    const t = await getTranslations("forgotPassword");
+
     return (
-        <AuthShell
-            title="Wachtwoord vergeten?"
-            intro="Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord te kiezen."
-        >
-            <EmailLinkForm
-                submitLabel="Stuur me een link"
-                sentMessage="Als dit e-mailadres bij ons bekend is, staat er zo een link in je inbox. Geen mail? Kijk ook even in je spam."
-            />
+        <AuthShell title={t("title")} intro={t("intro")}>
+            <EmailLinkForm submitLabel={t("submit")} sentMessage={t("sent")} />
         </AuthShell>
     );
 }

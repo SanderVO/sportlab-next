@@ -5,6 +5,9 @@ import { cookies, headers } from "next/headers";
 import { getPayload } from "payload";
 import { generatePayloadCookie } from "payload/shared";
 
+import { carryOverChosenLanguage } from "@/i18n/accountLanguage";
+import type { User } from "@/payload-types";
+
 export type LoginResult =
     | { ok: true }
     | { ok: false; error: "credentials" | "rateLimited" | "generic" };
@@ -33,9 +36,10 @@ export async function loginMember({
 
     let token: string | undefined;
     let exp: number | undefined;
+    let user: User | undefined;
 
     try {
-        ({ token, exp } = await payload.login({
+        ({ token, exp, user } = await payload.login({
             collection: "users",
             data: { email: email.trim(), password },
             // For the limit per IP address (Users/hooks/limitAuthAttempts.ts).
@@ -57,6 +61,8 @@ export async function loginMember({
     }
 
     if (!token) return { ok: false, error: "generic" };
+
+    if (user) await carryOverChosenLanguage(payload, user);
 
     const cookie = generatePayloadCookie({
         collectionAuthConfig: authConfig,

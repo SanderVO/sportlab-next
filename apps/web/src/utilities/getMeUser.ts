@@ -1,8 +1,20 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 import type { User } from "../payload-types";
 import { getClientSideURL } from "./getURL";
+
+/** The signed-in user. Cached per request: the layout, the page and the language all need it. */
+const fetchMeUser = cache(async () => {
+    const token = (await cookies()).get("payload-token")?.value;
+    const res = await fetch(`${getClientSideURL()}/api/users/me`, {
+        headers: { Authorization: `JWT ${token}` },
+    });
+    const { user }: { user: User } = await res.json();
+
+    return { token, user, ok: res.ok };
+});
 
 export const getMeUser = async (args?: {
     nullUserRedirect?: string;
@@ -12,26 +24,13 @@ export const getMeUser = async (args?: {
     user: User;
 }> => {
     const { nullUserRedirect, validUserRedirect } = args || {};
-    const cookieStore = await cookies();
-    const token = cookieStore.get("payload-token")?.value;
+    const { token, user, ok } = await fetchMeUser();
 
-    const meUserReq = await fetch(`${getClientSideURL()}/api/users/me`, {
-        headers: {
-            Authorization: `JWT ${token}`,
-        },
-    });
-
-    const {
-        user,
-    }: {
-        user: User;
-    } = await meUserReq.json();
-
-    if (validUserRedirect && meUserReq.ok && user) {
+    if (validUserRedirect && ok && user) {
         redirect(validUserRedirect);
     }
 
-    if (nullUserRedirect && (!meUserReq.ok || !user)) {
+    if (nullUserRedirect && (!ok || !user)) {
         redirect(nullUserRedirect);
     }
 
