@@ -896,7 +896,7 @@ export interface Lesson {
   title?: string | null;
   type?: ('pt' | 'semi_pt' | 'group' | 'open_gym') | null;
   /**
-   * PT and Semi PT lessons are always closed. Group lessons and Open Gym can be open or closed.
+   * Members can book open lessons themselves. PT lessons are always closed: a coach enrolls the member.
    */
   status?: ('open' | 'closed' | 'cancelled') | null;
   cancelledAt?: string | null;

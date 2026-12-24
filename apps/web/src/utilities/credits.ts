@@ -65,6 +65,12 @@ export type SubscriptionAccess =
     /** The member has no subscription. */
     | "none";
 
+export type CreditAdjustmentDetail = {
+    amount: number;
+    source: "manual" | "stripe" | "system";
+    addedBy: string | null;
+};
+
 export type CreditBalance = {
     creditType: CreditType;
     period: CreditPeriod;
@@ -75,7 +81,11 @@ export type CreditBalance = {
     planCredits: number;
     /** Sum of the credit adjustments of the period (can be negative). */
     adjustments: number;
+    /** The adjustments behind that sum. `addedBy` is the first name of who made a manual one. */
+    adjustmentDetails: CreditAdjustmentDetail[];
     used: number;
+    /** The part of `used` that is for lessons still to come. */
+    planned: number;
     left: number;
 };
 
@@ -179,22 +189,35 @@ export const getCreditBalance = async (
             ],
         },
         pagination: false,
-        depth: 0,
-        select: { amount: true },
+        depth: 1,
+        select: { amount: true, source: true, addedBy: true },
+        populate: { users: { firstName: true } },
         overrideAccess: true,
         req: request,
     });
-    const adjustments = adjustmentDocs.docs.reduce(
-        (sum, adjustment) => sum + (adjustment.amount ?? 0),
+    const adjustmentDetails = adjustmentDocs.docs.map(
+        ({ amount, source, addedBy }): CreditAdjustmentDetail => ({
+            amount,
+            source,
+            addedBy:
+                source === "manual" && addedBy && typeof addedBy === "object"
+                    ? (addedBy.firstName ?? null)
+                    : null,
+        }),
+    );
+    const adjustments = adjustmentDetails.reduce(
+        (sum, { amount }) => sum + amount,
         0,
     );
 
-    // Lessons of this credit type in the period, then this member's enrollments in them.
+    // Lessons of this credit type in the period, then this member's enrollments in them. A lesson
+    // that was cancelled costs nobody a credit.
     const lessons = await payload.find({
         collection: "lessons",
         where: {
             and: [
                 { type: { in: lessonTypesForCredit(creditType) } },
+                { status: { not_equals: "cancelled" } },
                 { startDate: { greater_than_equal: startIso } },
                 { startDate: { less_than_equal: endIso } },
             ],
@@ -212,6 +235,7 @@ export const getCreditBalance = async (
     );
 
     let used = 0;
+    let planned = 0;
 
     if (lessonStarts.size > 0) {
         const enrollments = await payload.find({
@@ -233,19 +257,26 @@ export const getCreditBalance = async (
             req: request,
         });
 
-        used = enrollments.docs.filter((enrollment) => {
+        const usedStarts = enrollments.docs.flatMap((enrollment) => {
             const lessonId = Number(relationshipID(enrollment.lesson));
             const lessonStart = lessonStarts.get(lessonId);
 
-            return (
-                lessonStart !== undefined &&
+            return lessonStart !== undefined &&
                 isCreditUsed({
                     status: enrollment.status,
                     cancelledAt: enrollment.cancelledAt,
                     lessonStart,
                 })
-            );
-        }).length;
+                ? [{ status: enrollment.status, lessonStart }]
+                : [];
+        });
+
+        used = usedStarts.length;
+        planned = usedStarts.filter(
+            ({ status, lessonStart }) =>
+                status !== "cancelled" &&
+                new Date(lessonStart).getTime() > Date.now(),
+        ).length;
     }
 
     return {
@@ -255,7 +286,9 @@ export const getCreditBalance = async (
         subscriptionStatus: latest?.status ?? null,
         planCredits,
         adjustments,
+        adjustmentDetails,
         used,
+        planned,
         left: planCredits + adjustments - used,
     };
 };
@@ -288,4 +321,39 @@ export const getLessonCreditBalance = async (
         at: lesson.startDate,
         excludeEnrollmentId,
     });
+};
+
+/**
+ * Balances for a list of lessons of one member: works out each credit type and period only once,
+ * so a week of lessons costs a few queries instead of a few per lesson.
+ */
+export const createCreditLookup = (context: Context, userId: number) => {
+    const balances = new Map<string, Promise<CreditBalance>>();
+
+    return (lesson: {
+        type?: LessonType | null;
+        startDate?: string | null;
+    }): Promise<CreditBalance | null> => {
+        const creditType = lesson.type
+            ? creditTypeForLessonType(lesson.type)
+            : null;
+
+        if (!creditType || !lesson.startDate) return Promise.resolve(null);
+
+        const { start } = getCreditPeriod(creditType, lesson.startDate);
+        const key = `${creditType}:${start.toISOString()}`;
+        const known = balances.get(key);
+
+        if (known) return known;
+
+        const balance = getCreditBalance(context, {
+            userId,
+            creditType,
+            at: lesson.startDate,
+        });
+
+        balances.set(key, balance);
+
+        return balance;
+    };
 };
