@@ -12,6 +12,7 @@ import {
 } from "payload";
 import sharp from "sharp";
 import { fileURLToPath } from "url";
+import { userHasAdminAccess } from "./access/admin";
 import { isCoachOnlyAdminUser } from "./access/isCoachOnlyAdminUser";
 import { CoachNotes } from "./collections/CoachNotes";
 import { CreditAdjustments } from "./collections/CreditAdjustments";
@@ -42,6 +43,7 @@ import { TvAccess } from "./components/TvAccess/config";
 import { WhatsApp } from "./components/WhatsApp/config";
 import { migrations } from "./migrations-postgres";
 import { plugins } from "./plugins";
+import { isValidCronSecret } from "./utilities/cronSecret";
 import { getServerSideURL } from "./utilities/getURL";
 
 const nl = {
@@ -208,6 +210,19 @@ export default buildConfig({
         },
     },
     email: createEmailAdapter(),
+    // The host calls /api/payload-jobs/run every minute to publish what is scheduled (see README).
+    // No `autoRun`: outside a request, Next.js can't refresh the cached pages.
+    jobs: {
+        access: {
+            run: ({ req }) =>
+                isValidCronSecret(req.headers.get("authorization")) ||
+                userHasAdminAccess({
+                    payload: req.payload,
+                    req,
+                    user: req.user,
+                }),
+        },
+    },
     collections: [
         withCoachCollectionVisibility(Users),
         withCoachCollectionVisibility(Media),

@@ -42,6 +42,8 @@ export const readState = (): {
         registrationId: number;
         token: string;
     };
+    /** A draft whose scheduled publish is due. */
+    scheduledEventSlug: string;
 } => JSON.parse(readFileSync(STATE_FILE, "utf8"));
 
 /** Fills in and submits the member-zone login form. */

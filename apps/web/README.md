@@ -84,14 +84,23 @@ The confirmation email links to `/event-afmelden#id=<registrationId>&token=<toke
 
 When a published event is marked as moved or cancelled, everyone who is registered gets an email. The server sends them in the background, one by one because of Resend's rate limit, and logs how many it sent. Emails that are still waiting are lost if the server restarts.
 
-Schedule the anonymize job **daily** (for example a scheduled task on your host, or an external cron):
+The job is one of the [scheduled jobs](#scheduled-jobs).
+
+## Scheduled jobs
+
+The app doesn't start these itself. Set `CRON_SECRET` and let your host (a scheduled task) or an external cron call them:
+
+| How often    | Request                            | What it does                                                        |
+| ------------ | ---------------------------------- | ------------------------------------------------------------------- |
+| Every minute | `GET /api/payload-jobs/run`        | Publishes and unpublishes the pages, posts and events that are due. |
+| Daily        | `POST /api/anonymize-event-guests` | Wipes the contact details of guests 90 days after the event.        |
 
 ```bash
-curl -fsS -X POST https://sportlabgroningen.nl/api/anonymize-event-guests \
-  -H "Authorization: Bearer $CRON_SECRET"
+curl -fsS https://sportlabgroningen.nl/api/payload-jobs/run -H "Authorization: Bearer $CRON_SECRET"
+curl -fsS -X POST https://sportlabgroningen.nl/api/anonymize-event-guests -H "Authorization: Bearer $CRON_SECRET"
 ```
 
-`CRON_SECRET` is the same secret as the lesson-generation cron job; the endpoint also accepts an admin session.
+Both also accept an admin session. Locally, call them yourself to test something that is scheduled. Something that is already due when the job runs, for example after downtime, is still published.
 
 ## Build and deploy
 

@@ -233,9 +233,72 @@ const eventCancel = {
     token: createEventCancelToken(cancelRegistration.id),
 };
 
+// A draft event with a scheduled publish that is due, and a scheduled unpublish for tomorrow. New
+// on every run, so a page cached in an earlier run can't influence the test.
+const scheduledTitle = "E2E gepland evenement";
+const { docs: oldScheduledEvents } = await payload.find({
+    collection: "events",
+    where: { title: { equals: scheduledTitle } },
+    draft: true,
+    depth: 0,
+    joins: false,
+    pagination: false,
+    overrideAccess: true,
+});
+
+for (const { id } of oldScheduledEvents) {
+    await payload.delete({
+        collection: "payload-jobs",
+        where: { "input.doc.value": { equals: String(id) } },
+        overrideAccess: true,
+    });
+    await payload.delete({
+        collection: "events",
+        id,
+        overrideAccess: true,
+        context,
+    });
+}
+
+const scheduledEvent = await payload.create({
+    collection: "events",
+    data: {
+        ...cancelEventData,
+        title: scheduledTitle,
+        slug: `e2e-gepland-${Date.now()}`,
+        _status: "draft",
+    },
+    draft: true,
+    overrideAccess: true,
+    context,
+});
+
+for (const { type, waitUntil } of [
+    { type: "publish" as const, waitUntil: Date.now() - 60 * 1000 },
+    { type: "unpublish" as const, waitUntil: Date.now() + 24 * 60 * 60 * 1000 },
+]) {
+    await payload.jobs.queue({
+        task: "schedulePublish",
+        input: {
+            type,
+            doc: { relationTo: "events", value: scheduledEvent.id },
+        },
+        waitUntil: new Date(waitUntil),
+    });
+}
+
 await writeFile(
     stateFile,
-    JSON.stringify({ resetToken, oldTokens, eventCancel }, null, 2),
+    JSON.stringify(
+        {
+            resetToken,
+            oldTokens,
+            eventCancel,
+            scheduledEventSlug: scheduledEvent.slug,
+        },
+        null,
+        2,
+    ),
 );
 console.log(`Seeded ${USERS.length} e2e users.`);
 process.exit(0);
