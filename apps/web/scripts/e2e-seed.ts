@@ -111,6 +111,13 @@ const resetToken = await payload.forgotPassword({
     context,
 });
 
+// Payload ignores a new request shortly after the previous one: let the tests ask for an email.
+await payload.db.updateMany({
+    collection: "users",
+    where: { email: { in: USERS.map(({ email }) => email) } },
+    data: { resetPasswordRequestedAt: null },
+});
+
 // Tokens that are still valid, of logins from 13 hours ago: past the limit for coaches, not for
 // members.
 const oldTokens: Record<string, string> = {};

@@ -23,6 +23,17 @@ pnpm dev                    # next dev for this app
 
 The env files live in this folder: copy `.env.example` to `.env.local` (and `.env.production.local` for `pnpm web dev:prod`).
 
+### Emails
+
+Locally, [Mailpit](https://mailpit.axllent.org) catches every email so nothing reaches a real inbox:
+
+```bash
+brew install mailpit
+mailpit          # inbox on http://localhost:8025
+```
+
+Set `SMTP_HOST=localhost` and `SMTP_PORT=1025` in your env file and restart the server. During development `SMTP_HOST` wins over Resend. In production a configured Resend always wins. With neither, Payload writes emails to the console.
+
 Migrations are created with `pnpm web exec payload migrate:create <name>`, and `pnpm dev` applies them. Never run `payload migrate` locally: see the root `AGENTS.md`.
 
 After a schema change, run `pnpm generate:schema-doc` from the root. It writes `docs/data-schema.md` at the repo root.
@@ -38,7 +49,7 @@ pnpm web test:e2e                           # or test:e2e:ui to watch them
 
 - They need the local Postgres from `.env`/`.env.local`. If a dev server is running on port 3000 they use it, otherwise they start `next dev` and stop it afterwards.
 - Before every run, `scripts/e2e-seed.ts` creates or resets four test accounts (`e2e-member`, `e2e-coach`, `e2e-admin`, `e2e-reset`, all `@sportlab.test`). It refuses a database that isn't on this machine unless `E2E_ALLOW_REMOTE_DB=true`. Set `E2E_BASE_URL` to test another server.
-- No mail is sent: without a Resend key Payload writes emails to the console, and the reset token comes from the seed.
+- No real mail is sent: the server the tests start sends to Mailpit (see [Emails](#emails)), and the tests that follow a link from an email read it there. Without Mailpit those tests are skipped locally; in CI they fail. If the tests use a server that is already running, it needs `SMTP_HOST` itself. `MAILPIT_URL` overrides `http://localhost:8025`.
 - On GitHub they run for every pull request that touches the web app (`.github/workflows/e2e.yml`), against a **production build** (`next build` without a database, like the Docker image, then `next start`) and a throwaway Postgres. Payload runs the real migrations on that empty database, so a schema change without a migration fails the PR. When the tests fail, the HTML report and traces are attached to the run as `playwright-report`.
 - To reproduce CI locally, against an empty local database (never your dev database: the migrations run on it):
 

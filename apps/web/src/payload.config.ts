@@ -1,5 +1,4 @@
 import { postgresAdapter } from "@payloadcms/db-postgres";
-import { resendAdapter } from "@payloadcms/email-resend";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { en as baseEn } from "@payloadcms/translations/languages/en";
@@ -35,7 +34,7 @@ import { SubscriptionPlans } from "./collections/SubscriptionPlans";
 import { Subscriptions } from "./collections/Subscriptions";
 import { Users } from "./collections/Users";
 import { hideLockedAccount } from "./collections/Users/hooks/uniformLoginFailure";
-import { backgroundResetEmails } from "./emails/backgroundResetEmails";
+import { createEmailAdapter } from "./emails/emailAdapter";
 import { Footer } from "./components/Footer/config";
 import { Header } from "./components/Header/config";
 import { Organization } from "./components/Organization/config";
@@ -124,21 +123,6 @@ if (
     throw new Error("PAYLOAD_SECRET must be set in production");
 }
 
-const resendApiKey = process.env.RESEND_API_KEY;
-const emailFromAddress = process.env.EMAIL_FROM_ADDRESS;
-const emailFromName = process.env.EMAIL_FROM_NAME;
-
-const emailAdapter =
-    resendApiKey && emailFromAddress && emailFromName
-        ? backgroundResetEmails(
-              resendAdapter({
-                  apiKey: resendApiKey,
-                  defaultFromAddress: emailFromAddress,
-                  defaultFromName: emailFromName,
-              }),
-          )
-        : undefined;
-
 const coachAccessibleCollections = new Set([
     "lessons",
     "exercises",
@@ -223,7 +207,7 @@ export default buildConfig({
             },
         },
     },
-    email: emailAdapter,
+    email: createEmailAdapter(),
     collections: [
         withCoachCollectionVisibility(Users),
         withCoachCollectionVisibility(Media),

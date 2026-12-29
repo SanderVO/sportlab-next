@@ -71,6 +71,12 @@ jobs:
                     --health-interval 5s
                     --health-timeout 5s
                     --health-retries 10
+            # Catches the emails; the tests read them (apps/web/e2e/mailpit.ts).
+            mailpit:
+                image: mirror.gcr.io/axllent/mailpit:v1.35.1
+                ports:
+                    - 1025:1025
+                    - 8025:8025
 
         env:
             # Throwaway CI database and secret: nothing here is used outside this job.
@@ -79,6 +85,8 @@ jobs:
             CRON_SECRET: e2e-ci-only-not-a-real-cron-secret
             # Cloudflare's public test key: accepts every Turnstile token.
             TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+            SMTP_HOST: localhost
+            SMTP_PORT: "1025"
             NEXT_PUBLIC_SERVER_URL: http://localhost:3000
             NEXT_TELEMETRY_DISABLED: "1"
 

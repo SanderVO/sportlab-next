@@ -53,6 +53,13 @@ export default defineConfig({
               url: `${baseURL}/api/health`,
               reuseExistingServer: !process.env.CI,
               timeout: 240_000,
+              // Emails go to Mailpit (e2e/mailpit.ts), never to a real inbox: an empty Resend key
+              // also overrides the one in an env file.
+              env: {
+                  RESEND_API_KEY: "",
+                  SMTP_HOST: process.env.SMTP_HOST ?? "localhost",
+                  SMTP_PORT: process.env.SMTP_PORT ?? "1025",
+              },
               stdout: "ignore",
               stderr: "pipe",
           },

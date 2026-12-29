@@ -6,6 +6,7 @@ import {
 } from "@playwright/test";
 
 import { DAY, HOUR, USERS, loginViaApi, readState } from "./fixtures";
+import { linkIn, requireMailpit, waitForEmail } from "./mailpit";
 
 /** Payload only reads the auth cookie when the request carries an allowed Origin (csrf). */
 const openContext = (
@@ -440,6 +441,61 @@ test.describe("Event sign-up", () => {
         } finally {
             if (eventId !== undefined) await deleteEvent(coach, eventId);
             await coach.dispose();
+        }
+    });
+
+    test("a guest gets a confirmation email and cancels with its link", async ({
+        page,
+        playwright,
+        baseURL,
+    }) => {
+        await requireMailpit();
+        const coach = await openContext(playwright, baseURL);
+        const guest = await openContext(playwright, baseURL);
+        const since = new Date();
+        let eventId: number | undefined;
+
+        try {
+            await loginViaApi(coach, USERS.coach.email);
+            const title = `E2E mail ${unique()}`;
+            eventId = await createEvent(coach, { title, startsAt: future() });
+            const data = {
+                firstName: "Gijs",
+                lastName: "Deelnemer",
+                email: `mail-${unique()}@example.test`,
+            };
+
+            expect((await signupGuest(guest, eventId, data)).status()).toBe(
+                200,
+            );
+            const email = await waitForEmail(data.email, { since });
+            expect(email.Subject).toBe(`Je inschrijving voor ${title}`);
+            expect(email.HTML).toContain("Hoi Gijs");
+
+            // Someone else using the address doesn't get their own name into the email.
+            await signupGuest(guest, eventId, { ...data, firstName: "Ander" });
+            const repeated = await waitForEmail(data.email, {
+                since,
+                count: 2,
+            });
+            expect(repeated.HTML).toContain("Hoi Gijs");
+            expect(repeated.HTML).not.toContain("Ander");
+
+            await page.goto(linkIn(email, "/evenementen/"));
+            await expect(
+                page.getByRole("heading", { level: 1, name: title }),
+            ).toBeVisible();
+
+            await page.goto(linkIn(email, "/event-afmelden#"));
+            await page.getByRole("button", { name: "Afmelden" }).click();
+            await expect(page.getByText("Je bent afgemeld.")).toBeVisible();
+
+            const { docs } = await registrationsForEvent(coach, eventId);
+            expect(docs.map(({ status }) => status)).toEqual(["cancelled"]);
+        } finally {
+            if (eventId !== undefined) await deleteEvent(coach, eventId);
+            await coach.dispose();
+            await guest.dispose();
         }
     });
 
