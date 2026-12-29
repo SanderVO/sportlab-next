@@ -10,6 +10,7 @@ import { writeFile } from "node:fs/promises";
 import { getPayload } from "payload";
 import configPromise from "../src/payload.config";
 import { RolesEnum } from "../src/collections/Users/roles";
+import { createEventCancelToken } from "../src/utilities/eventRegistration";
 
 const stateFile = process.env.E2E_STATE_FILE;
 const password = process.env.E2E_PASSWORD;
@@ -110,6 +111,13 @@ const resetToken = await payload.forgotPassword({
     context,
 });
 
+// Payload ignores a new request shortly after the previous one: let the tests ask for an email.
+await payload.db.updateMany({
+    collection: "users",
+    where: { email: { in: USERS.map(({ email }) => email) } },
+    data: { resetPasswordRequestedAt: null },
+});
+
 // Tokens that are still valid, of logins from 13 hours ago: past the limit for coaches, not for
 // members.
 const oldTokens: Record<string, string> = {};
@@ -148,6 +156,148 @@ for (const name of ["coach", "member"]) {
     oldTokens[name] = token!;
 }
 
-await writeFile(stateFile, JSON.stringify({ resetToken, oldTokens }, null, 2));
+// A future published event with one registered guest, and the cancel token of that
+// registration, for the cancel-link tests. Reset on every run.
+const cancelEventSlug = "e2e-afmeld-evenement";
+const cancelGuestEmail = "e2e-cancel@sportlab.test";
+const { docs: cancelEvents } = await payload.find({
+    collection: "events",
+    where: { slug: { equals: cancelEventSlug } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+});
+const cancelEventData = {
+    title: "E2E afmeld-evenement",
+    eventType: "special" as const,
+    startsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+    location: "Testlocatie",
+    signupEnabled: true,
+    slug: cancelEventSlug,
+    _status: "published" as const,
+};
+const cancelEvent = cancelEvents[0]
+    ? await payload.update({
+          collection: "events",
+          id: cancelEvents[0].id,
+          data: cancelEventData,
+          overrideAccess: true,
+          context,
+      })
+    : await payload.create({
+          collection: "events",
+          data: cancelEventData,
+          overrideAccess: true,
+          context,
+      });
+
+const { docs: cancelRegistrations } = await payload.find({
+    collection: "event-registrations",
+    where: {
+        and: [
+            { event: { equals: cancelEvent.id } },
+            { guestEmail: { equals: cancelGuestEmail } },
+        ],
+    },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+});
+const cancelRegistrationData = {
+    event: cancelEvent.id,
+    guestFirstName: "Gast",
+    guestLastName: "Afmelden",
+    guestEmail: cancelGuestEmail,
+    status: "registered" as const,
+    anonymizedAt: null,
+};
+const cancelRegistration = cancelRegistrations[0]
+    ? await payload.update({
+          collection: "event-registrations",
+          id: cancelRegistrations[0].id,
+          data: cancelRegistrationData,
+          overrideAccess: true,
+          context,
+      })
+    : await payload.create({
+          collection: "event-registrations",
+          data: cancelRegistrationData,
+          overrideAccess: true,
+          context,
+      });
+
+const eventCancel = {
+    eventId: cancelEvent.id,
+    registrationId: cancelRegistration.id,
+    token: createEventCancelToken(cancelRegistration.id),
+};
+
+// A draft event with a scheduled publish that is due, and a scheduled unpublish for tomorrow. New
+// on every run, so a page cached in an earlier run can't influence the test.
+const scheduledTitle = "E2E gepland evenement";
+const { docs: oldScheduledEvents } = await payload.find({
+    collection: "events",
+    where: { title: { equals: scheduledTitle } },
+    draft: true,
+    depth: 0,
+    joins: false,
+    pagination: false,
+    overrideAccess: true,
+});
+
+for (const { id } of oldScheduledEvents) {
+    await payload.delete({
+        collection: "payload-jobs",
+        where: { "input.doc.value": { equals: String(id) } },
+        overrideAccess: true,
+    });
+    await payload.delete({
+        collection: "events",
+        id,
+        overrideAccess: true,
+        context,
+    });
+}
+
+const scheduledEvent = await payload.create({
+    collection: "events",
+    data: {
+        ...cancelEventData,
+        title: scheduledTitle,
+        slug: `e2e-gepland-${Date.now()}`,
+        _status: "draft",
+    },
+    draft: true,
+    overrideAccess: true,
+    context,
+});
+
+for (const { type, waitUntil } of [
+    { type: "publish" as const, waitUntil: Date.now() - 60 * 1000 },
+    { type: "unpublish" as const, waitUntil: Date.now() + 24 * 60 * 60 * 1000 },
+]) {
+    await payload.jobs.queue({
+        task: "schedulePublish",
+        input: {
+            type,
+            doc: { relationTo: "events", value: scheduledEvent.id },
+        },
+        waitUntil: new Date(waitUntil),
+    });
+}
+
+await writeFile(
+    stateFile,
+    JSON.stringify(
+        {
+            resetToken,
+            oldTokens,
+            eventCancel,
+            scheduledEventSlug: scheduledEvent.slug,
+        },
+        null,
+        2,
+    ),
+);
 console.log(`Seeded ${USERS.length} e2e users.`);
 process.exit(0);

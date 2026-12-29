@@ -8,6 +8,7 @@ import {
     loginViaForm,
     readState,
 } from "./fixtures";
+import { emailsTo, linkIn, requireMailpit, waitForEmail } from "./mailpit";
 
 /** The confirmation must take focus when it replaces the form (keyboard users). */
 async function expectFocusOnStatus(page: Page) {
@@ -43,6 +44,27 @@ test.describe("Wachtwoord vergeten", () => {
             );
             await expectFocusOnStatus(page);
         }
+    });
+
+    test("emails a link to known addresses only", async ({ page }) => {
+        await requireMailpit();
+        const since = new Date();
+        const unknown = `onbekend-${Date.now()}@sportlab.test`;
+
+        // The unknown address first: once the coach's email is in, the other would be too. Not the
+        // member: Payload ignores a second request for an account shortly after the first.
+        for (const email of [unknown, USERS.coach.email]) {
+            await page.goto("/forgot-password");
+            await page.getByLabel("E-mailadres").fill(email);
+            await page
+                .getByRole("button", { name: "Stuur me een link" })
+                .click();
+            await expect(page.getByRole("status")).toBeVisible();
+        }
+
+        const email = await waitForEmail(USERS.coach.email, { since });
+        expect(linkIn(email, "/reset-password?token=")).toBeTruthy();
+        expect(await emailsTo(unknown, since)).toHaveLength(0);
     });
 
     test("checks the email address before sending", async ({ page }) => {
@@ -217,6 +239,33 @@ test.describe("Nieuw wachtwoord (/reset-password)", () => {
             await expect(
                 page.getByText("Deze link is verlopen of al gebruikt."),
             ).toBeVisible();
+        });
+
+        test("the link from the email sets a new password", async ({
+            page,
+        }) => {
+            await requireMailpit();
+            const since = new Date();
+
+            await page.goto("/forgot-password");
+            await page.getByLabel("E-mailadres").fill(USERS.reset.email);
+            await page
+                .getByRole("button", { name: "Stuur me een link" })
+                .click();
+
+            const email = await waitForEmail(USERS.reset.email, { since });
+            await page.goto(linkIn(email, "/reset-password?token="));
+
+            for (const label of ["Nieuw wachtwoord", "Herhaal wachtwoord"]) {
+                await page
+                    .getByLabel(label, { exact: true })
+                    .fill("Via-de-mail-3");
+            }
+
+            await page
+                .getByRole("button", { name: "Wachtwoord opslaan" })
+                .click();
+            await expect(page).toHaveURL(/\/dashboard$/);
         });
     });
 });

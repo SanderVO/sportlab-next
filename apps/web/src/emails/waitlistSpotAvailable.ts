@@ -1,12 +1,5 @@
 import type { Language } from "@/utilities/messages";
-import { emailLayout } from "./layout";
-
-const escapeHtml = (value: string): string =>
-    value
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+import { emailLayout, escapeHtml } from "./layout";
 
 const copy = {
     nl: {

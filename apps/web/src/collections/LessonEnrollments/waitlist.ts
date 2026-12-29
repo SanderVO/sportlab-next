@@ -1,4 +1,4 @@
-import { sql } from "@payloadcms/db-postgres";
+import { lockRow } from "@/utilities/lockRow";
 import type { Payload, PayloadRequest } from "payload";
 
 /** Statuses that take up a spot in a lesson. */
@@ -20,10 +20,6 @@ export const toId = (
 
 type Context = { payload: Payload; req?: Partial<PayloadRequest> };
 
-type TransactionDb = {
-    execute: (query: ReturnType<typeof sql>) => Promise<unknown>;
-};
-
 /**
  * Locks the lesson row until the current transaction ends (`SELECT ... FOR UPDATE`), so
  * concurrent claims on the same lesson run one after the other: the capacity check that follows
@@ -31,22 +27,10 @@ type TransactionDb = {
  * to hold the lock, so it does nothing.
  */
 export const lockLesson = async (
-    { payload, req }: Context,
+    context: Context,
     lessonId: number,
 ): Promise<void> => {
-    const transactionID = await req?.transactionID;
-
-    if (!transactionID) return;
-
-    const sessions = (
-        payload.db as unknown as {
-            sessions?: Record<string, { db: TransactionDb }>;
-        }
-    ).sessions;
-
-    await sessions?.[transactionID]?.db.execute(
-        sql`SELECT 1 FROM "lessons" WHERE "id" = ${lessonId} FOR UPDATE`,
-    );
+    await lockRow(context, "lessons", lessonId);
 };
 
 /** The number of spots of a lesson, or null when the lesson has no limit. */

@@ -20,6 +20,7 @@ import { Content } from "../../blocks/Content/config";
 import { populatePublishedAt } from "../../hooks/populatePublishedAt";
 import { generatePreviewPath } from "../../utilities/generatePreviewPath";
 import { draftOnMcpWrite } from "./hooks/draftOnMcpWrite";
+import { protectEventsPageSlug } from "./hooks/protectEventsPageSlug";
 import { revalidateDelete, revalidatePage } from "./hooks/revalidatePage";
 
 export const Pages: CollectionConfig<"pages"> = {
@@ -60,7 +61,7 @@ export const Pages: CollectionConfig<"pages"> = {
     hooks: {
         beforeOperation: [draftOnMcpWrite],
         afterChange: [revalidatePage],
-        beforeChange: [populatePublishedAt],
+        beforeChange: [populatePublishedAt, protectEventsPageSlug],
         afterDelete: [revalidateDelete],
     },
     versions: {

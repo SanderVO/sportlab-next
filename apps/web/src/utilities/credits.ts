@@ -1,4 +1,4 @@
-import { sql } from "@payloadcms/db-postgres";
+import { lockRow } from "@/utilities/lockRow";
 import type { Payload, PayloadRequest } from "payload";
 import {
     creditTypeForLessonType,
@@ -84,32 +84,16 @@ type Context = { payload: Payload; req?: Partial<PayloadRequest> };
 const asRequest = (req: Context["req"]): PayloadRequest | undefined =>
     req as PayloadRequest | undefined;
 
-type TransactionDb = {
-    execute: (query: ReturnType<typeof sql>) => Promise<unknown>;
-};
-
 /**
  * Locks the member's row until the current transaction ends (`SELECT ... FOR UPDATE`), so two
  * bookings of the same member can't both spend the last credit. Always take it after the lesson
  * lock. Without a transaction there is nothing to hold the lock, so it does nothing.
  */
 export const lockMemberCredits = async (
-    { payload, req }: Context,
+    context: Context,
     userId: number,
 ): Promise<void> => {
-    const transactionID = await req?.transactionID;
-
-    if (!transactionID) return;
-
-    const sessions = (
-        payload.db as unknown as {
-            sessions?: Record<string, { db: TransactionDb }>;
-        }
-    ).sessions;
-
-    await sessions?.[transactionID]?.db.execute(
-        sql`SELECT 1 FROM "users" WHERE "id" = ${userId} FOR UPDATE`,
-    );
+    await lockRow(context, "users", userId);
 };
 
 /** The plan credits for a type, from a populated subscription plan. */

@@ -1,5 +1,6 @@
 import { rolesOf } from "@/access/rolesOf";
 import { RolesEnum } from "@/collections/Users/roles";
+import { EVENTS_PAGE_SLUG } from "@/utilities/eventPaths";
 import type { CollectionSlug, PayloadRequest } from "payload";
 import { getPayload } from "payload";
 
@@ -67,10 +68,17 @@ export async function GET(req: NextRequest): Promise<Response> {
     }
 
     // Draft mode bypasses the published-only read filter, so only content staff
-    // (not ordinary members) may enable it.
+    // (not ordinary members) may enable it. Coaches manage events, so they may
+    // preview an event page under /evenementen/.
     const roles = rolesOf(user);
+    const isContentStaff =
+        roles.includes(RolesEnum.ADMIN) || roles.includes(RolesEnum.EDITOR);
+    const isEventCoachPreview =
+        roles.includes(RolesEnum.COACH) &&
+        collection === "events" &&
+        path.startsWith(`/${EVENTS_PAGE_SLUG}/`);
 
-    if (!roles.includes(RolesEnum.ADMIN) && !roles.includes(RolesEnum.EDITOR)) {
+    if (!isContentStaff && !isEventCoachPreview) {
         draft.disable();
         return new Response("You are not allowed to preview this page", {
             status: 403,

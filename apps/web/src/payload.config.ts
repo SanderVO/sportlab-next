@@ -1,5 +1,4 @@
 import { postgresAdapter } from "@payloadcms/db-postgres";
-import { resendAdapter } from "@payloadcms/email-resend";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { en as baseEn } from "@payloadcms/translations/languages/en";
@@ -13,6 +12,7 @@ import {
 } from "payload";
 import sharp from "sharp";
 import { fileURLToPath } from "url";
+import { userHasAdminAccess } from "./access/admin";
 import { isCoachOnlyAdminUser } from "./access/isCoachOnlyAdminUser";
 import { CoachNotes } from "./collections/CoachNotes";
 import { CreditAdjustments } from "./collections/CreditAdjustments";
@@ -35,7 +35,7 @@ import { SubscriptionPlans } from "./collections/SubscriptionPlans";
 import { Subscriptions } from "./collections/Subscriptions";
 import { Users } from "./collections/Users";
 import { hideLockedAccount } from "./collections/Users/hooks/uniformLoginFailure";
-import { backgroundResetEmails } from "./emails/backgroundResetEmails";
+import { createEmailAdapter } from "./emails/emailAdapter";
 import { Footer } from "./components/Footer/config";
 import { Header } from "./components/Header/config";
 import { Organization } from "./components/Organization/config";
@@ -43,6 +43,7 @@ import { TvAccess } from "./components/TvAccess/config";
 import { WhatsApp } from "./components/WhatsApp/config";
 import { migrations } from "./migrations-postgres";
 import { plugins } from "./plugins";
+import { isValidCronSecret } from "./utilities/cronSecret";
 import { getServerSideURL } from "./utilities/getURL";
 
 const nl = {
@@ -124,25 +125,11 @@ if (
     throw new Error("PAYLOAD_SECRET must be set in production");
 }
 
-const resendApiKey = process.env.RESEND_API_KEY;
-const emailFromAddress = process.env.EMAIL_FROM_ADDRESS;
-const emailFromName = process.env.EMAIL_FROM_NAME;
-
-const emailAdapter =
-    resendApiKey && emailFromAddress && emailFromName
-        ? backgroundResetEmails(
-              resendAdapter({
-                  apiKey: resendApiKey,
-                  defaultFromAddress: emailFromAddress,
-                  defaultFromName: emailFromName,
-              }),
-          )
-        : undefined;
-
 const coachAccessibleCollections = new Set([
     "lessons",
     "exercises",
     "events",
+    "event-registrations",
     "programs",
     "credit-adjustments",
 ]);
@@ -222,7 +209,20 @@ export default buildConfig({
             },
         },
     },
-    email: emailAdapter,
+    email: createEmailAdapter(),
+    // The host calls /api/payload-jobs/run every minute to publish what is scheduled (see README).
+    // No `autoRun`: outside a request, Next.js can't refresh the cached pages.
+    jobs: {
+        access: {
+            run: ({ req }) =>
+                isValidCronSecret(req.headers.get("authorization")) ||
+                userHasAdminAccess({
+                    payload: req.payload,
+                    req,
+                    user: req.user,
+                }),
+        },
+    },
     collections: [
         withCoachCollectionVisibility(Users),
         withCoachCollectionVisibility(Media),

@@ -112,6 +112,78 @@ const websiteCatalog = {
         nl: "Dit tarief is nog gekoppeld aan een abonnement of is het huidige tarief van een plan. Zet het tarief op inactief in plaats van het te verwijderen.",
         en: "This price is still linked to a subscription or is a plan's current price. Set the price to inactive instead of deleting it.",
     },
+    eventEndsBeforeStart: {
+        nl: "De einddatum moet gelijk zijn aan of na de startdatum liggen.",
+        en: "The end date must be the same as or after the start date.",
+    },
+    signupClosesBeforeOpen: {
+        nl: "Inschrijven sluiten moet na het openen liggen.",
+        en: "Sign-up must close after it opens.",
+    },
+    eventFull: {
+        nl: "Dit evenement is vol.",
+        en: "This event is full.",
+    },
+    eventRegistrationIdentity: {
+        nl: "Vul een gebruiker in of de voornaam, achternaam en het e-mailadres van de gast.",
+        en: "Provide a user, or the guest's first name, last name and email address.",
+    },
+    eventsPageSlugLocked: {
+        nl: "De slug van deze pagina kan niet worden gewijzigd: de evenementpagina's staan eronder (/evenementen/...).",
+        en: "The slug of this page cannot be changed: the event pages live under it (/evenementen/...).",
+    },
+    eventNotFound: {
+        nl: "Dit evenement bestaat niet.",
+        en: "This event doesn't exist.",
+    },
+    eventSignupDisabled: {
+        nl: "Inschrijven voor dit evenement is niet mogelijk.",
+        en: "Sign-up for this event is not available.",
+    },
+    eventSignupNotOpenYet: {
+        nl: "Inschrijven voor dit evenement is nog niet geopend.",
+        en: "Sign-up for this event hasn't opened yet.",
+    },
+    eventSignupClosed: {
+        nl: "Inschrijven voor dit evenement is gesloten.",
+        en: "Sign-up for this event is closed.",
+    },
+    eventSignupInvalidName: {
+        nl: "Vul een geldige naam in van maximaal 60 tekens, zonder tekens als <, > of /.",
+        en: "Enter a valid name of up to 60 characters, without characters like <, > or /.",
+    },
+    eventSignupInvalidEmail: {
+        nl: "Vul een geldig e-mailadres in.",
+        en: "Enter a valid email address.",
+    },
+    eventSignupInvalidRequest: {
+        nl: "De aanvraag is ongeldig.",
+        en: "The request is invalid.",
+    },
+    eventSignupTooManyRequests: {
+        nl: "Te veel inschrijvingen. Probeer het later opnieuw.",
+        en: "Too many sign-ups. Try again later.",
+    },
+    eventNotRegistered: {
+        nl: "Je bent niet ingeschreven voor dit evenement.",
+        en: "You aren't registered for this event.",
+    },
+    eventCancelInvalid: {
+        nl: "Deze afmeldlink is niet geldig.",
+        en: "This cancellation link isn't valid.",
+    },
+    eventCancelClosed: {
+        nl: "Het evenement is al begonnen. Afmelden is niet meer mogelijk.",
+        en: "The event has already started. You can no longer cancel.",
+    },
+    eventCancelAttended: {
+        nl: "Je staat als aanwezig geregistreerd en kunt je niet meer afmelden.",
+        en: "You're marked as attended, so you can no longer cancel.",
+    },
+    eventCancelAnonymized: {
+        nl: "Deze inschrijving is niet meer te wijzigen.",
+        en: "This registration can no longer be changed.",
+    },
 } as const satisfies Record<string, Record<Language, string>>;
 
 const serverMessages = (language: Language) => ({

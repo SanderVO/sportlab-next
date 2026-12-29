@@ -20,7 +20,7 @@ A lesson as a card with its image on Lessen: the image and time on top, title, c
 | Vol | no room | "Vol · 2 op de wachtlijst" | "Op wachtlijst" ghost |
 | Op de wachtlijst | `waitlisted` | "Vol · jij bent 2e op de wachtlijst" | `.app-tag.line` "Wachtlijst · 2e" |
 | Plek aangeboden | `waitlisted` + `waitlistNotifiedAt` | "Er is een plek voor je vrij" | "Bevestig plek" `sl-btn-ink` (disabled with "Geen credits" when none are left) |
-| Gevolgd | `completed` | — | `.app-tag.line` + `check` "Gevolgd" |
+| Gevolgd | the lesson is over, the member had a spot and wasn't a no-show | — | `.app-tag.line` + `check` "Gevolgd" |
 | Afgelopen | past, not enrolled | — | "Afgelopen" in `text-muted` |
 
 - No orange in a card. Tapping the card (outside the button) opens the lesson detail.

@@ -263,6 +263,27 @@ export const enum_events_event_type = pgEnum("enum_events_event_type", [
     "hyrox",
     "special",
 ]);
+export const enum_events_event_status = pgEnum("enum_events_event_status", [
+    "scheduled",
+    "rescheduled",
+    "cancelled",
+]);
+export const enum_events_status = pgEnum("enum_events_status", [
+    "draft",
+    "published",
+]);
+export const enum__events_v_version_event_type = pgEnum(
+    "enum__events_v_version_event_type",
+    ["running", "hyrox", "special"],
+);
+export const enum__events_v_version_event_status = pgEnum(
+    "enum__events_v_version_event_status",
+    ["scheduled", "rescheduled", "cancelled"],
+);
+export const enum__events_v_version_status = pgEnum(
+    "enum__events_v_version_status",
+    ["draft", "published"],
+);
 export const enum_subscription_plan_prices_interval = pgEnum(
     "enum_subscription_plan_prices_interval",
     ["week", "month", "year"],
@@ -2227,9 +2248,10 @@ export const events = pgTable(
     "events",
     {
         id: serial("id").primaryKey(),
-        title: varchar("title").notNull(),
+        title: varchar("title"),
         description: varchar("description"),
-        eventType: enum_events_event_type("event_type").notNull(),
+        content: jsonb("content"),
+        eventType: enum_events_event_type("event_type"),
         bannerImage: integer("banner_image_id").references(() => media.id, {
             onDelete: "set null",
         }),
@@ -2237,13 +2259,24 @@ export const events = pgTable(
             mode: "string",
             withTimezone: true,
             precision: 3,
-        }).notNull(),
+        }),
         endsAt: timestamp("ends_at", {
             mode: "string",
             withTimezone: true,
             precision: 3,
         }),
+        eventStatus:
+            enum_events_event_status("event_status").default("scheduled"),
+        previousStartsAt: timestamp("previous_starts_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
         location: varchar("location"),
+        address_streetAddress: varchar("address_street_address"),
+        address_postalCode: varchar("address_postal_code"),
+        address_addressLocality: varchar("address_address_locality"),
+        signupEnabled: boolean("signup_enabled").default(false),
         capacity: numeric("capacity", { mode: "number" }),
         signupOpenAt: timestamp("signup_open_at", {
             mode: "string",
@@ -2271,12 +2304,121 @@ export const events = pgTable(
         })
             .defaultNow()
             .notNull(),
+        _status: enum_events_status("_status").default("draft"),
     },
     (columns) => [
         index("events_banner_image_idx").on(columns.bannerImage),
         uniqueIndex("events_slug_idx").on(columns.slug),
         index("events_updated_at_idx").on(columns.updatedAt),
         index("events_created_at_idx").on(columns.createdAt),
+        index("events__status_idx").on(columns._status),
+    ],
+);
+
+export const _events_v = pgTable(
+    "_events_v",
+    {
+        id: serial("id").primaryKey(),
+        parent: integer("parent_id").references(() => events.id, {
+            onDelete: "set null",
+        }),
+        version_title: varchar("version_title"),
+        version_description: varchar("version_description"),
+        version_content: jsonb("version_content"),
+        version_eventType:
+            enum__events_v_version_event_type("version_event_type"),
+        version_bannerImage: integer("version_banner_image_id").references(
+            () => media.id,
+            {
+                onDelete: "set null",
+            },
+        ),
+        version_startsAt: timestamp("version_starts_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
+        version_endsAt: timestamp("version_ends_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
+        version_eventStatus: enum__events_v_version_event_status(
+            "version_event_status",
+        ).default("scheduled"),
+        version_previousStartsAt: timestamp("version_previous_starts_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
+        version_location: varchar("version_location"),
+        version_address_streetAddress: varchar(
+            "version_address_street_address",
+        ),
+        version_address_postalCode: varchar("version_address_postal_code"),
+        version_address_addressLocality: varchar(
+            "version_address_address_locality",
+        ),
+        version_signupEnabled: boolean("version_signup_enabled").default(false),
+        version_capacity: numeric("version_capacity", { mode: "number" }),
+        version_signupOpenAt: timestamp("version_signup_open_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
+        version_signupCloseAt: timestamp("version_signup_close_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
+        version_generateSlug: boolean("version_generate_slug").default(true),
+        version_slug: varchar("version_slug"),
+        version_updatedAt: timestamp("version_updated_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
+        version_createdAt: timestamp("version_created_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
+        version__status:
+            enum__events_v_version_status("version__status").default("draft"),
+        createdAt: timestamp("created_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        })
+            .defaultNow()
+            .notNull(),
+        updatedAt: timestamp("updated_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        })
+            .defaultNow()
+            .notNull(),
+        latest: boolean("latest"),
+    },
+    (columns) => [
+        index("_events_v_parent_idx").on(columns.parent),
+        index("_events_v_version_version_banner_image_idx").on(
+            columns.version_bannerImage,
+        ),
+        index("_events_v_version_version_slug_idx").on(columns.version_slug),
+        index("_events_v_version_version_updated_at_idx").on(
+            columns.version_updatedAt,
+        ),
+        index("_events_v_version_version_created_at_idx").on(
+            columns.version_createdAt,
+        ),
+        index("_events_v_version_version__status_idx").on(
+            columns.version__status,
+        ),
+        index("_events_v_created_at_idx").on(columns.createdAt),
+        index("_events_v_updated_at_idx").on(columns.updatedAt),
+        index("_events_v_latest_idx").on(columns.latest),
     ],
 );
 
@@ -2819,21 +2961,27 @@ export const event_registrations = pgTable(
     "event_registrations",
     {
         id: serial("id").primaryKey(),
-        user: integer("user_id")
-            .notNull()
-            .references(() => users.id, {
-                onDelete: "set null",
-            }),
+        user: integer("user_id").references(() => users.id, {
+            onDelete: "set null",
+        }),
         event: integer("event_id")
             .notNull()
             .references(() => events.id, {
                 onDelete: "set null",
             }),
+        guestFirstName: varchar("guest_first_name"),
+        guestLastName: varchar("guest_last_name"),
+        guestEmail: varchar("guest_email"),
         status: enum_event_registrations_status("status")
             .notNull()
             .default("registered"),
         addedBy: integer("added_by_id").references(() => users.id, {
             onDelete: "set null",
+        }),
+        anonymizedAt: timestamp("anonymized_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
         }),
         updatedAt: timestamp("updated_at", {
             mode: "string",
@@ -2857,6 +3005,10 @@ export const event_registrations = pgTable(
         index("event_registrations_updated_at_idx").on(columns.updatedAt),
         index("event_registrations_created_at_idx").on(columns.createdAt),
         uniqueIndex("user_event_idx").on(columns.user, columns.event),
+        uniqueIndex("event_guestEmail_idx").on(
+            columns.event,
+            columns.guestEmail,
+        ),
     ],
 );
 
@@ -3380,15 +3532,6 @@ export const payload_mcp_api_keys = pgTable(
         ).default(false),
         programEnrollments_update: boolean(
             "program_enrollments_update",
-        ).default(false),
-        eventRegistrations_find: boolean("event_registrations_find").default(
-            false,
-        ),
-        eventRegistrations_create: boolean(
-            "event_registrations_create",
-        ).default(false),
-        eventRegistrations_update: boolean(
-            "event_registrations_update",
         ).default(false),
         healthMeasurements_find: boolean("health_measurements_find").default(
             false,
@@ -5035,6 +5178,18 @@ export const relations_events = relations(events, ({ one }) => ({
         relationName: "bannerImage",
     }),
 }));
+export const relations__events_v = relations(_events_v, ({ one }) => ({
+    parent: one(events, {
+        fields: [_events_v.parent],
+        references: [events.id],
+        relationName: "parent",
+    }),
+    version_bannerImage: one(media, {
+        fields: [_events_v.version_bannerImage],
+        references: [media.id],
+        relationName: "version_bannerImage",
+    }),
+}));
 export const relations_exercises = relations(exercises, () => ({}));
 export const relations_programs = relations(programs, ({ one }) => ({
     bannerImage: one(media, {
@@ -5827,6 +5982,11 @@ type DatabaseSchema = {
     enum_lesson_templates_default_workout_blocks_timer_mode: typeof enum_lesson_templates_default_workout_blocks_timer_mode;
     enum_lesson_templates_type: typeof enum_lesson_templates_type;
     enum_events_event_type: typeof enum_events_event_type;
+    enum_events_event_status: typeof enum_events_event_status;
+    enum_events_status: typeof enum_events_status;
+    enum__events_v_version_event_type: typeof enum__events_v_version_event_type;
+    enum__events_v_version_event_status: typeof enum__events_v_version_event_status;
+    enum__events_v_version_status: typeof enum__events_v_version_status;
     enum_subscription_plan_prices_interval: typeof enum_subscription_plan_prices_interval;
     enum_subscriptions_status: typeof enum_subscriptions_status;
     enum_credit_adjustments_credit_type: typeof enum_credit_adjustments_credit_type;
@@ -5902,6 +6062,7 @@ type DatabaseSchema = {
     lesson_templates: typeof lesson_templates;
     lesson_templates_rels: typeof lesson_templates_rels;
     events: typeof events;
+    _events_v: typeof _events_v;
     exercises: typeof exercises;
     programs: typeof programs;
     subscription_plans: typeof subscription_plans;
@@ -6006,6 +6167,7 @@ type DatabaseSchema = {
     relations_lesson_templates_rels: typeof relations_lesson_templates_rels;
     relations_lesson_templates: typeof relations_lesson_templates;
     relations_events: typeof relations_events;
+    relations__events_v: typeof relations__events_v;
     relations_exercises: typeof relations_exercises;
     relations_programs: typeof relations_programs;
     relations_subscription_plans: typeof relations_subscription_plans;

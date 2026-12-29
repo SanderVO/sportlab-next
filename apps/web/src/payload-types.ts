@@ -102,6 +102,9 @@ export interface Config {
     users: {
       subscriptions: 'subscriptions';
     };
+    events: {
+      registrations: 'event-registrations';
+    };
     programs: {
       lessons: 'lessons';
     };
@@ -1123,20 +1126,93 @@ export interface Program {
 export interface Event {
   id: number;
   title: string;
+  /**
+   * Short summary, shown in the timeline and at the top of the detail page.
+   */
   description?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   eventType: 'running' | 'hyrox' | 'special';
   bannerImage?: (number | null) | Media;
   startsAt: string;
   endsAt?: string | null;
+  /**
+   * Shown on the website and to search engines. Moved: also change the start date. Cancelled: sign-up closes. Everyone who signed up gets an email as soon as you publish.
+   */
+  eventStatus?: ('scheduled' | 'rescheduled' | 'cancelled') | null;
+  /**
+   * Empty = the date before you changed it.
+   */
+  previousStartsAt?: string | null;
+  /**
+   * Name of the place. Empty = Sportlab.
+   */
   location?: string | null;
+  /**
+   * Only for an event somewhere else. Empty = the address of Sportlab.
+   */
+  address?: {
+    streetAddress?: string | null;
+    postalCode?: string | null;
+    addressLocality?: string | null;
+  };
+  /**
+   * Let visitors sign up for this event on the website.
+   */
+  signupEnabled?: boolean | null;
+  /**
+   * Empty = unlimited.
+   */
   capacity?: number | null;
   signupOpenAt?: string | null;
+  /**
+   * Empty = until the event starts.
+   */
   signupCloseAt?: string | null;
+  registrations?: {
+    docs?: (number | EventRegistration)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
   slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-registrations".
+ */
+export interface EventRegistration {
+  id: number;
+  user?: (number | null) | User;
+  event: number | Event;
+  guestFirstName?: string | null;
+  guestLastName?: string | null;
+  guestEmail?: string | null;
+  status: 'registered' | 'waitlist' | 'cancelled' | 'attended';
+  /**
+   * Automatically set via a hook.
+   */
+  addedBy?: (number | null) | User;
+  anonymizedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1267,22 +1343,6 @@ export interface ProgramEnrollment {
   user: number | User;
   program: number | Program;
   status: 'enrolled' | 'active' | 'completed' | 'dropped';
-  /**
-   * Automatically set via a hook.
-   */
-  addedBy?: (number | null) | User;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "event-registrations".
- */
-export interface EventRegistration {
-  id: number;
-  user: number | User;
-  event: number | Event;
-  status: 'registered' | 'waitlist' | 'cancelled' | 'attended';
   /**
    * Automatically set via a hook.
    */
@@ -1720,20 +1780,6 @@ export interface PayloadMcpApiKey {
     create?: boolean | null;
     /**
      * Allow clients to update program-enrollments.
-     */
-    update?: boolean | null;
-  };
-  eventRegistrations?: {
-    /**
-     * Allow clients to find event-registrations.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create event-registrations.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update event-registrations.
      */
     update?: boolean | null;
   };
@@ -2462,18 +2508,31 @@ export interface LessonTemplatesSelect<T extends boolean = true> {
 export interface EventsSelect<T extends boolean = true> {
   title?: T;
   description?: T;
+  content?: T;
   eventType?: T;
   bannerImage?: T;
   startsAt?: T;
   endsAt?: T;
+  eventStatus?: T;
+  previousStartsAt?: T;
   location?: T;
+  address?:
+    | T
+    | {
+        streetAddress?: T;
+        postalCode?: T;
+        addressLocality?: T;
+      };
+  signupEnabled?: T;
   capacity?: T;
   signupOpenAt?: T;
   signupCloseAt?: T;
+  registrations?: T;
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2641,8 +2700,12 @@ export interface ProgramEnrollmentsSelect<T extends boolean = true> {
 export interface EventRegistrationsSelect<T extends boolean = true> {
   user?: T;
   event?: T;
+  guestFirstName?: T;
+  guestLastName?: T;
+  guestEmail?: T;
   status?: T;
   addedBy?: T;
+  anonymizedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2901,13 +2964,6 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         update?: T;
       };
   programEnrollments?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  eventRegistrations?:
     | T
     | {
         find?: T;
@@ -3483,6 +3539,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'posts';
           value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: number | Event;
         } | null);
     global?: string | null;
     user?:

@@ -27,6 +27,26 @@ Migrations are created with `pnpm web exec payload migrate:create <name>`, and `
 
 After a schema change, run `pnpm generate:schema-doc` from the root. It writes `docs/data-schema.md` at the repo root.
 
+### Emails
+
+Locally, [Mailpit](https://mailpit.axllent.org) catches every email so nothing reaches a real inbox. On macOS, install it with Homebrew:
+
+```bash
+brew install mailpit
+mailpit
+```
+
+On any system with Docker (Linux, Windows, macOS):
+
+```bash
+docker run -d --name mailpit -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:v1.35.1
+docker stop mailpit    # and `docker start mailpit` to use it again
+```
+
+The inbox is on http://localhost:8025.
+
+Set `SMTP_HOST=localhost` and `SMTP_PORT=1025` in your env file and restart the server. During development `SMTP_HOST` wins over Resend. In production a configured Resend always wins. With neither, Payload writes emails to the console.
+
 ## End-to-end tests
 
 Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 12 hours for coaches and editors, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren, reset-password, the auth hardening (unlock, inactive accounts, password length, current password when changing it, limits per IP address, uniform login errors, MCP keys, the first-user endpoint), waitlist credits, the light and dark theme and the language switch.
@@ -38,7 +58,7 @@ pnpm web test:e2e                           # or test:e2e:ui to watch them
 
 - They need the local Postgres from `.env`/`.env.local`. If a dev server is running on port 3000 they use it, otherwise they start `next dev` and stop it afterwards.
 - Before every run, `scripts/e2e-seed.ts` creates or resets four test accounts (`e2e-member`, `e2e-coach`, `e2e-admin`, `e2e-reset`, all `@sportlab.test`). It refuses a database that isn't on this machine unless `E2E_ALLOW_REMOTE_DB=true`. Set `E2E_BASE_URL` to test another server.
-- No mail is sent: without a Resend key Payload writes emails to the console, and the reset token comes from the seed.
+- No real mail is sent: the server the tests start sends to Mailpit (see [Emails](#emails)), and the tests that follow a link from an email read it there. Without Mailpit those tests are skipped locally; in CI they fail. If the tests use a server that is already running, it needs `SMTP_HOST` itself. `MAILPIT_URL` overrides `http://localhost:8025`.
 - On GitHub they run for every pull request that touches the web app (`.github/workflows/e2e.yml`), against a **production build** (`next build` without a database, like the Docker image, then `next start`) and a throwaway Postgres. Payload runs the real migrations on that empty database, so a schema change without a migration fails the PR. When the tests fail, the HTML report and traces are attached to the run as `playwright-report`.
 - To reproduce CI locally, against an empty local database (never your dev database: the migrations run on it):
 
@@ -49,6 +69,39 @@ pnpm web test:e2e                           # or test:e2e:ui to watch them
     dropdb sportlab_e2e_ci
     ```
 
+## Event sign-ups and guest data
+
+Events can be signed up for on the website when `signupEnabled` is set. The public API lives under `/api/event-signup`:
+
+| Endpoint                             | Purpose                                                                                                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/event-signup/{eventId}`    | State of sign-up (`disabled`, `notOpenYet`, `open`, `full`, `closed`), capacity and spots left, and the signed-in member's registration. 404 for unknown or unpublished events. |
+| `POST /api/event-signup/{eventId}`   | Sign up: `{}` for a signed-in member, or `{ firstName, lastName, email }` plus the `x-turnstile-token` header for a guest. Answers 400, 409 when full or 429 when rate limited. |
+| `DELETE /api/event-signup/{eventId}` | A signed-in member cancels their own registration.                                                                                                                              |
+| `POST /api/event-signup/cancel`      | Cancels with `{ id, token }` from the link in the confirmation email.                                                                                                           |
+
+The confirmation email links to `/event-afmelden#id=<registrationId>&token=<token>`. The token sits in the URL fragment, so it never reaches server logs or analytics. Guests' contact details are kept for at most 90 days after the event ends; `POST /api/anonymize-event-guests` wipes them (first name becomes "Gast", last name and email become empty, `anonymizedAt` is set) and returns `{ ok, anonymized }`. It is idempotent.
+
+When a published event is marked as moved or cancelled, everyone who is registered gets an email. The server sends them in the background, one by one because of Resend's rate limit, and logs how many it sent. Emails that are still waiting are lost if the server restarts.
+
+The job is one of the [scheduled jobs](#scheduled-jobs).
+
+## Scheduled jobs
+
+The app doesn't start these itself. Set `CRON_SECRET` and let your host (a scheduled task) or an external cron call them:
+
+| How often    | Request                            | What it does                                                        |
+| ------------ | ---------------------------------- | ------------------------------------------------------------------- |
+| Every minute | `GET /api/payload-jobs/run`        | Publishes and unpublishes the pages, posts and events that are due. |
+| Daily        | `POST /api/anonymize-event-guests` | Wipes the contact details of guests 90 days after the event.        |
+
+```bash
+curl -fsS https://sportlabgroningen.nl/api/payload-jobs/run -H "Authorization: Bearer $CRON_SECRET"
+curl -fsS -X POST https://sportlabgroningen.nl/api/anonymize-event-guests -H "Authorization: Bearer $CRON_SECRET"
+```
+
+Both also accept an admin session. Locally, call them yourself to test something that is scheduled. Something that is already due when the job runs, for example after downtime, is still published.
+
 ## Build and deploy
 
 `Dockerfile` here is built with the **repo root** as the build context:
@@ -57,8 +110,8 @@ pnpm web test:e2e                           # or test:e2e:ui to watch them
 docker build -f apps/web/Dockerfile .
 ```
 
-`next.config.ts` sets `outputFileTracingRoot` to the repo root, so the standalone server ends up at `apps/web/server.js` inside the image. CI (`.github/workflows/docker-image.yml`) builds and pushes the image to GHCR, then triggers Coolify.
+`next.config.ts` sets `outputFileTracingRoot` to the repo root, so the standalone server ends up at `apps/web/server.js` inside the image. CI (`.github/workflows/docker-image.yml`) builds and pushes the image to GHCR, then triggers a deploy.
 
 For a new, empty production database, set `ALLOW_FIRST_USER_REGISTRATION=true` while you create the first admin at `/admin`, and remove it afterwards. Without it, creating the first user is refused, so nobody else can claim the site.
 
-Coolify checks `/api/health`, which only says that the server runs, so a database outage doesn't take the container out of service. Point uptime monitoring at `/api/health/db`: it answers 503 when the database doesn't respond or every connection is taken.
+Use `/api/health` as the container's health check. It only says that the server runs, so a database outage doesn't take the container out of service. Point uptime monitoring at `/api/health/db`: it answers 503 when the database doesn't respond or every connection is taken.
