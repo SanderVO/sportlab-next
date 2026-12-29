@@ -76,6 +76,9 @@ jobs:
             # Throwaway CI database and secret: nothing here is used outside this job.
             DATABASE_URL: postgres://postgres:postgres@localhost:5432/sportlab_e2e
             PAYLOAD_SECRET: e2e-ci-only-not-a-real-secret
+            CRON_SECRET: e2e-ci-only-not-a-real-cron-secret
+            # Cloudflare's public test key: accepts every Turnstile token.
+            TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
             NEXT_PUBLIC_SERVER_URL: http://localhost:3000
             NEXT_TELEMETRY_DISABLED: "1"
 

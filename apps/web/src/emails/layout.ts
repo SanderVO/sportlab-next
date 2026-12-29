@@ -1,3 +1,10 @@
+export const escapeHtml = (value: string): string =>
+    value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
 // Email clients ignore external CSS, so brand colors are inlined (see docs/style-guide.md).
 export const emailLayout = (content: string): string => `<!DOCTYPE html>
 <html lang="nl">

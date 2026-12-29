@@ -49,6 +49,28 @@ pnpm web test:e2e                           # or test:e2e:ui to watch them
     dropdb sportlab_e2e_ci
     ```
 
+## Event sign-ups and guest data
+
+Events can be signed up for on the website when `signupEnabled` is set. The public API lives under `/api/event-signup`:
+
+| Endpoint                             | Purpose                                                                                                                                                                                 |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/event-signup/{eventId}`    | State of sign-up (`disabled`, `notOpenYet`, `open`, `full`, `closed`), capacity and spots left, and the signed-in member's registration. 404 for unknown or unpublished events.         |
+| `POST /api/event-signup/{eventId}`   | Sign up: `{}` for a signed-in member, or `{ firstName, lastName, email, phone? }` plus the `x-turnstile-token` header for a guest. Answers 400, 409 when full or 429 when rate limited. |
+| `DELETE /api/event-signup/{eventId}` | A signed-in member cancels their own registration.                                                                                                                                      |
+| `POST /api/event-signup/cancel`      | Cancels with `{ id, token }` from the link in the confirmation email.                                                                                                                   |
+
+The confirmation email links to `/event-afmelden#id=<registrationId>&token=<token>`. The token sits in the URL fragment, so it never reaches server logs or analytics. Guests' contact details are kept for at most 90 days after the event ends; `POST /api/anonymize-event-guests` wipes them (first name becomes "Gast", last name/email/phone become empty, `anonymizedAt` is set) and returns `{ ok, anonymized }`. It is idempotent.
+
+Schedule that job **daily in Coolify** (for example a scheduled task running from the app container, or an external cron with the same URL and header):
+
+```bash
+curl -fsS -X POST https://sportlabgroningen.nl/api/anonymize-event-guests \
+  -H "Authorization: Bearer $CRON_SECRET"
+```
+
+`CRON_SECRET` is the same secret as the lesson-generation cron job; the endpoint also accepts an admin session.
+
 ## Build and deploy
 
 `Dockerfile` here is built with the **repo root** as the build context:

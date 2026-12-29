@@ -1,27 +1,13 @@
 import { userHasAdminAccess } from "@/access/admin";
+import { isValidCronSecret } from "@/utilities/cronSecret";
 import { generateLessons } from "@/utilities/generateLessons";
 import config from "@payload-config";
-import { timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import type { PayloadRequest } from "payload";
 import { getPayload } from "payload";
 
 const MAX_DAYS_AHEAD = 120;
-
-const isValidCronSecret = (header: string | null): boolean => {
-    const secret = process.env.CRON_SECRET;
-
-    if (!secret || !header) return false;
-
-    const expected = Buffer.from(`Bearer ${secret}`);
-    const received = Buffer.from(header);
-
-    return (
-        expected.length === received.length &&
-        timingSafeEqual(expected, received)
-    );
-};
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
     try {

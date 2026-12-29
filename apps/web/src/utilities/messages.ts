@@ -132,6 +132,62 @@ const websiteCatalog = {
         nl: "De slug van deze pagina kan niet worden gewijzigd: de evenementpagina's staan eronder (/evenementen/...).",
         en: "The slug of this page cannot be changed: the event pages live under it (/evenementen/...).",
     },
+    eventNotFound: {
+        nl: "Dit evenement bestaat niet.",
+        en: "This event doesn't exist.",
+    },
+    eventSignupDisabled: {
+        nl: "Inschrijven voor dit evenement is niet mogelijk.",
+        en: "Sign-up for this event is not available.",
+    },
+    eventSignupNotOpenYet: {
+        nl: "Inschrijven voor dit evenement is nog niet geopend.",
+        en: "Sign-up for this event hasn't opened yet.",
+    },
+    eventSignupClosed: {
+        nl: "Inschrijven voor dit evenement is gesloten.",
+        en: "Sign-up for this event is closed.",
+    },
+    eventSignupInvalidName: {
+        nl: "Vul een geldige naam in van maximaal 60 tekens, zonder tekens als <, > of /.",
+        en: "Enter a valid name of up to 60 characters, without characters like <, > or /.",
+    },
+    eventSignupInvalidEmail: {
+        nl: "Vul een geldig e-mailadres in.",
+        en: "Enter a valid email address.",
+    },
+    eventSignupInvalidPhone: {
+        nl: "Vul een geldig telefoonnummer in van maximaal 30 tekens.",
+        en: "Enter a valid phone number of up to 30 characters.",
+    },
+    eventSignupInvalidRequest: {
+        nl: "De aanvraag is ongeldig.",
+        en: "The request is invalid.",
+    },
+    eventSignupTooManyRequests: {
+        nl: "Te veel inschrijvingen. Probeer het later opnieuw.",
+        en: "Too many sign-ups. Try again later.",
+    },
+    eventNotRegistered: {
+        nl: "Je bent niet ingeschreven voor dit evenement.",
+        en: "You aren't registered for this event.",
+    },
+    eventCancelInvalid: {
+        nl: "Deze afmeldlink is niet geldig.",
+        en: "This cancellation link isn't valid.",
+    },
+    eventCancelClosed: {
+        nl: "Het evenement is al begonnen. Afmelden is niet meer mogelijk.",
+        en: "The event has already started. You can no longer cancel.",
+    },
+    eventCancelAttended: {
+        nl: "Je staat als aanwezig geregistreerd en kunt je niet meer afmelden.",
+        en: "You're marked as attended, so you can no longer cancel.",
+    },
+    eventCancelAnonymized: {
+        nl: "Deze inschrijving is niet meer te wijzigen.",
+        en: "This registration can no longer be changed.",
+    },
 } as const satisfies Record<string, Record<Language, string>>;
 
 const serverMessages = (language: Language) => ({
