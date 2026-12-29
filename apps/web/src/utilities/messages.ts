@@ -112,6 +112,26 @@ const websiteCatalog = {
         nl: "Dit tarief is nog gekoppeld aan een abonnement of is het huidige tarief van een plan. Zet het tarief op inactief in plaats van het te verwijderen.",
         en: "This price is still linked to a subscription or is a plan's current price. Set the price to inactive instead of deleting it.",
     },
+    eventEndsBeforeStart: {
+        nl: "De einddatum moet gelijk zijn aan of na de startdatum liggen.",
+        en: "The end date must be the same as or after the start date.",
+    },
+    signupClosesBeforeOpen: {
+        nl: "Inschrijven sluiten moet na het openen liggen.",
+        en: "Sign-up must close after it opens.",
+    },
+    eventFull: {
+        nl: "Dit evenement is vol.",
+        en: "This event is full.",
+    },
+    eventRegistrationIdentity: {
+        nl: "Vul een gebruiker in of de voornaam, achternaam en het e-mailadres van de gast.",
+        en: "Provide a user, or the guest's first name, last name and email address.",
+    },
+    eventsPageSlugLocked: {
+        nl: "De slug van deze pagina kan niet worden gewijzigd: de evenementpagina's staan eronder (/evenementen/...).",
+        en: "The slug of this page cannot be changed: the event pages live under it (/evenementen/...).",
+    },
 } as const satisfies Record<string, Record<Language, string>>;
 
 const serverMessages = (language: Language) => ({

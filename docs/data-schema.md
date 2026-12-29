@@ -300,18 +300,21 @@ Les sjabloon
 
 ### events
 
-Evenement
+Evenement · drafts
 
 - `title` (text, required): Titel
 - `description` (textarea): Omschrijving
+- `content` (richText): Inhoud detailpagina
 - `eventType` (select, required, one of: running, hyrox, special): Type
 - `bannerImage` (upload, → media): Banner afbeelding
 - `startsAt` (date, required): Startdatum
 - `endsAt` (date): Einddatum
 - `location` (text): Locatie
-- `capacity` (number): Capaciteit
+- `signupEnabled` (checkbox, default false): Inschrijven via de website
+- `capacity` (number, min 1): Capaciteit
 - `signupOpenAt` (date): Inschrijven geopend vanaf
 - `signupCloseAt` (date): Inschrijven gesloten vanaf
+- `registrations` (join): Inschrijvingen
 - `generateSlug` (checkbox, default true): Generate Slug
 - `slug` (text): Slug
 - `updatedAt` (date)
@@ -465,10 +468,15 @@ Programma deelname
 
 Event inschrijving
 
-- `user` (relationship, required, → users): Gebruiker
+- `user` (relationship, → users): Gebruiker
 - `event` (relationship, required, → events): Event
+- `guestFirstName` (text): Voornaam gast
+- `guestLastName` (text): Achternaam gast
+- `guestEmail` (email): E-mailadres gast
+- `guestPhone` (text): Telefoonnummer gast
 - `status` (select, required, one of: registered, waitlist, cancelled, attended, default "registered"): Status
 - `addedBy` (relationship, → users): Toegevoegd door
+- `anonymizedAt` (date): Geanonimiseerd op
 - `updatedAt` (date)
 - `createdAt` (date)
 

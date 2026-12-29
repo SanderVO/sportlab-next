@@ -1,6 +1,8 @@
 import { adminCoachOrSelf } from "@/access/adminCoachOrSelf";
 import { isAdminOrCoach } from "@/access/isAdminOrCoach";
 import type { CollectionConfig } from "payload";
+import { enforceEventCapacity } from "./hooks/enforceEventCapacity";
+import { validateRegistrationIdentity } from "./hooks/validateRegistrationIdentity";
 
 export const EventRegistrations: CollectionConfig = {
     slug: "event-registrations",
@@ -16,7 +18,18 @@ export const EventRegistrations: CollectionConfig = {
     },
     admin: {
         useAsTitle: "id",
-        defaultColumns: ["user", "event", "status", "updatedAt"],
+        defaultColumns: [
+            "event",
+            "user",
+            "guestFirstName",
+            "guestLastName",
+            "guestEmail",
+            "status",
+        ],
+    },
+    hooks: {
+        beforeValidate: [validateRegistrationIdentity],
+        beforeChange: [enforceEventCapacity],
     },
     fields: [
         {
@@ -24,7 +37,7 @@ export const EventRegistrations: CollectionConfig = {
             name: "user",
             type: "relationship",
             relationTo: "users",
-            required: true,
+            required: false,
         },
         {
             label: { en: "Event", nl: "Event" },
@@ -32,6 +45,42 @@ export const EventRegistrations: CollectionConfig = {
             type: "relationship",
             relationTo: "events",
             required: true,
+        },
+        {
+            label: { en: "Guest first name", nl: "Voornaam gast" },
+            name: "guestFirstName",
+            type: "text",
+            required: false,
+            admin: {
+                condition: (_data, siblingData) => !siblingData?.user,
+            },
+        },
+        {
+            label: { en: "Guest last name", nl: "Achternaam gast" },
+            name: "guestLastName",
+            type: "text",
+            required: false,
+            admin: {
+                condition: (_data, siblingData) => !siblingData?.user,
+            },
+        },
+        {
+            label: { en: "Guest email", nl: "E-mailadres gast" },
+            name: "guestEmail",
+            type: "email",
+            required: false,
+            admin: {
+                condition: (_data, siblingData) => !siblingData?.user,
+            },
+        },
+        {
+            label: { en: "Guest phone", nl: "Telefoonnummer gast" },
+            name: "guestPhone",
+            type: "text",
+            required: false,
+            admin: {
+                condition: (_data, siblingData) => !siblingData?.user,
+            },
         },
         {
             label: { en: "Status", nl: "Status" },
@@ -80,10 +129,27 @@ export const EventRegistrations: CollectionConfig = {
                 ],
             },
         },
+        {
+            label: { en: "Anonymized at", nl: "Geanonimiseerd op" },
+            name: "anonymizedAt",
+            type: "date",
+            required: false,
+            admin: {
+                readOnly: true,
+                position: "sidebar",
+                date: {
+                    pickerAppearance: "dayAndTime",
+                },
+            },
+        },
     ],
     indexes: [
         {
             fields: ["user", "event"],
+            unique: true,
+        },
+        {
+            fields: ["event", "guestEmail"],
             unique: true,
         },
     ],

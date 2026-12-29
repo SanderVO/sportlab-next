@@ -21,7 +21,7 @@ import {
     hideInactiveSessions,
     refuseInactiveLogin,
 } from "./hooks/blockInactiveUsers";
-import { deleteUserRecords } from "./hooks/deleteUserRecords";
+import { deleteRelatedRecords } from "@/hooks/deleteRelatedRecords";
 import {
     disableKeysOnDeactivation,
     disableKeysOnNewPassword,
@@ -205,14 +205,14 @@ export const Users: CollectionConfig = {
             disableKeysOnNewPassword,
         ],
         beforeDelete: [
-            deleteUserRecords("credit-adjustments"),
-            deleteUserRecords("subscriptions"),
-            deleteUserRecords("health-measurements"),
-            deleteUserRecords("lesson-exercise-tracking"),
-            deleteUserRecords("lesson-enrollments"),
-            deleteUserRecords("program-enrollments"),
-            deleteUserRecords("event-registrations"),
-            deleteUserRecords("coach-notes", "member"),
+            deleteRelatedRecords("credit-adjustments"),
+            deleteRelatedRecords("subscriptions"),
+            deleteRelatedRecords("health-measurements"),
+            deleteRelatedRecords("lesson-exercise-tracking"),
+            deleteRelatedRecords("lesson-enrollments"),
+            deleteRelatedRecords("program-enrollments"),
+            deleteRelatedRecords("event-registrations"),
+            deleteRelatedRecords("coach-notes", "member"),
         ],
         beforeValidate: [
             // `name` is the full name, derived from firstName + lastName so sorting, titles and

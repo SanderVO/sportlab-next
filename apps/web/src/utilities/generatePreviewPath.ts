@@ -1,8 +1,10 @@
 import type { CollectionSlug, PayloadRequest } from "payload";
+import { EVENTS_PAGE_SLUG } from "./eventPaths";
 
 const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
     posts: "/blog",
     pages: "",
+    events: `/${EVENTS_PAGE_SLUG}`,
 };
 
 type Props = {

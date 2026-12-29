@@ -47,9 +47,14 @@ export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
         pagination: false,
         sort: "startsAt",
         where: {
-            or: [
-                { startsAt: { greater_than_equal: now } },
-                { endsAt: { greater_than_equal: now } },
+            and: [
+                { _status: { equals: "published" } },
+                {
+                    or: [
+                        { startsAt: { greater_than_equal: now } },
+                        { endsAt: { greater_than_equal: now } },
+                    ],
+                },
             ],
         },
         select: {

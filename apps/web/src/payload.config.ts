@@ -143,6 +143,7 @@ const coachAccessibleCollections = new Set([
     "lessons",
     "exercises",
     "events",
+    "event-registrations",
     "programs",
     "credit-adjustments",
 ]);
