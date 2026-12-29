@@ -263,6 +263,11 @@ export const enum_events_event_type = pgEnum("enum_events_event_type", [
     "hyrox",
     "special",
 ]);
+export const enum_events_event_status = pgEnum("enum_events_event_status", [
+    "scheduled",
+    "rescheduled",
+    "cancelled",
+]);
 export const enum_events_status = pgEnum("enum_events_status", [
     "draft",
     "published",
@@ -270,6 +275,10 @@ export const enum_events_status = pgEnum("enum_events_status", [
 export const enum__events_v_version_event_type = pgEnum(
     "enum__events_v_version_event_type",
     ["running", "hyrox", "special"],
+);
+export const enum__events_v_version_event_status = pgEnum(
+    "enum__events_v_version_event_status",
+    ["scheduled", "rescheduled", "cancelled"],
 );
 export const enum__events_v_version_status = pgEnum(
     "enum__events_v_version_status",
@@ -2256,7 +2265,17 @@ export const events = pgTable(
             withTimezone: true,
             precision: 3,
         }),
+        eventStatus:
+            enum_events_event_status("event_status").default("scheduled"),
+        previousStartsAt: timestamp("previous_starts_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
         location: varchar("location"),
+        address_streetAddress: varchar("address_street_address"),
+        address_postalCode: varchar("address_postal_code"),
+        address_addressLocality: varchar("address_address_locality"),
         signupEnabled: boolean("signup_enabled").default(false),
         capacity: numeric("capacity", { mode: "number" }),
         signupOpenAt: timestamp("signup_open_at", {
@@ -2324,7 +2343,22 @@ export const _events_v = pgTable(
             withTimezone: true,
             precision: 3,
         }),
+        version_eventStatus: enum__events_v_version_event_status(
+            "version_event_status",
+        ).default("scheduled"),
+        version_previousStartsAt: timestamp("version_previous_starts_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
         version_location: varchar("version_location"),
+        version_address_streetAddress: varchar(
+            "version_address_street_address",
+        ),
+        version_address_postalCode: varchar("version_address_postal_code"),
+        version_address_addressLocality: varchar(
+            "version_address_address_locality",
+        ),
         version_signupEnabled: boolean("version_signup_enabled").default(false),
         version_capacity: numeric("version_capacity", { mode: "number" }),
         version_signupOpenAt: timestamp("version_signup_open_at", {
@@ -5949,8 +5983,10 @@ type DatabaseSchema = {
     enum_lesson_templates_default_workout_blocks_timer_mode: typeof enum_lesson_templates_default_workout_blocks_timer_mode;
     enum_lesson_templates_type: typeof enum_lesson_templates_type;
     enum_events_event_type: typeof enum_events_event_type;
+    enum_events_event_status: typeof enum_events_event_status;
     enum_events_status: typeof enum_events_status;
     enum__events_v_version_event_type: typeof enum__events_v_version_event_type;
+    enum__events_v_version_event_status: typeof enum__events_v_version_event_status;
     enum__events_v_version_status: typeof enum__events_v_version_status;
     enum_subscription_plan_prices_interval: typeof enum_subscription_plan_prices_interval;
     enum_subscriptions_status: typeof enum_subscriptions_status;

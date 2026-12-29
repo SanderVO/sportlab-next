@@ -7,6 +7,7 @@ import {
     eventRegistrationSubject,
 } from "@/emails/eventRegistration";
 import { eventPath } from "@/utilities/eventPaths";
+import { eventOwnPlace } from "@/utilities/eventPlace";
 import { getServerSideURL } from "@/utilities/getURL";
 import {
     buildEventSignupStatus,
@@ -74,6 +75,8 @@ type SignupEvent = Pick<
     | "startsAt"
     | "endsAt"
     | "location"
+    | "address"
+    | "eventStatus"
     | "signupEnabled"
     | "capacity"
     | "signupOpenAt"
@@ -157,6 +160,8 @@ const findPublishedEvent = async (
                 startsAt: true,
                 endsAt: true,
                 location: true,
+                address: true,
+                eventStatus: true,
                 signupEnabled: true,
                 capacity: true,
                 signupOpenAt: true,
@@ -288,7 +293,7 @@ const sendRegistrationEmail = async (
                 eventTitle: event.title,
                 startsAt: event.startsAt,
                 endsAt: event.endsAt ?? null,
-                location: event.location ?? null,
+                location: eventOwnPlace(event),
                 eventUrl,
                 cancelUrl,
             }),

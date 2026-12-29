@@ -309,7 +309,13 @@ Evenement · drafts
 - `bannerImage` (upload, → media): Banner afbeelding
 - `startsAt` (date, required): Startdatum
 - `endsAt` (date): Einddatum
+- `eventStatus` (select, one of: scheduled, rescheduled, cancelled, default "scheduled"): Status
+- `previousStartsAt` (date): Oorspronkelijke startdatum
 - `location` (text): Locatie
+- `address` (group): Adres
+  - `streetAddress` (text): Straat + huisnummer
+  - `postalCode` (text): Postcode
+  - `addressLocality` (text): Stad
 - `signupEnabled` (checkbox, default false): Inschrijven via de website
 - `capacity` (number, min 1): Capaciteit
 - `signupOpenAt` (date): Inschrijven geopend vanaf

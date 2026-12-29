@@ -44,6 +44,11 @@ const showSignupFields = (
     siblingData: { signupEnabled?: boolean },
 ) => siblingData?.signupEnabled === true;
 
+const isRescheduled = (
+    _data: unknown,
+    siblingData: { eventStatus?: string | null },
+) => siblingData?.eventStatus === "rescheduled";
+
 export const Events: CollectionConfig<"events"> = {
     slug: "events",
     labels: {
@@ -187,10 +192,89 @@ export const Events: CollectionConfig<"events"> = {
             },
         },
         {
+            label: { en: "Status", nl: "Status" },
+            name: "eventStatus",
+            type: "select",
+            defaultValue: "scheduled",
+            options: [
+                {
+                    label: { en: "Going ahead", nl: "Gaat door" },
+                    value: "scheduled",
+                },
+                {
+                    label: { en: "Moved to a new date", nl: "Verplaatst" },
+                    value: "rescheduled",
+                },
+                {
+                    label: { en: "Cancelled", nl: "Geannuleerd" },
+                    value: "cancelled",
+                },
+            ],
+            admin: {
+                isClearable: false,
+                description: {
+                    en: "Shown on the website and to search engines. Moved: also change the start date. Cancelled: sign-up closes. People who signed up don't get an email about this.",
+                    nl: "Zichtbaar op de website en voor zoekmachines. Verplaatst: pas ook de startdatum aan. Geannuleerd: de inschrijving sluit. Wie al is ingeschreven, krijgt hier geen e-mail over.",
+                },
+            },
+        },
+        {
+            label: {
+                en: "Original start date",
+                nl: "Oorspronkelijke startdatum",
+            },
+            name: "previousStartsAt",
+            type: "date",
+            required: false,
+            admin: {
+                condition: isRescheduled,
+                date: {
+                    pickerAppearance: "dayAndTime",
+                },
+            },
+        },
+        {
             label: { en: "Location", nl: "Locatie" },
             name: "location",
             type: "text",
             required: false,
+            admin: {
+                description: {
+                    en: "Name of the place. Empty = Sportlab.",
+                    nl: "Naam van de plek. Leeg = Sportlab.",
+                },
+            },
+        },
+        {
+            label: { en: "Address", nl: "Adres" },
+            name: "address",
+            type: "group",
+            admin: {
+                description: {
+                    en: "Only for an event somewhere else. Empty = the address of Sportlab.",
+                    nl: "Alleen voor een evenement op een andere plek. Leeg = het adres van Sportlab.",
+                },
+            },
+            fields: [
+                {
+                    label: {
+                        en: "Street + house number",
+                        nl: "Straat + huisnummer",
+                    },
+                    name: "streetAddress",
+                    type: "text",
+                },
+                {
+                    label: { en: "Postal code", nl: "Postcode" },
+                    name: "postalCode",
+                    type: "text",
+                },
+                {
+                    label: { en: "City", nl: "Stad" },
+                    name: "addressLocality",
+                    type: "text",
+                },
+            ],
         },
         {
             label: {

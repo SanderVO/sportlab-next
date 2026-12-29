@@ -41,6 +41,12 @@ export const eventTypeLabels: Record<Event["eventType"], string> = {
     special: "Special",
 };
 
+/** The labels of an event that doesn't simply go ahead as planned. */
+export const eventStatusLabels: Partial<Record<string, string>> = {
+    cancelled: "Geannuleerd",
+    rescheduled: "Verplaatst",
+};
+
 export const eventDarkGlow =
     "bg-ink bg-[radial-gradient(120%_120%_at_100%_0%,var(--panel-glow)_0%,var(--charcoal)_45%,var(--panel-deep)_100%)]";
 

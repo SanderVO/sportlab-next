@@ -5,6 +5,7 @@ import {
     eventDayFormat as dayFormat,
     eventFallbackWordmark,
     eventMonthFormat as monthFormat,
+    eventStatusLabels,
     eventTypeLabels,
     eventWeekdayFormat as weekdayFormat,
     eventTimeFormat as timeFormat,
@@ -49,6 +50,7 @@ export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
             bannerImage: true,
             startsAt: true,
             endsAt: true,
+            eventStatus: true,
         },
     });
 
@@ -81,6 +83,8 @@ export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
                     <ol className="peer">
                         {events.map((event, index) => {
                             const start = new Date(event.startsAt);
+                            const statusLabel =
+                                eventStatusLabels[event.eventStatus ?? ""];
 
                             return (
                                 <UpcomingOnly
@@ -197,6 +201,18 @@ export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
                                                 </p>
                                             )}
                                             <div className="mt-3 flex flex-wrap items-center gap-3">
+                                                {statusLabel && (
+                                                    <span
+                                                        className={cn(
+                                                            "type-eyebrow inline-block rounded-pill px-3 py-[5px] uppercase",
+                                                            isDark
+                                                                ? "bg-sand text-ink"
+                                                                : "bg-ink text-text-on-panel",
+                                                        )}
+                                                    >
+                                                        {statusLabel}
+                                                    </span>
+                                                )}
                                                 <span
                                                     className={cn(
                                                         "type-eyebrow inline-block rounded-pill border px-3 py-[5px] uppercase",

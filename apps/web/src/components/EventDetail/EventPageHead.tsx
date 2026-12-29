@@ -2,6 +2,8 @@ import type { Event } from "@/payload-types";
 import {
     eventDayFormat,
     eventMonthFormat,
+    eventShortDateLower,
+    eventTime,
     eventTypeLabels,
     eventWeekdayFormat,
     eventTimeFormat,
@@ -9,7 +11,12 @@ import {
 
 type EventHeadData = Pick<
     Event,
-    "title" | "description" | "eventType" | "startsAt"
+    | "title"
+    | "description"
+    | "eventType"
+    | "startsAt"
+    | "eventStatus"
+    | "previousStartsAt"
 >;
 
 export function EventPageHead({
@@ -17,6 +24,8 @@ export function EventPageHead({
     description,
     eventType,
     startsAt,
+    eventStatus,
+    previousStartsAt,
 }: EventHeadData) {
     const start = new Date(startsAt);
 
@@ -53,6 +62,26 @@ export function EventPageHead({
                 <h1 className="type-heading-warm text-text-strong lg:type-web-h1">
                     {title}
                 </h1>
+                {eventStatus === "cancelled" && (
+                    <p className="type-promise max-w-web-measure rounded-card bg-sand px-5 py-4 text-text-strong">
+                        Dit evenement gaat niet door.
+                    </p>
+                )}
+                {eventStatus === "rescheduled" && (
+                    <div className="max-w-web-measure rounded-card bg-sand px-5 py-4">
+                        <p className="type-promise text-text-strong">
+                            Dit evenement is verplaatst naar{" "}
+                            {eventShortDateLower(start)}.
+                        </p>
+                        {previousStartsAt && (
+                            <p className="type-body mt-1 text-text-body">
+                                Eerst stond het gepland op{" "}
+                                {eventShortDateLower(previousStartsAt)} om{" "}
+                                {eventTime(previousStartsAt)}.
+                            </p>
+                        )}
+                    </div>
+                )}
                 {description && (
                     <p className="type-lead max-w-web-measure text-text-body lg:type-web-lead">
                         {description}

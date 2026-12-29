@@ -8,6 +8,8 @@ import {
     applyPayloadRedirects,
 } from "@/components/PayloadRedirects";
 import type { Organization } from "@/payload-types";
+import { eventJsonLd } from "@/utilities/eventJsonLd";
+import { eventPlace } from "@/utilities/eventPlace";
 import { EVENTS_PAGE_SLUG, eventPath } from "@/utilities/eventPaths";
 import { getImageURL } from "@/utilities/generateMeta";
 import { getCachedGlobal } from "@/utilities/getGlobals";
@@ -57,7 +59,12 @@ const queryEventBySlug = cache(async ({ slug }: { slug: string }) => {
             startsAt: true,
             endsAt: true,
             location: true,
+            address: true,
+            eventStatus: true,
+            previousStartsAt: true,
             signupEnabled: true,
+            signupOpenAt: true,
+            capacity: true,
         },
         where: {
             slug: {
@@ -167,51 +174,13 @@ export default async function EventPage({ params: paramsPromise }: Args) {
             : toAbsoluteUrl(bannerImage.url)
         : undefined;
 
-    const address = organization?.address
-        ? {
-              "@type": "PostalAddress",
-              ...(organization.address.streetAddress && {
-                  streetAddress: organization.address.streetAddress,
-              }),
-              ...(organization.address.addressLocality && {
-                  addressLocality: organization.address.addressLocality,
-              }),
-              ...(organization.address.postalCode && {
-                  postalCode: organization.address.postalCode,
-              }),
-              ...(organization.address.addressCountry && {
-                  addressCountry: organization.address.addressCountry,
-              }),
-          }
-        : undefined;
-
-    const organizationName = organization?.name || "Sportlab Groningen";
-    const locationName = event.location?.trim() || organizationName;
-
-    const eventJsonLd = {
-        "@context": "https://schema.org",
-        "@type": "Event",
-        name: event.title,
-        ...(event.description && { description: event.description }),
-        startDate: new Date(event.startsAt).toISOString(),
-        ...(event.endsAt && {
-            endDate: new Date(event.endsAt).toISOString(),
-        }),
-        ...(imageUrl && { image: [imageUrl] }),
-        url: eventUrl,
-        location: {
-            "@type": "Place",
-            name: locationName,
-            ...(address && { address }),
-        },
-        organizer: {
-            "@type": "Organization",
-            name: organizationName,
-            url: siteUrl,
-        },
-        eventStatus: "https://schema.org/EventScheduled",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    };
+    const eventSchema = eventJsonLd({
+        event,
+        organization,
+        siteUrl,
+        eventUrl,
+        imageUrl,
+    });
 
     const breadcrumbJsonLd = {
         "@context": "https://schema.org",
@@ -240,7 +209,9 @@ export default async function EventPage({ params: paramsPromise }: Args) {
         eventType: event.eventType,
         startsAt: event.startsAt,
         endsAt: event.endsAt,
-        location: event.location,
+        eventStatus: event.eventStatus,
+        previousStartsAt: event.previousStartsAt,
+        place: eventPlace(event, organization),
         signupEnabled: event.signupEnabled,
         bannerImage,
     };
@@ -255,7 +226,7 @@ export default async function EventPage({ params: paramsPromise }: Args) {
                 id="event-jsonld"
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
-                    __html: JSON.stringify(eventJsonLd).replace(
+                    __html: JSON.stringify(eventSchema).replace(
                         /</g,
                         "\\u003c",
                     ),

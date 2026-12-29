@@ -320,8 +320,6 @@ export interface Media {
    * Used as a fallback and for performance (LCP). Required for background videos.
    */
   poster?: (number | null) | Media;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -474,8 +472,6 @@ export interface SubscriptionPlanPrice {
 export interface Document {
   id: number;
   title: string;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1149,7 +1145,23 @@ export interface Event {
   bannerImage?: (number | null) | Media;
   startsAt: string;
   endsAt?: string | null;
+  /**
+   * Shown on the website and to search engines. Moved: also change the start date. Cancelled: sign-up closes. People who signed up don't get an email about this.
+   */
+  eventStatus?: ('scheduled' | 'rescheduled' | 'cancelled') | null;
+  previousStartsAt?: string | null;
+  /**
+   * Name of the place. Empty = Sportlab.
+   */
   location?: string | null;
+  /**
+   * Only for an event somewhere else. Empty = the address of Sportlab.
+   */
+  address?: {
+    streetAddress?: string | null;
+    postalCode?: string | null;
+    addressLocality?: string | null;
+  };
   /**
    * Let visitors sign up for this event on the website.
    */
@@ -2117,8 +2129,6 @@ export interface MediaSelect<T extends boolean = true> {
   objectPositionDesktop?: T;
   objectPositionMobile?: T;
   poster?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2137,8 +2147,6 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface DocumentsSelect<T extends boolean = true> {
   title?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2495,7 +2503,16 @@ export interface EventsSelect<T extends boolean = true> {
   bannerImage?: T;
   startsAt?: T;
   endsAt?: T;
+  eventStatus?: T;
+  previousStartsAt?: T;
   location?: T;
+  address?:
+    | T
+    | {
+        streetAddress?: T;
+        postalCode?: T;
+        addressLocality?: T;
+      };
   signupEnabled?: T;
   capacity?: T;
   signupOpenAt?: T;

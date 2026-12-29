@@ -26,6 +26,7 @@ export type EventSignupEvent = {
     signupOpenAt?: string | Date | null;
     signupCloseAt?: string | Date | null;
     startsAt: string | Date;
+    eventStatus?: string | null;
 };
 
 export type EventSignupMember = {
@@ -56,7 +57,8 @@ export const eventSignupSpotsLeft = (
     capacity === null ? null : Math.max(0, capacity - Math.max(0, taken));
 
 /**
- * The state of sign-up, in this order: disabled, closed, not open yet, full, open.
+ * The state of sign-up, in this order: disabled, closed (also when the event is cancelled), not
+ * open yet, full, open.
  * `taken` is the number of registrations that occupy a spot.
  */
 export const getEventSignupState = (
@@ -73,6 +75,7 @@ export const getEventSignupState = (
         : startsAt;
 
     if (
+        event.eventStatus === "cancelled" ||
         (Number.isFinite(startsAt) && time >= startsAt) ||
         (Number.isFinite(closeAt) && time >= closeAt)
     ) {

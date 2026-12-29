@@ -7,6 +7,8 @@ import { useEventSignup } from "./EventSignupContext";
 export type EventFact = {
     label: string;
     value: string;
+    /** A second, lighter line under the value. */
+    detail?: string;
 };
 
 export function EventFacts({ facts }: { facts: EventFact[] }) {
@@ -24,7 +26,7 @@ export function EventFacts({ facts }: { facts: EventFact[] }) {
             ? "Vol"
             : `Nog ${status?.spotsLeft} van ${status?.capacity}`;
 
-    const rows = showSpots
+    const rows: EventFact[] = showSpots
         ? [...facts, { label: "Plekken", value: spotsLabel }]
         : facts;
 
@@ -50,6 +52,11 @@ export function EventFacts({ facts }: { facts: EventFact[] }) {
                         </dt>
                         <dd className="type-web-small m-0 min-w-0 font-semibold text-text-strong">
                             {row.value}
+                            {row.detail && (
+                                <span className="block font-normal text-text-body">
+                                    {row.detail}
+                                </span>
+                            )}
                         </dd>
                     </div>
                 ))}

@@ -7,6 +7,7 @@ import {
     eventTimeRange,
 } from "@/utilities/eventDisplay";
 import { EVENTS_PAGE_SLUG } from "@/utilities/eventPaths";
+import { formatAddress, type eventPlace } from "@/utilities/eventPlace";
 import { cn } from "@/utilities/ui";
 import Link from "next/link";
 import { EventContent } from "./EventContent";
@@ -24,20 +25,26 @@ export type EventDetailData = Pick<
     | "eventType"
     | "startsAt"
     | "endsAt"
-    | "location"
+    | "eventStatus"
+    | "previousStartsAt"
     | "signupEnabled"
 > & {
+    place: ReturnType<typeof eventPlace>;
     bannerImage: MediaType | null;
 };
 
 export function EventDetail({ event }: { event: EventDetailData }) {
-    const signupEnabled = event.signupEnabled === true;
-    const location = event.location?.trim();
+    const signupEnabled =
+        event.signupEnabled === true && event.eventStatus !== "cancelled";
 
     const facts: EventFact[] = [
         { label: "Datum", value: eventDateRange(event.startsAt, event.endsAt) },
         { label: "Tijd", value: eventTimeRange(event.startsAt, event.endsAt) },
-        ...(location ? [{ label: "Locatie", value: location }] : []),
+        {
+            label: "Locatie",
+            value: event.place.name,
+            detail: formatAddress(event.place.address),
+        },
     ];
 
     return (
@@ -66,6 +73,8 @@ export function EventDetail({ event }: { event: EventDetailData }) {
                             description={event.description}
                             eventType={event.eventType}
                             startsAt={event.startsAt}
+                            eventStatus={event.eventStatus}
+                            previousStartsAt={event.previousStartsAt}
                         />
 
                         <div className="contents lg:col-start-2 lg:row-start-2 lg:flex lg:min-w-0 lg:flex-col lg:gap-10 lg:pl-space-28 lg:pr-space-60">

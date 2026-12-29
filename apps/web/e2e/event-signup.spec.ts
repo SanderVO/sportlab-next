@@ -32,6 +32,13 @@ type EventInput = {
     capacity?: number | null;
     signupOpenAt?: string | null;
     signupCloseAt?: string | null;
+    eventStatus?: "scheduled" | "rescheduled" | "cancelled";
+    previousStartsAt?: string | null;
+    address?: {
+        streetAddress?: string;
+        postalCode?: string;
+        addressLocality?: string;
+    };
 };
 
 const createEvent = async (
@@ -444,6 +451,88 @@ test.describe("Event sign-up", () => {
         }
     });
 
+    test("the event page describes the event to search engines", async ({
+        page,
+        playwright,
+        baseURL,
+    }) => {
+        const coach = await openContext(playwright, baseURL);
+        const eventIds: number[] = [];
+
+        const openEvent = async (data: EventInput) => {
+            const id = await createEvent(coach, data);
+            eventIds.push(id);
+            const res = await coach.get(`/api/events/${id}`);
+            const { slug } = (await res.json()) as { slug: string };
+            await page.goto(`/evenementen/${slug}`);
+
+            return JSON.parse(
+                (await page.locator("#event-jsonld").textContent()) ?? "",
+            ) as Record<string, unknown>;
+        };
+
+        try {
+            await loginViaApi(coach, USERS.coach.email);
+
+            const moved = await openEvent({
+                startsAt: future(14),
+                previousStartsAt: future(7),
+                eventStatus: "rescheduled",
+                capacity: 12,
+                location: "Stadspark",
+                address: {
+                    streetAddress: "Teststraat 1",
+                    postalCode: "9711 AB",
+                    addressLocality: "Groningen",
+                },
+            });
+            expect(moved).toMatchObject({
+                eventStatus: "https://schema.org/EventRescheduled",
+                previousStartDate: expect.any(String),
+                isAccessibleForFree: true,
+                maximumAttendeeCapacity: 12,
+                offers: { price: 0, priceCurrency: "EUR" },
+                organizer: { "@id": expect.stringMatching(/\/#organization$/) },
+                location: {
+                    name: "Stadspark",
+                    address: { streetAddress: "Teststraat 1" },
+                },
+            });
+            await expect(
+                page.getByText("Teststraat 1, 9711 AB Groningen"),
+            ).toBeVisible();
+            await expect(
+                page.getByText(/Dit evenement is verplaatst naar/),
+            ).toBeVisible();
+
+            // Without its own address the event is at Sportlab.
+            const organization = (await (
+                await coach.get("/api/globals/organization")
+            ).json()) as { address?: { streetAddress?: string | null } };
+            const cancelled = await openEvent({
+                startsAt: future(),
+                eventStatus: "cancelled",
+            });
+            const place = cancelled.location as {
+                address?: { streetAddress?: string };
+            };
+            expect(place.address?.streetAddress).toBe(
+                organization.address?.streetAddress ?? undefined,
+            );
+            expect(cancelled.eventStatus).toBe(
+                "https://schema.org/EventCancelled",
+            );
+            expect(cancelled.offers).toBeUndefined();
+            await expect(
+                page.getByText("Dit evenement gaat niet door."),
+            ).toBeVisible();
+            await expect(page.locator("#inschrijven")).toHaveCount(0);
+        } finally {
+            for (const id of eventIds) await deleteEvent(coach, id);
+            await coach.dispose();
+        }
+    });
+
     test("a guest gets a confirmation email and cancels with its link", async ({
         page,
         playwright,
@@ -586,6 +675,12 @@ test.describe("Event sign-up", () => {
             );
             eventIds.push(draftId);
 
+            const cancelledId = await createEvent(coach, {
+                startsAt: future(),
+                eventStatus: "cancelled",
+            });
+            eventIds.push(cancelledId);
+
             const guestData = (suffix: string) => ({
                 firstName: "Gast",
                 lastName: suffix,
@@ -611,6 +706,13 @@ test.describe("Event sign-up", () => {
             expect(((await closedRes.json()) as { ok: boolean }).ok).toBe(
                 false,
             );
+
+            const cancelledRes = await signupGuest(
+                guest,
+                cancelledId,
+                guestData("cancelled"),
+            );
+            expect(cancelledRes.status()).toBe(400);
 
             const draftRes = await signupGuest(
                 guest,
