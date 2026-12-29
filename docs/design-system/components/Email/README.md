@@ -1,6 +1,6 @@
 # Email
 
-Transactional emails for Sportlab (proefles, account, lidmaatschap, evenementen, webshop): a light, readable letter with an ink header, built so Resend and every mail client keep the styling. Every email uses the same header, card and footer; only the content blocks differ.
+Transactional emails for Sportlab (proefles, account, lidmaatschap, lessen, evenementen, webshop, websiteformulieren): a light, readable letter with an ink header, built so Resend and every mail client keep the styling. Every email uses the same header, card and footer; only the content blocks differ.
 
 **Sender:** every email comes from **Team Sportlab** (`Team Sportlab <hallo@sportlab.nl>`), and replies go to the same inbox.
 
@@ -37,6 +37,8 @@ Transactional emails for Sportlab (proefles, account, lidmaatschap, evenementen,
 | EvenementInschrijving (guest or member signs up) | EVENEMENT · Je bent ingeschreven. | Bekijk het evenement |
 | EvenementVerplaatst (`eventStatus` `rescheduled`) | EVENEMENT · Dit evenement is verplaatst. | Bekijk het evenement |
 | EvenementGeannuleerd (`eventStatus` `cancelled`) | EVENEMENT · Dit evenement gaat niet door. | Bekijk andere evenementen |
+| WachtlijstPlek (a spot opens up in a full lesson) | WACHTLIJST · Er is een plek vrijgekomen. | Plek bevestigen |
+| FormulierBericht (message from a website form) | No eyebrow or heading of its own: staff write the text in Payload. | None |
 | BestellingBevestigd (webshop) | BESTELLING {nr} · Bedankt voor je bestelling. | Bekijk je bestelling |
 
 ### Event emails
@@ -45,6 +47,19 @@ Transactional emails for Sportlab (proefles, account, lidmaatschap, evenementen,
 - **Afmelden** is a text link under the button, with "Kun je er niet bij zijn?" before it. Guests have no account, so this link is their only way to cancel. The cancelled email has no such link: there is nothing left to cancel.
 - **Moved:** say that the registration stays valid ("Je inschrijving blijft gewoon staan.").
 - **Who gets them:** everyone who is registered, guests and members. Members get it in the language of their account, guests in Dutch.
+
+### Waitlist email
+
+- **Who gets it:** the first member on the waitlist, in the language of their account. Only members can be on a waitlist, so there is no guest version.
+- **Copy:** name the lesson in 600 and say that the spot is reserved ("De plek is voor jou gereserveerd.").
+- **Detail list:** Datum and Tijd of the lesson. The button opens the member area.
+
+### Website form email
+
+- **Content:** exactly what staff wrote in the form's settings, with the visitor's answers filled in. It gets the header, card and footer, and no sign-off: staff write their own.
+- **Text styles:** headings in Poppins 700 `text-strong` (h1 28/34, h2 22/30, h3 18/26, h4 15/24), body text, lists, and links as the text link block.
+- **Answers table** (all answers in one go): Poppins 400 15/24 `text-body`, rows split by `line`, directly on the card. Not the `sand` detail list, because answers can be long.
+- **Language:** the frame is always Dutch.
 
 ## Rules
 
@@ -62,4 +77,4 @@ Transactional emails for Sportlab (proefles, account, lidmaatschap, evenementen,
 - Every email ships an HTML and a plain-text part, and stays far below Gmail's 102 KB clipping limit (8–14 KB).
 - Resend sends the HTML untouched. Click tracking rewrites the link URLs only.
 
-The React code (`src/emails/` in the website repo) is in the Sportlab project doc *Transactional emails (Resend)*. Email clients can't read `tokens.css`, so `src/emails/tokens.ts` holds the same hex values; update it when a colour token here changes.
+The website builds these emails from plain HTML templates in `apps/web/src/emails/`. The address and social links in the footer come from the Organization settings in Payload. Email clients can't read `tokens.css`, so `apps/web/src/emails/tokens.ts` holds the same hex values; update it when a colour token here changes.
