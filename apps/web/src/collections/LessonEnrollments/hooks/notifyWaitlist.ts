@@ -1,8 +1,8 @@
 import {
-    waitlistLessonFallback,
     waitlistSpotAvailableEmail,
     waitlistSpotAvailableSubject,
 } from "@/emails/waitlistSpotAvailable";
+import { loadEmailFooter } from "@/emails/footer";
 import { getLessonCreditBalance } from "@/utilities/credits";
 import { languageOf } from "@/utilities/messages";
 import { getServerSideURL } from "@/utilities/getURL";
@@ -50,6 +50,15 @@ export const notifyWaitlist = async (
         sort: "waitlistedAt",
         pagination: false,
         depth: 1,
+        // Populated users have no email address by default.
+        populate: {
+            users: {
+                email: true,
+                name: true,
+                firstName: true,
+                language: true,
+            },
+        },
         overrideAccess: true,
         req,
     });
@@ -65,6 +74,7 @@ export const notifyWaitlist = async (
         req,
     });
 
+    const footer = await loadEmailFooter(payload);
     let offered = 0;
 
     for (const enrollment of waiting) {
@@ -104,19 +114,10 @@ export const notifyWaitlist = async (
                 subject: waitlistSpotAvailableSubject(language),
                 html: waitlistSpotAvailableEmail({
                     name: user.firstName ?? user.name,
-                    lessonTitle:
-                        lesson.title ?? waitlistLessonFallback(language),
+                    lessonTitle: lesson.title,
+                    startDate: lesson.startDate,
                     language,
-                    lessonDate: lesson.startDate
-                        ? new Date(lesson.startDate).toLocaleString(
-                              language === "en" ? "en-GB" : "nl-NL",
-                              {
-                                  dateStyle: "full",
-                                  timeStyle: "short",
-                                  timeZone: "Europe/Amsterdam",
-                              },
-                          )
-                        : null,
+                    footer,
                     url: `${getServerSideURL()}/dashboard`,
                 }),
             });

@@ -1,66 +1,48 @@
 import type { Language } from "@/utilities/messages";
-import { LOCALES, TIME_ZONE } from "@sportlab/i18n";
-import { emailLayout, escapeHtml } from "./layout";
+import {
+    button,
+    detailList,
+    escapeHtml,
+    greeting,
+    note,
+    paragraph,
+    strong,
+    textLink,
+} from "./blocks";
+import { emailDateAndTime } from "./dates";
+import type { EmailFooter } from "./footer";
+import { emailLayout } from "./layout";
 
 const copy = {
     nl: {
         subject: (title: string) => `Je inschrijving voor ${title}`,
-        heading: "Je bent ingeschreven",
-        intro: (name: string | null | undefined, title: string) =>
-            `${name ? `Hoi ${escapeHtml(name)}, je` : "Je"} bent ingeschreven voor <strong>${title}</strong>.`,
-        when: "Wanneer",
+        eyebrow: "Evenement",
+        heading: "Je bent ingeschreven.",
+        intro: (title: string) => `je bent ingeschreven voor ${title}.`,
+        date: "Datum",
+        time: "Tijd",
         location: "Locatie",
         button: "Bekijk het evenement",
-        cancelIntro: "Kun je er niet bij zijn? Meld je dan af via deze link:",
-        cancelLink: "Afmelden",
+        cancelIntro: "Kun je er niet bij zijn?",
+        cancelLink: "Meld je af",
     },
     en: {
         subject: (title: string) => `Your registration for ${title}`,
-        heading: "You're registered",
-        intro: (name: string | null | undefined, title: string) =>
-            `${name ? `Hi ${escapeHtml(name)}, you` : "You"} are registered for <strong>${title}</strong>.`,
-        when: "When",
+        eyebrow: "Event",
+        heading: "You're registered.",
+        intro: (title: string) => `you're registered for ${title}.`,
+        date: "Date",
+        time: "Time",
         location: "Location",
         button: "View the event",
-        cancelIntro: "Can't make it? Cancel your registration with this link:",
-        cancelLink: "Cancel registration",
+        cancelIntro: "Can't make it?",
+        cancelLink: "Cancel your registration",
     },
 } as const;
 
-const dayKey = (value: Date): string =>
-    new Intl.DateTimeFormat("en-CA", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        timeZone: TIME_ZONE,
-    }).format(value);
-
-export const formatEventWhen = (
-    startsAt: string | Date,
-    endsAt: string | Date | null | undefined,
-    language: Language,
-): string => {
-    const start = new Date(startsAt);
-    const startText = new Intl.DateTimeFormat(LOCALES[language], {
-        dateStyle: "full",
-        timeStyle: "short",
-        timeZone: TIME_ZONE,
-    }).format(start);
-
-    if (!endsAt) return startText;
-
-    const end = new Date(endsAt);
-
-    if (Number.isNaN(end.getTime()) || dayKey(start) !== dayKey(end)) {
-        return startText;
-    }
-
-    const endTime = new Intl.DateTimeFormat(LOCALES[language], {
-        timeStyle: "short",
-        timeZone: TIME_ZONE,
-    }).format(end);
-
-    return `${startText} – ${endTime}`;
+export const eventEmailReason: Record<Language, string> = {
+    nl: "Je ontvangt deze e-mail omdat je bent ingeschreven voor een evenement van Sportlab.",
+    en: "You get this email because you are registered for a Sportlab event.",
 };
 
 export const eventRegistrationSubject = (
@@ -69,7 +51,7 @@ export const eventRegistrationSubject = (
 ): string => copy[language].subject(eventTitle);
 
 export const eventRegistrationEmail = ({
-    language = "nl",
+    language,
     firstName,
     eventTitle,
     startsAt,
@@ -77,34 +59,47 @@ export const eventRegistrationEmail = ({
     location,
     eventUrl,
     cancelUrl,
+    footer,
 }: {
-    language?: Language;
+    language: Language;
     firstName?: string | null;
     eventTitle: string;
-    startsAt: string | Date;
-    endsAt?: string | Date | null;
+    startsAt: string;
+    endsAt?: string | null;
     location?: string | null;
     eventUrl: string;
     cancelUrl: string;
+    footer: EmailFooter;
 }): string => {
     const text = copy[language];
-    const title = escapeHtml(eventTitle);
-    const safeEventUrl = escapeHtml(eventUrl);
-    const safeCancelUrl = escapeHtml(cancelUrl);
-    const when = escapeHtml(formatEventWhen(startsAt, endsAt, language));
-    const where = location ? escapeHtml(location) : null;
+    const { date, time } = emailDateAndTime(startsAt, endsAt, language);
 
-    return emailLayout(`<h1 style="margin:0 0 16px;font-size:24px;color:#14110d;">${text.heading}</h1>
-                <p style="margin:0 0 16px;">${text.intro(firstName, title)}</p>
-                <p style="margin:0 0 8px;"><strong>${text.when}:</strong> ${when}</p>
-                ${where ? `<p style="margin:0 0 8px;"><strong>${text.location}:</strong> ${where}</p>` : ""}
-                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;">
-                  <tr>
-                    <td style="background-color:#e8842b;border-radius:24px;">
-                      <a href="${safeEventUrl}" style="display:inline-block;padding:14px 32px;color:#14110d;font-weight:700;text-decoration:none;">${text.button}</a>
-                    </td>
-                  </tr>
-                </table>
-                <p style="margin:0 0 8px;font-size:14px;color:#46555f;">${text.cancelIntro}</p>
-                <p style="margin:0 0 16px;font-size:14px;"><a href="${safeCancelUrl}" style="color:#14110d;text-decoration:underline;">${text.cancelLink}</a></p>`);
+    return emailLayout({
+        language,
+        preview: `${date}, ${time}.`,
+        eyebrow: text.eyebrow,
+        heading: text.heading,
+        blocks: [
+            paragraph(
+                greeting(
+                    language,
+                    firstName,
+                    text.intro(strong(escapeHtml(eventTitle))),
+                ),
+            ),
+            detailList([
+                { label: text.date, value: date },
+                { label: text.time, value: time },
+                ...(location
+                    ? [{ label: text.location, value: escapeHtml(location) }]
+                    : []),
+            ]),
+            button(eventUrl, text.button),
+            note(
+                `${text.cancelIntro} ${textLink(cancelUrl, text.cancelLink)}.`,
+            ),
+        ],
+        reason: eventEmailReason[language],
+        footer,
+    });
 };

@@ -3,6 +3,7 @@ import {
     resetPasswordEmail,
     resetPasswordSubject,
 } from "@/emails/resetPassword";
+import { loadEmailFooter } from "@/emails/footer";
 import { defaultLexical } from "@/fields/defaultLexical";
 import { getServerSideURL } from "@/utilities/getURL";
 import { languageOf } from "@/utilities/messages";
@@ -142,11 +143,13 @@ export const Users: CollectionConfig = {
         forgotPassword: {
             generateEmailSubject: (args) =>
                 resetPasswordSubject(languageOf(args?.user)),
-            generateEmailHTML: (args) =>
-                resetPasswordEmail(
-                    `${getServerSideURL()}/reset-password?token=${args?.token}`,
-                    languageOf(args?.user),
-                ),
+            generateEmailHTML: async (args) =>
+                resetPasswordEmail({
+                    url: `${getServerSideURL()}/reset-password?token=${args?.token}`,
+                    firstName: args?.user?.firstName,
+                    language: languageOf(args?.user),
+                    footer: await loadEmailFooter(args?.req?.payload),
+                }),
         },
     },
     labels: {

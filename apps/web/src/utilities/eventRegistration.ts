@@ -6,6 +6,7 @@ import {
     eventRegistrationEmail,
     eventRegistrationSubject,
 } from "@/emails/eventRegistration";
+import { loadEmailFooter } from "@/emails/footer";
 import { EVENTS_PAGE_SLUG, eventPath } from "@/utilities/eventPaths";
 import { eventOwnPlace } from "@/utilities/eventPlace";
 import { getServerSideURL } from "@/utilities/getURL";
@@ -285,6 +286,7 @@ const sendRegistrationEmail = async (
                 location: eventOwnPlace(event),
                 eventUrl: eventPageUrl(event),
                 cancelUrl: eventCancelUrl(registration.id),
+                footer: await loadEmailFooter(payload),
             }),
         });
     } catch (error) {
