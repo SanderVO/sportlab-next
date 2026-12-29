@@ -73,14 +73,14 @@ pnpm web test:e2e                           # or test:e2e:ui to watch them
 
 Events can be signed up for on the website when `signupEnabled` is set. The public API lives under `/api/event-signup`:
 
-| Endpoint                             | Purpose                                                                                                                                                                                 |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/event-signup/{eventId}`    | State of sign-up (`disabled`, `notOpenYet`, `open`, `full`, `closed`), capacity and spots left, and the signed-in member's registration. 404 for unknown or unpublished events.         |
-| `POST /api/event-signup/{eventId}`   | Sign up: `{}` for a signed-in member, or `{ firstName, lastName, email, phone? }` plus the `x-turnstile-token` header for a guest. Answers 400, 409 when full or 429 when rate limited. |
-| `DELETE /api/event-signup/{eventId}` | A signed-in member cancels their own registration.                                                                                                                                      |
-| `POST /api/event-signup/cancel`      | Cancels with `{ id, token }` from the link in the confirmation email.                                                                                                                   |
+| Endpoint                             | Purpose                                                                                                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/event-signup/{eventId}`    | State of sign-up (`disabled`, `notOpenYet`, `open`, `full`, `closed`), capacity and spots left, and the signed-in member's registration. 404 for unknown or unpublished events. |
+| `POST /api/event-signup/{eventId}`   | Sign up: `{}` for a signed-in member, or `{ firstName, lastName, email }` plus the `x-turnstile-token` header for a guest. Answers 400, 409 when full or 429 when rate limited. |
+| `DELETE /api/event-signup/{eventId}` | A signed-in member cancels their own registration.                                                                                                                              |
+| `POST /api/event-signup/cancel`      | Cancels with `{ id, token }` from the link in the confirmation email.                                                                                                           |
 
-The confirmation email links to `/event-afmelden#id=<registrationId>&token=<token>`. The token sits in the URL fragment, so it never reaches server logs or analytics. Guests' contact details are kept for at most 90 days after the event ends; `POST /api/anonymize-event-guests` wipes them (first name becomes "Gast", last name/email/phone become empty, `anonymizedAt` is set) and returns `{ ok, anonymized }`. It is idempotent.
+The confirmation email links to `/event-afmelden#id=<registrationId>&token=<token>`. The token sits in the URL fragment, so it never reaches server logs or analytics. Guests' contact details are kept for at most 90 days after the event ends; `POST /api/anonymize-event-guests` wipes them (first name becomes "Gast", last name and email become empty, `anonymizedAt` is set) and returns `{ ok, anonymized }`. It is idempotent.
 
 When a published event is marked as moved or cancelled, everyone who is registered gets an email. The server sends them in the background, one by one because of Resend's rate limit, and logs how many it sent. Emails that are still waiting are lost if the server restarts.
 

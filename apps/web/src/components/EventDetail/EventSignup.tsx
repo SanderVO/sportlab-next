@@ -23,7 +23,6 @@ type GuestFieldValues = {
     firstName: string;
     lastName: string;
     email: string;
-    phone?: string;
 };
 
 const inputClass =
@@ -147,24 +146,6 @@ function GuestFields({
                     </p>
                 )}
             </div>
-
-            <div>
-                <label htmlFor="event-signup-phone" className={label}>
-                    Telefoonnummer{" "}
-                    <span className="font-normal text-text-muted">
-                        (optioneel)
-                    </span>
-                </label>
-                <input
-                    id="event-signup-phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    className={inputClass}
-                    disabled={disabled}
-                    {...register("phone")}
-                />
-            </div>
         </>
     );
 }
@@ -219,7 +200,6 @@ export function EventSignup({ startsAt }: { startsAt: string }) {
             firstName: "",
             lastName: "",
             email: "",
-            phone: "",
         },
     });
 
@@ -300,9 +280,6 @@ export function EventSignup({ startsAt }: { startsAt: string }) {
                         firstName: values.firstName.trim(),
                         lastName: values.lastName.trim(),
                         email: values.email.trim(),
-                        ...(values.phone?.trim()
-                            ? { phone: values.phone.trim() }
-                            : {}),
                     }),
                 },
             );

@@ -23,6 +23,7 @@ import * as migration_20261123_202129_rename_long_fk_constraints from './2026112
 import * as migration_20261223_145112_add_mcp_key_expiry from './20261223_145112_add_mcp_key_expiry';
 import * as migration_20261229_143109_event_detail_pages from './20261229_143109_event_detail_pages';
 import * as migration_20261229_152948_event_address_and_status from './20261229_152948_event_address_and_status';
+import * as migration_20261229_205437_drop_guest_phone from './20261229_205437_drop_guest_phone';
 
 export const migrations = [
   {
@@ -148,6 +149,11 @@ export const migrations = [
   {
     up: migration_20261229_152948_event_address_and_status.up,
     down: migration_20261229_152948_event_address_and_status.down,
-    name: '20261229_152948_event_address_and_status'
+    name: '20261229_152948_event_address_and_status',
+  },
+  {
+    up: migration_20261229_205437_drop_guest_phone.up,
+    down: migration_20261229_205437_drop_guest_phone.down,
+    name: '20261229_205437_drop_guest_phone'
   },
 ];

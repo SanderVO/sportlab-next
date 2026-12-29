@@ -156,10 +156,6 @@ const websiteCatalog = {
         nl: "Vul een geldig e-mailadres in.",
         en: "Enter a valid email address.",
     },
-    eventSignupInvalidPhone: {
-        nl: "Vul een geldig telefoonnummer in van maximaal 30 tekens.",
-        en: "Enter a valid phone number of up to 30 characters.",
-    },
     eventSignupInvalidRequest: {
         nl: "De aanvraag is ongeldig.",
         en: "The request is invalid.",

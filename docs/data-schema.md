@@ -479,7 +479,6 @@ Event inschrijving
 - `guestFirstName` (text): Voornaam gast
 - `guestLastName` (text): Achternaam gast
 - `guestEmail` (email): E-mailadres gast
-- `guestPhone` (text): Telefoonnummer gast
 - `status` (select, required, one of: registered, waitlist, cancelled, attended, default "registered"): Status
 - `addedBy` (relationship, → users): Toegevoegd door
 - `anonymizedAt` (date): Geanonimiseerd op

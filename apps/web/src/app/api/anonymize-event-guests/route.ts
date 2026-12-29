@@ -67,7 +67,6 @@ const anonymizeOldEventGuests = async (payload: Payload): Promise<number> => {
                             guestFirstName: "Gast",
                             guestLastName: null,
                             guestEmail: null,
-                            guestPhone: null,
                             anonymizedAt,
                         },
                         overrideAccess: true,

@@ -1207,7 +1207,6 @@ export interface EventRegistration {
   guestFirstName?: string | null;
   guestLastName?: string | null;
   guestEmail?: string | null;
-  guestPhone?: string | null;
   status: 'registered' | 'waitlist' | 'cancelled' | 'attended';
   /**
    * Automatically set via a hook.
@@ -2704,7 +2703,6 @@ export interface EventRegistrationsSelect<T extends boolean = true> {
   guestFirstName?: T;
   guestLastName?: T;
   guestEmail?: T;
-  guestPhone?: T;
   status?: T;
   addedBy?: T;
   anonymizedAt?: T;

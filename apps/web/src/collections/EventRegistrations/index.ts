@@ -74,15 +74,6 @@ export const EventRegistrations: CollectionConfig = {
             },
         },
         {
-            label: { en: "Guest phone", nl: "Telefoonnummer gast" },
-            name: "guestPhone",
-            type: "text",
-            required: false,
-            admin: {
-                condition: (_data, siblingData) => !siblingData?.user,
-            },
-        },
-        {
             label: { en: "Status", nl: "Status" },
             name: "status",
             type: "select",

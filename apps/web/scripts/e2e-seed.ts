@@ -208,7 +208,6 @@ const cancelRegistrationData = {
     guestFirstName: "Gast",
     guestLastName: "Afmelden",
     guestEmail: cancelGuestEmail,
-    guestPhone: null,
     status: "registered" as const,
     anonymizedAt: null,
 };

@@ -40,7 +40,6 @@ export const validateRegistrationIdentity: CollectionBeforeValidateHook = ({
         record.guestFirstName = null;
         record.guestLastName = null;
         record.guestEmail = null;
-        record.guestPhone = null;
 
         return data;
     }

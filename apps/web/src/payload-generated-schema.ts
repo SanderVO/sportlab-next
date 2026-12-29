@@ -2972,7 +2972,6 @@ export const event_registrations = pgTable(
         guestFirstName: varchar("guest_first_name"),
         guestLastName: varchar("guest_last_name"),
         guestEmail: varchar("guest_email"),
-        guestPhone: varchar("guest_phone"),
         status: enum_event_registrations_status("status")
             .notNull()
             .default("registered"),

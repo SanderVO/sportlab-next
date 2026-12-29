@@ -58,12 +58,6 @@ const guestSignupSchema = z.object({
         .max(254)
         .pipe(z.email())
         .transform((value) => value.toLowerCase()),
-    phone: z
-        .string()
-        .trim()
-        .max(30)
-        .optional()
-        .transform((value) => (value ? value : undefined)),
 });
 
 type GuestSignupInput = z.infer<typeof guestSignupSchema>;
@@ -106,10 +100,6 @@ const guestValidationError = (language: Language, error: z.ZodError) => {
 
     if (field === "email") {
         return badRequest(language, "eventSignupInvalidEmail");
-    }
-
-    if (field === "phone") {
-        return badRequest(language, "eventSignupInvalidPhone");
     }
 
     return badRequest(language, "eventSignupInvalidName");
@@ -355,7 +345,6 @@ const settleExistingGuestRegistration = async (
         data: {
             guestFirstName: data.firstName,
             guestLastName: data.lastName,
-            guestPhone: data.phone ?? null,
             status: "registered",
         },
         overrideAccess: true,
@@ -383,7 +372,6 @@ const saveGuestRegistration = async (
                 guestFirstName: data.firstName,
                 guestLastName: data.lastName,
                 guestEmail: data.email,
-                guestPhone: data.phone ?? null,
                 status: "registered",
             },
             overrideAccess: true,

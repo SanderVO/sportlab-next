@@ -80,7 +80,6 @@ const signupGuest = (
         firstName: string;
         lastName: string;
         email: string;
-        phone?: string;
     },
     ip = randomIp(),
 ) =>
@@ -108,7 +107,6 @@ const registrationsForEvent = async (
             guestFirstName?: string | null;
             guestLastName?: string | null;
             guestEmail?: string | null;
-            guestPhone?: string | null;
             anonymizedAt?: string | null;
             createdAt: string;
         }>;
@@ -133,7 +131,6 @@ test.describe("Event sign-up", () => {
                 firstName: "Gast",
                 lastName: "Deelnemer",
                 email,
-                phone: "0612345678",
             };
 
             const first = await signupGuest(guest, eventId, data);
@@ -144,7 +141,6 @@ test.describe("Event sign-up", () => {
                 ...data,
                 firstName: "Ander",
                 lastName: "Naam",
-                phone: "0699999999",
             });
             expect(second.status()).toBe(200);
             expect(await second.json()).toEqual({ ok: true });
@@ -155,7 +151,6 @@ test.describe("Event sign-up", () => {
             expect(registrations.docs[0]?.status).toBe("registered");
             expect(registrations.docs[0]?.guestFirstName).toBe("Gast");
             expect(registrations.docs[0]?.guestLastName).toBe("Deelnemer");
-            expect(registrations.docs[0]?.guestPhone).toBe("0612345678");
 
             const statusRes = await guest.get(`/api/event-signup/${eventId}`);
             expect(statusRes.status()).toBe(200);
@@ -907,7 +902,6 @@ test.describe("Event sign-up", () => {
                 firstName: "Geheimegast",
                 lastName: "Verborgen",
                 email,
-                phone: "0611112222",
             });
             expect(signup.status()).toBe(200);
 
@@ -918,7 +912,6 @@ test.describe("Event sign-up", () => {
             const eventsText = await eventsRes.text();
             expect(eventsText).not.toContain(email);
             expect(eventsText).not.toContain("Geheimegast");
-            expect(eventsText).not.toContain("0611112222");
 
             const eventsBody = JSON.parse(eventsText) as {
                 docs: Array<{
@@ -990,7 +983,6 @@ test.describe("Event sign-up", () => {
                         guestFirstName: `Gast${suffix}`,
                         guestLastName: "Anoniem",
                         guestEmail: email,
-                        guestPhone: "0699998888",
                         status: "registered",
                     },
                 });
@@ -1034,7 +1026,6 @@ test.describe("Event sign-up", () => {
                 guestFirstName: string | null;
                 guestLastName: string | null;
                 guestEmail: string | null;
-                guestPhone: string | null;
                 anonymizedAt: string | null;
                 status: string;
                 createdAt: string;
@@ -1042,7 +1033,6 @@ test.describe("Event sign-up", () => {
             expect(oldDoc.guestFirstName).toBe("Gast");
             expect(oldDoc.guestLastName).toBeNull();
             expect(oldDoc.guestEmail).toBeNull();
-            expect(oldDoc.guestPhone).toBeNull();
             expect(oldDoc.anonymizedAt).toBeTruthy();
             expect(oldDoc.status).toBe("registered");
             expect(oldDoc.createdAt).toBe(oldRegistration.createdAt);
