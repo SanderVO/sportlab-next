@@ -9,6 +9,8 @@ type MailpitMessage = {
     ID: string;
     Subject: string;
     HTML: string;
+    /** The plain-text version. */
+    Text: string;
 };
 
 const getJson = async <T>(path: string): Promise<T> => {

@@ -555,6 +555,8 @@ test.describe("Event sign-up", () => {
             const email = await waitForEmail(data.email, { since });
             expect(email.Subject).toBe(`Je inschrijving voor ${title}`);
             expect(email.HTML).toContain("Hoi Gijs");
+            expect(email.Text).toMatch(/Datum: .+\s+Tijd: /);
+            expect(email.Text).toContain(linkIn(email, "/event-afmelden#"));
 
             // Someone else using the address doesn't get their own name into the email.
             await signupGuest(guest, eventId, { ...data, firstName: "Ander" });

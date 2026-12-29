@@ -1,4 +1,5 @@
 import { eventCancelledEmail, eventMovedEmail } from "@/emails/eventChange";
+import { loadEmailFooter } from "@/emails/footer";
 import type { Event } from "@/payload-types";
 import { EVENTS_PAGE_SLUG } from "@/utilities/eventPaths";
 import { eventOwnPlace } from "@/utilities/eventPlace";
@@ -134,6 +135,7 @@ const sendEventChange = async (
         pagination: false,
         overrideAccess: true,
     });
+    const footer = await loadEmailFooter(payload);
     let sent = 0;
 
     for (const { id, user, guestEmail, guestFirstName } of registrations) {
@@ -146,6 +148,7 @@ const sendEventChange = async (
             language: languageOf(member),
             firstName: member ? member.firstName : guestFirstName,
             eventTitle: event.title,
+            footer,
         };
         const email =
             change.type === "cancelled"

@@ -63,7 +63,8 @@ test.describe("Wachtwoord vergeten", () => {
         }
 
         const email = await waitForEmail(USERS.coach.email, { since });
-        expect(linkIn(email, "/reset-password?token=")).toBeTruthy();
+        expect(email.Text).toContain(linkIn(email, "/reset-password?token="));
+        expect(email.Text).toContain(`Hoi ${USERS.coach.firstName}, `);
         expect(await emailsTo(unknown, since)).toHaveLength(0);
     });
 

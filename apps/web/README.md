@@ -47,6 +47,13 @@ The inbox is on http://localhost:8025.
 
 Set `SMTP_HOST=localhost` and `SMTP_PORT=1025` in your env file and restart the server. During development `SMTP_HOST` wins over Resend. In production a configured Resend always wins. With neither, Payload writes emails to the console.
 
+The templates are in `src/emails/` and follow the **Email** component of the design system:
+
+- `layout.ts` is the shared header, card and footer. `blocks.ts` has the content blocks (button, detail list, notes). Build a new email from those.
+- `tokens.ts` repeats the colours of the design tokens, because mail clients can't read our CSS. Update it when a token changes.
+- The footer shows the address and the Instagram and Facebook links from the Organization settings in the CMS, and leaves out what isn't filled in. It also invites people to reply, so `EMAIL_FROM_ADDRESS` has to be an inbox that someone reads.
+- Every email gets a plain-text version automatically (`plainText.ts`).
+
 ## End-to-end tests
 
 Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 12 hours for coaches and editors, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren, reset-password, the auth hardening (unlock, inactive accounts, password length, current password when changing it, limits per IP address, uniform login errors, MCP keys, the first-user endpoint), waitlist credits, the light and dark theme and the language switch.

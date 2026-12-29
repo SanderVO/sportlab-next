@@ -2,6 +2,7 @@ import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 import { resendAdapter } from "@payloadcms/email-resend";
 import type { Config } from "payload";
 import { backgroundResetEmails } from "./backgroundResetEmails";
+import { withPlainText } from "./plainText";
 
 const resendEmail = () => {
     const apiKey = process.env.RESEND_API_KEY;
@@ -11,7 +12,9 @@ const resendEmail = () => {
     if (!apiKey || !defaultFromAddress || !defaultFromName) return undefined;
 
     return backgroundResetEmails(
-        resendAdapter({ apiKey, defaultFromAddress, defaultFromName }),
+        withPlainText(
+            resendAdapter({ apiKey, defaultFromAddress, defaultFromName }),
+        ),
     );
 };
 
@@ -31,7 +34,7 @@ const localSmtpEmail = async () => {
         },
     });
 
-    return backgroundResetEmails(adapter);
+    return backgroundResetEmails(withPlainText(adapter));
 };
 
 /**

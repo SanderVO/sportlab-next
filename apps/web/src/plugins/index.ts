@@ -2,7 +2,8 @@ import { editorOrAdmin } from "@/access/editorOrAdmin";
 import { isCoachOnlyAdminUser } from "@/access/isCoachOnlyAdminUser";
 import { rolesOf } from "@/access/rolesOf";
 import { RolesEnum } from "@/collections/Users/roles";
-import { emailLayout } from "@/emails/layout";
+import { loadEmailFooter } from "@/emails/footer";
+import { formMessageEmail } from "@/emails/formMessage";
 import { revalidateForm, revalidateFormDelete } from "@/hooks/revalidateForms";
 import { revalidateRedirects } from "@/hooks/revalidateRedirects";
 import { verifyTurnstile } from "@/hooks/verifyTurnstile";
@@ -423,11 +424,14 @@ export const plugins: Plugin[] = [
         },
     }),
     formBuilderPlugin({
-        beforeEmail: (emails) =>
-            emails.map((email) => ({
+        beforeEmail: async (emails, { req }) => {
+            const footer = await loadEmailFooter(req.payload);
+
+            return emails.map((email) => ({
                 ...email,
-                html: emailLayout(email.html),
-            })),
+                html: formMessageEmail(email.html, footer),
+            }));
+        },
         fields: {
             payment: false,
             state: false,

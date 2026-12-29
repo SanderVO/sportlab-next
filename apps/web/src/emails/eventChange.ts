@@ -1,59 +1,70 @@
 import type { Language } from "@/utilities/messages";
-import { formatEventWhen } from "./eventRegistration";
-import { emailLayout, escapeHtml } from "./layout";
-
-const greeting = {
-    nl: (name?: string | null) => (name ? `Hoi ${escapeHtml(name)},` : "Hoi,"),
-    en: (name?: string | null) => (name ? `Hi ${escapeHtml(name)},` : "Hi,"),
-} as const;
+import {
+    button,
+    detailList,
+    escapeHtml,
+    greeting,
+    note,
+    paragraph,
+    strong,
+    textLink,
+} from "./blocks";
+import { emailDateAndTime, emailDateInSentence } from "./dates";
+import { eventEmailReason } from "./eventRegistration";
+import type { EmailFooter } from "./footer";
+import { emailLayout } from "./layout";
 
 const copy = {
     nl: {
+        eyebrow: "Evenement",
         cancelledSubject: (title: string) => `${title} gaat niet door`,
-        cancelledHeading: "Dit evenement gaat niet door",
-        cancelledIntro: (title: string, when: string) =>
-            `<strong>${title}</strong> op ${when} gaat helaas niet door. Je hoeft je niet af te melden.`,
+        cancelledPreview: "Je hoeft je niet af te melden.",
+        cancelledHeading: "Dit evenement gaat niet door.",
+        cancelledIntro: (title: string, date: string) =>
+            `${title} op ${date} gaat helaas niet door. Je hoeft je niet af te melden.`,
         cancelledButton: "Bekijk andere evenementen",
         movedSubject: (title: string) => `${title} is verplaatst`,
-        movedHeading: "Dit evenement is verplaatst",
+        movedPreview: (when: string) => `De nieuwe datum: ${when}.`,
+        movedHeading: "Dit evenement is verplaatst.",
         movedIntro: (title: string) =>
-            `<strong>${title}</strong> heeft een nieuwe datum. Je inschrijving blijft gewoon staan.`,
+            `${title} heeft een nieuwe datum. Je inschrijving blijft gewoon staan.`,
         newDate: "Nieuwe datum",
         oldDate: "Eerst gepland op",
         location: "Locatie",
         movedButton: "Bekijk het evenement",
-        optOutIntro: "Kun je dan niet? Meld je dan af via deze link:",
-        optOutLink: "Afmelden",
+        optOutIntro: "Kun je dan niet?",
+        optOutLink: "Meld je af",
     },
     en: {
+        eyebrow: "Event",
         cancelledSubject: (title: string) => `${title} is cancelled`,
-        cancelledHeading: "This event is cancelled",
-        cancelledIntro: (title: string, when: string) =>
-            `Unfortunately <strong>${title}</strong> on ${when} is cancelled. You don't need to do anything.`,
+        cancelledPreview: "You don't need to do anything.",
+        cancelledHeading: "This event is cancelled.",
+        cancelledIntro: (title: string, date: string) =>
+            `unfortunately ${title} on ${date} is cancelled. You don't need to do anything.`,
         cancelledButton: "View other events",
         movedSubject: (title: string) => `${title} has moved`,
-        movedHeading: "This event has moved",
+        movedPreview: (when: string) => `The new date: ${when}.`,
+        movedHeading: "This event has moved.",
         movedIntro: (title: string) =>
-            `<strong>${title}</strong> has a new date. You're still registered.`,
+            `${title} has a new date. You're still registered.`,
         newDate: "New date",
         oldDate: "First planned on",
         location: "Location",
         movedButton: "View the event",
-        optOutIntro: "Can't make it? Cancel your registration with this link:",
-        optOutLink: "Cancel registration",
+        optOutIntro: "Can't make it?",
+        optOutLink: "Cancel your registration",
     },
 } as const;
 
-const button = (url: string, label: string) =>
-    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;">
-                  <tr>
-                    <td style="background-color:#e8842b;border-radius:24px;">
-                      <a href="${escapeHtml(url)}" style="display:inline-block;padding:14px 32px;color:#14110d;font-weight:700;text-decoration:none;">${label}</a>
-                    </td>
-                  </tr>
-                </table>`;
-
 type EventEmail = { subject: string; html: string };
+
+type EventEmailData = {
+    language: Language;
+    firstName?: string | null;
+    eventTitle: string;
+    footer: EmailFooter;
+};
 
 export const eventCancelledEmail = ({
     language,
@@ -61,22 +72,28 @@ export const eventCancelledEmail = ({
     eventTitle,
     startsAt,
     eventsUrl,
-}: {
-    language: Language;
-    firstName?: string | null;
-    eventTitle: string;
-    startsAt: string;
-    eventsUrl: string;
-}): EventEmail => {
+    footer,
+}: EventEmailData & { startsAt: string; eventsUrl: string }): EventEmail => {
     const text = copy[language];
-    const when = escapeHtml(formatEventWhen(startsAt, null, language));
+    const intro = text.cancelledIntro(
+        strong(escapeHtml(eventTitle)),
+        emailDateInSentence(startsAt, language),
+    );
 
     return {
         subject: text.cancelledSubject(eventTitle),
-        html: emailLayout(`<h1 style="margin:0 0 16px;font-size:24px;color:#14110d;">${text.cancelledHeading}</h1>
-                <p style="margin:0 0 16px;">${greeting[language](firstName)}</p>
-                <p style="margin:0 0 16px;">${text.cancelledIntro(escapeHtml(eventTitle), when)}</p>
-                ${button(eventsUrl, text.cancelledButton)}`),
+        html: emailLayout({
+            language,
+            preview: text.cancelledPreview,
+            eyebrow: text.eyebrow,
+            heading: text.cancelledHeading,
+            blocks: [
+                paragraph(greeting(language, firstName, intro)),
+                button(eventsUrl, text.cancelledButton),
+            ],
+            reason: eventEmailReason[language],
+            footer,
+        }),
     };
 };
 
@@ -90,10 +107,8 @@ export const eventMovedEmail = ({
     location,
     eventUrl,
     cancelUrl,
-}: {
-    language: Language;
-    firstName?: string | null;
-    eventTitle: string;
+    footer,
+}: EventEmailData & {
     startsAt: string;
     endsAt?: string | null;
     previousStartsAt: string;
@@ -102,21 +117,47 @@ export const eventMovedEmail = ({
     cancelUrl: string;
 }): EventEmail => {
     const text = copy[language];
-    const when = escapeHtml(formatEventWhen(startsAt, endsAt, language));
-    const before = escapeHtml(
-        formatEventWhen(previousStartsAt, null, language),
-    );
+    const current = emailDateAndTime(startsAt, endsAt, language);
+    const previous = emailDateAndTime(previousStartsAt, null, language);
+    const when = `${current.date}, ${current.time}`;
 
     return {
         subject: text.movedSubject(eventTitle),
-        html: emailLayout(`<h1 style="margin:0 0 16px;font-size:24px;color:#14110d;">${text.movedHeading}</h1>
-                <p style="margin:0 0 16px;">${greeting[language](firstName)}</p>
-                <p style="margin:0 0 16px;">${text.movedIntro(escapeHtml(eventTitle))}</p>
-                <p style="margin:0 0 8px;"><strong>${text.newDate}:</strong> ${when}</p>
-                <p style="margin:0 0 8px;"><strong>${text.oldDate}:</strong> ${before}</p>
-                ${location ? `<p style="margin:0 0 8px;"><strong>${text.location}:</strong> ${escapeHtml(location)}</p>` : ""}
-                ${button(eventUrl, text.movedButton)}
-                <p style="margin:0 0 8px;font-size:14px;color:#46555f;">${text.optOutIntro}</p>
-                <p style="margin:0 0 16px;font-size:14px;"><a href="${escapeHtml(cancelUrl)}" style="color:#14110d;text-decoration:underline;">${text.optOutLink}</a></p>`),
+        html: emailLayout({
+            language,
+            preview: text.movedPreview(when),
+            eyebrow: text.eyebrow,
+            heading: text.movedHeading,
+            blocks: [
+                paragraph(
+                    greeting(
+                        language,
+                        firstName,
+                        text.movedIntro(strong(escapeHtml(eventTitle))),
+                    ),
+                ),
+                detailList([
+                    { label: text.newDate, value: when },
+                    {
+                        label: text.oldDate,
+                        value: `${previous.date}, ${previous.time}`,
+                    },
+                    ...(location
+                        ? [
+                              {
+                                  label: text.location,
+                                  value: escapeHtml(location),
+                              },
+                          ]
+                        : []),
+                ]),
+                button(eventUrl, text.movedButton),
+                note(
+                    `${text.optOutIntro} ${textLink(cancelUrl, text.optOutLink)}.`,
+                ),
+            ],
+            reason: eventEmailReason[language],
+            footer,
+        }),
     };
 };
