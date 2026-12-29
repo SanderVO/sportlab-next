@@ -4,8 +4,60 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import type {
     CollectionAfterChangeHook,
     CollectionAfterDeleteHook,
+    CollectionBeforeChangeHook,
     PayloadRequest,
 } from "payload";
+
+type LiveEventState = {
+    slug: string | null;
+    isPublished: boolean;
+};
+
+const liveStateKey = (id: number | string) => `eventsLiveState:${String(id)}`;
+
+/**
+ * The live state of an event: the main collection row, not the latest version. `previousDoc`
+ * in afterChange is the latest version (possibly a draft), so it can't tell us what the public
+ * page currently serves.
+ */
+const readLiveEventState = async (
+    req: PayloadRequest,
+    id: number | string,
+): Promise<LiveEventState> => {
+    const liveDoc = await req.payload.findByID({
+        collection: "events",
+        id,
+        depth: 0,
+        draft: false,
+        disableErrors: true,
+        select: { slug: true, _status: true },
+        overrideAccess: true,
+        req,
+    });
+
+    return {
+        slug: liveDoc?.slug ?? null,
+        isPublished: liveDoc?._status === "published",
+    };
+};
+
+/** Stores the live state before an update so afterChange can refresh the previous public page. */
+export const captureEventLiveState: CollectionBeforeChangeHook = async ({
+    data,
+    operation,
+    originalDoc,
+    req,
+}) => {
+    if (operation !== "update" || req.context.disableRevalidate) return data;
+
+    const id = originalDoc?.id;
+
+    if (!id) return data;
+
+    req.context[liveStateKey(id)] = await readLiveEventState(req, id);
+
+    return data;
+};
 
 /** Pages are cached, so a changed event has to refresh every page that shows the timeline. */
 const revalidatePagesWithTimeline = async ({ payload }: PayloadRequest) => {
@@ -41,42 +93,27 @@ const revalidateEventChange = async (req: PayloadRequest, paths: string[]) => {
 };
 
 export const revalidateEventTimelineOnChange: CollectionAfterChangeHook =
-    async ({ doc, previousDoc, req }) => {
+    async ({ doc, req }) => {
         if (req.context.disableRevalidate) return doc;
 
-        const isPublished = doc._status === "published";
-        const wasPublished = previousDoc?._status === "published";
+        const key = liveStateKey(doc.id);
+        const before = req.context[key] as LiveEventState | undefined;
+        delete req.context[key];
 
-        // A draft of a never-published event is not on the website yet.
-        if (!isPublished && !wasPublished) return doc;
+        const after = await readLiveEventState(req, doc.id);
+        const wasPublished = before?.isPublished === true;
+        const isPublished = after.isPublished;
 
-        if (!isPublished && wasPublished) {
-            // Saving a draft of a published event leaves the live document untouched; only an
-            // unpublish changes what the website serves.
-            const liveDoc = await req.payload.findByID({
-                collection: "events",
-                id: doc.id,
-                depth: 0,
-                draft: false,
-                select: { _status: true },
-                overrideAccess: true,
-                req,
-            });
+        // Neither the previous nor the current live document is public.
+        if (!wasPublished && !isPublished) return doc;
 
-            if (liveDoc?._status === "published") return doc;
-        }
+        // Saving a draft of a published event leaves the live document untouched.
+        if (wasPublished && isPublished && doc._status === "draft") return doc;
 
         const paths: string[] = [];
 
-        if (doc.slug) paths.push(eventPath(doc.slug));
-
-        if (
-            wasPublished &&
-            previousDoc?.slug &&
-            previousDoc.slug !== doc.slug
-        ) {
-            paths.push(eventPath(previousDoc.slug));
-        }
+        if (wasPublished && before?.slug) paths.push(eventPath(before.slug));
+        if (isPublished && after.slug) paths.push(eventPath(after.slug));
 
         await revalidateEventChange(req, paths);
 

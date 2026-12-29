@@ -35,11 +35,19 @@ export const validateRegistrationIdentity: CollectionBeforeValidateHook = ({
     const email =
         typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : rawEmail;
 
+    if (userID) {
+        // A registration with a user is not a guest registration; clear leftover guest details.
+        record.guestFirstName = null;
+        record.guestLastName = null;
+        record.guestEmail = null;
+        record.guestPhone = null;
+
+        return data;
+    }
+
     if (typeof email === "string") {
         record.guestEmail = email;
     }
-
-    if (userID) return data;
 
     const isAnonymized = Boolean(anonymizedAt);
     const hasIdentity =

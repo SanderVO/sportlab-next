@@ -19,6 +19,7 @@ import {
 } from "@payloadcms/richtext-lexical";
 import { slugField, type CollectionConfig } from "payload";
 import {
+    captureEventLiveState,
     revalidateEventTimelineOnChange,
     revalidateEventTimelineOnDelete,
 } from "./hooks/revalidateEventTimelinePages";
@@ -80,6 +81,7 @@ export const Events: CollectionConfig<"events"> = {
     },
     hooks: {
         beforeDelete: [deleteRelatedRecords("event-registrations", "event")],
+        beforeChange: [captureEventLiveState],
         afterChange: [revalidateEventTimelineOnChange],
         afterDelete: [revalidateEventTimelineOnDelete],
     },
