@@ -320,6 +320,8 @@ export interface Media {
    * Used as a fallback and for performance (LCP). Required for background videos.
    */
   poster?: (number | null) | Media;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -472,6 +474,8 @@ export interface SubscriptionPlanPrice {
 export interface Document {
   id: number;
   title: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1146,9 +1150,12 @@ export interface Event {
   startsAt: string;
   endsAt?: string | null;
   /**
-   * Shown on the website and to search engines. Moved: also change the start date. Cancelled: sign-up closes. People who signed up don't get an email about this.
+   * Shown on the website and to search engines. Moved: also change the start date. Cancelled: sign-up closes. Everyone who signed up gets an email as soon as you publish.
    */
   eventStatus?: ('scheduled' | 'rescheduled' | 'cancelled') | null;
+  /**
+   * Empty = the date before you changed it.
+   */
   previousStartsAt?: string | null;
   /**
    * Name of the place. Empty = Sportlab.
@@ -2129,6 +2136,8 @@ export interface MediaSelect<T extends boolean = true> {
   objectPositionDesktop?: T;
   objectPositionMobile?: T;
   poster?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2147,6 +2156,8 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface DocumentsSelect<T extends boolean = true> {
   title?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

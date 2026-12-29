@@ -35,7 +35,7 @@ const dayKey = (value: Date): string =>
         timeZone: TIME_ZONE,
     }).format(value);
 
-const formatWhen = (
+export const formatEventWhen = (
     startsAt: string | Date,
     endsAt: string | Date | null | undefined,
     language: Language,
@@ -91,7 +91,7 @@ export const eventRegistrationEmail = ({
     const title = escapeHtml(eventTitle);
     const safeEventUrl = escapeHtml(eventUrl);
     const safeCancelUrl = escapeHtml(cancelUrl);
-    const when = escapeHtml(formatWhen(startsAt, endsAt, language));
+    const when = escapeHtml(formatEventWhen(startsAt, endsAt, language));
     const where = location ? escapeHtml(location) : null;
 
     return emailLayout(`<h1 style="margin:0 0 16px;font-size:24px;color:#14110d;">${text.heading}</h1>

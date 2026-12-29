@@ -19,6 +19,10 @@ import {
 } from "@payloadcms/richtext-lexical";
 import { slugField, type CollectionConfig } from "payload";
 import {
+    keepPreviousStartDate,
+    notifyParticipants,
+} from "./hooks/notifyParticipants";
+import {
     captureEventLiveState,
     revalidateEventTimelineOnChange,
     revalidateEventTimelineOnDelete,
@@ -86,8 +90,9 @@ export const Events: CollectionConfig<"events"> = {
     },
     hooks: {
         beforeDelete: [deleteRelatedRecords("event-registrations", "event")],
-        beforeChange: [captureEventLiveState],
-        afterChange: [revalidateEventTimelineOnChange],
+        beforeChange: [captureEventLiveState, keepPreviousStartDate],
+        // notifyParticipants first: the other clears the live state it needs.
+        afterChange: [notifyParticipants, revalidateEventTimelineOnChange],
         afterDelete: [revalidateEventTimelineOnDelete],
     },
     versions: {
@@ -213,8 +218,8 @@ export const Events: CollectionConfig<"events"> = {
             admin: {
                 isClearable: false,
                 description: {
-                    en: "Shown on the website and to search engines. Moved: also change the start date. Cancelled: sign-up closes. People who signed up don't get an email about this.",
-                    nl: "Zichtbaar op de website en voor zoekmachines. Verplaatst: pas ook de startdatum aan. Geannuleerd: de inschrijving sluit. Wie al is ingeschreven, krijgt hier geen e-mail over.",
+                    en: "Shown on the website and to search engines. Moved: also change the start date. Cancelled: sign-up closes. Everyone who signed up gets an email as soon as you publish.",
+                    nl: "Zichtbaar op de website en voor zoekmachines. Verplaatst: pas ook de startdatum aan. Geannuleerd: de inschrijving sluit. Iedereen die is ingeschreven, krijgt een e-mail zodra je publiceert.",
                 },
             },
         },
@@ -228,6 +233,10 @@ export const Events: CollectionConfig<"events"> = {
             required: false,
             admin: {
                 condition: isRescheduled,
+                description: {
+                    en: "Empty = the date before you changed it.",
+                    nl: "Leeg = de datum van voor je wijziging.",
+                },
                 date: {
                     pickerAppearance: "dayAndTime",
                 },

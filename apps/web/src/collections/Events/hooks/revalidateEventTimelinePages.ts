@@ -1,3 +1,4 @@
+import type { Event } from "@/payload-types";
 import { eventPath } from "@/utilities/eventPaths";
 import { purgeCloudflarePaths } from "@/utilities/purgeCloudflare";
 import { revalidatePath, revalidateTag } from "next/cache";
@@ -11,6 +12,8 @@ import type {
 type LiveEventState = {
     slug: string | null;
     isPublished: boolean;
+    eventStatus: Event["eventStatus"];
+    startsAt: string | null;
 };
 
 const liveStateKey = (id: number | string) => `eventsLiveState:${String(id)}`;
@@ -30,7 +33,12 @@ const readLiveEventState = async (
         depth: 0,
         draft: false,
         disableErrors: true,
-        select: { slug: true, _status: true },
+        select: {
+            slug: true,
+            _status: true,
+            eventStatus: true,
+            startsAt: true,
+        },
         overrideAccess: true,
         req,
     });
@@ -38,8 +46,16 @@ const readLiveEventState = async (
     return {
         slug: liveDoc?.slug ?? null,
         isPublished: liveDoc?._status === "published",
+        eventStatus: liveDoc?.eventStatus,
+        startsAt: liveDoc?.startsAt ?? null,
     };
 };
+
+/** The live state before the current update, as captureEventLiveState stored it. */
+export const liveEventStateBefore = (
+    req: PayloadRequest,
+    id: number | string,
+) => req.context[liveStateKey(id)] as LiveEventState | undefined;
 
 /** Stores the live state before an update so afterChange can refresh the previous public page. */
 export const captureEventLiveState: CollectionBeforeChangeHook = async ({
@@ -54,7 +70,10 @@ export const captureEventLiveState: CollectionBeforeChangeHook = async ({
 
     if (!id) return data;
 
-    req.context[liveStateKey(id)] = await readLiveEventState(req, id);
+    // Read first, then store: the query replaces `req.context` with a new object, so assigning
+    // the awaited result directly would write to the old one.
+    const liveState = await readLiveEventState(req, id);
+    req.context[liveStateKey(id)] = liveState;
 
     return data;
 };
@@ -97,7 +116,7 @@ export const revalidateEventTimelineOnChange: CollectionAfterChangeHook =
         if (req.context.disableRevalidate) return doc;
 
         const key = liveStateKey(doc.id);
-        const before = req.context[key] as LiveEventState | undefined;
+        const before = liveEventStateBefore(req, doc.id);
         delete req.context[key];
 
         const after = await readLiveEventState(req, doc.id);

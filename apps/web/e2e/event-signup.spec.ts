@@ -6,7 +6,7 @@ import {
 } from "@playwright/test";
 
 import { DAY, HOUR, USERS, loginViaApi, readState } from "./fixtures";
-import { linkIn, requireMailpit, waitForEmail } from "./mailpit";
+import { emailsTo, linkIn, requireMailpit, waitForEmail } from "./mailpit";
 
 /** Payload only reads the auth cookie when the request carries an allowed Origin (csrf). */
 const openContext = (
@@ -584,6 +584,142 @@ test.describe("Event sign-up", () => {
         } finally {
             if (eventId !== undefined) await deleteEvent(coach, eventId);
             await coach.dispose();
+            await guest.dispose();
+        }
+    });
+
+    test("the public page follows a new slug and unpublishing", async ({
+        playwright,
+        baseURL,
+    }) => {
+        const coach = await openContext(playwright, baseURL);
+        const visitor = await openContext(playwright, baseURL);
+        const slug = `e2e-slug-${unique()}`;
+        const status = async (path: string) =>
+            (await visitor.get(`/evenementen/${path}`)).status();
+        let eventId: number | undefined;
+
+        try {
+            await loginViaApi(coach, USERS.coach.email);
+            eventId = await createEvent(coach, { startsAt: future() });
+            const update = async (data: object) => {
+                const res = await coach.patch(`/api/events/${eventId}`, {
+                    data,
+                });
+                expect(res.ok(), "PATCH event").toBeTruthy();
+            };
+
+            await update({ slug, generateSlug: false, _status: "published" });
+            expect(await status(slug)).toBe(200);
+
+            await update({ slug: `${slug}-nieuw`, _status: "published" });
+            expect(await status(slug)).toBe(404);
+            expect(await status(`${slug}-nieuw`)).toBe(200);
+
+            await update({ _status: "draft" });
+            expect(await status(`${slug}-nieuw`)).toBe(404);
+        } finally {
+            if (eventId !== undefined) await deleteEvent(coach, eventId);
+            await coach.dispose();
+            await visitor.dispose();
+        }
+    });
+
+    test("participants get an email when the event is moved or cancelled", async ({
+        page,
+        playwright,
+        baseURL,
+    }) => {
+        await requireMailpit();
+        const coach = await openContext(playwright, baseURL);
+        const member = await openContext(playwright, baseURL);
+        const guest = await openContext(playwright, baseURL);
+        const guestEmail = `mee-${unique()}@example.test`;
+        const cancelledEmail = `afgemeld-${unique()}@example.test`;
+        const title = `E2E wijziging ${unique()}`;
+        let eventId: number | undefined;
+
+        try {
+            await loginViaApi(coach, USERS.coach.email);
+            await loginViaApi(member, USERS.member.email);
+            eventId = await createEvent(coach, { title, startsAt: future(7) });
+
+            for (const email of [guestEmail, cancelledEmail]) {
+                const res = await signupGuest(guest, eventId, {
+                    firstName: "Gijs",
+                    lastName: "Deelnemer",
+                    email,
+                });
+                expect(res.status()).toBe(200);
+            }
+
+            const signup = await member.post(`/api/event-signup/${eventId}`, {
+                headers: { "x-forwarded-for": randomIp() },
+                data: {},
+            });
+            expect(signup.status()).toBe(200);
+
+            const { docs } = await registrationsForEvent(coach, eventId);
+            const left = docs.find((doc) => doc.guestEmail === cancelledEmail);
+            const leave = await coach.patch(
+                `/api/event-registrations/${left?.id}`,
+                { data: { status: "cancelled" } },
+            );
+            expect(leave.ok()).toBeTruthy();
+
+            const since = new Date();
+            const update = async (data: object, query = "") => {
+                const res = await coach.patch(
+                    `/api/events/${eventId}${query}`,
+                    { data },
+                );
+                expect(res.ok(), "PATCH event").toBeTruthy();
+            };
+
+            // A draft is not public yet, and "moved" without another date says nothing new.
+            await update(
+                { eventStatus: "cancelled", _status: "draft" },
+                "?draft=true",
+            );
+            await update({ eventStatus: "rescheduled", _status: "published" });
+            await update({ startsAt: future(14), _status: "published" });
+
+            const moved = await waitForEmail(guestEmail, { since });
+            expect(moved.Subject).toBe(`${title} is verplaatst`);
+            expect(moved.HTML).toContain("Hoi Gijs,");
+            expect(moved.HTML).toContain("Eerst gepland op");
+            const memberMoved = await waitForEmail(USERS.member.email, {
+                since,
+            });
+            expect(memberMoved.Subject).toBe(`${title} is verplaatst`);
+
+            const event = (await (
+                await coach.get(`/api/events/${eventId}`)
+            ).json()) as { previousStartsAt: string | null };
+            expect(event.previousStartsAt).toBeTruthy();
+
+            await page.goto(linkIn(moved, "/event-afmelden#"));
+            await expect(
+                page.getByRole("button", { name: "Afmelden" }),
+            ).toBeVisible();
+
+            // Another change doesn't send anything; cancelling does.
+            await update({ description: "Nieuw", _status: "published" });
+            await update({ eventStatus: "cancelled", _status: "published" });
+
+            for (const email of [guestEmail, USERS.member.email]) {
+                const cancelled = await waitForEmail(email, {
+                    since,
+                    count: 2,
+                });
+                expect(cancelled.Subject).toBe(`${title} gaat niet door`);
+            }
+
+            expect(await emailsTo(cancelledEmail, since)).toHaveLength(0);
+        } finally {
+            if (eventId !== undefined) await deleteEvent(coach, eventId);
+            await coach.dispose();
+            await member.dispose();
             await guest.dispose();
         }
     });

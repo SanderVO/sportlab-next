@@ -73,7 +73,9 @@ Events can be signed up for on the website when `signupEnabled` is set. The publ
 
 The confirmation email links to `/event-afmelden#id=<registrationId>&token=<token>`. The token sits in the URL fragment, so it never reaches server logs or analytics. Guests' contact details are kept for at most 90 days after the event ends; `POST /api/anonymize-event-guests` wipes them (first name becomes "Gast", last name/email/phone become empty, `anonymizedAt` is set) and returns `{ ok, anonymized }`. It is idempotent.
 
-Schedule that job **daily in Coolify** (for example a scheduled task running from the app container, or an external cron with the same URL and header):
+When a published event is marked as moved or cancelled, everyone who is registered gets an email. The server sends them in the background, one by one because of Resend's rate limit, and logs how many it sent. Emails that are still waiting are lost if the server restarts.
+
+Schedule the anonymize job **daily in Coolify** (for example a scheduled task running from the app container, or an external cron with the same URL and header):
 
 ```bash
 curl -fsS -X POST https://sportlabgroningen.nl/api/anonymize-event-guests \

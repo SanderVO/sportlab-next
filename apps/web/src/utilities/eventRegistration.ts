@@ -6,7 +6,7 @@ import {
     eventRegistrationEmail,
     eventRegistrationSubject,
 } from "@/emails/eventRegistration";
-import { eventPath } from "@/utilities/eventPaths";
+import { EVENTS_PAGE_SLUG, eventPath } from "@/utilities/eventPaths";
 import { eventOwnPlace } from "@/utilities/eventPlace";
 import { getServerSideURL } from "@/utilities/getURL";
 import {
@@ -247,6 +247,12 @@ export const createEventCancelToken = (registrationId: number): string => {
         .digest("hex");
 };
 
+export const eventPageUrl = (event: Pick<Event, "slug">): string =>
+    `${getServerSideURL()}${event.slug ? eventPath(event.slug) : `/${EVENTS_PAGE_SLUG}`}`;
+
+export const eventCancelUrl = (registrationId: number): string =>
+    `${getServerSideURL()}/event-afmelden#id=${registrationId}&token=${createEventCancelToken(registrationId)}`;
+
 const validEventCancelToken = (
     registrationId: number,
     token: string,
@@ -277,13 +283,6 @@ const sendRegistrationEmail = async (
     },
 ): Promise<void> => {
     try {
-        const baseUrl = getServerSideURL();
-        const eventUrl = event.slug
-            ? `${baseUrl}${eventPath(event.slug)}`
-            : `${baseUrl}/evenementen`;
-        const token = createEventCancelToken(registration.id);
-        const cancelUrl = `${baseUrl}/event-afmelden#id=${registration.id}&token=${token}`;
-
         await payload.sendEmail({
             to,
             subject: eventRegistrationSubject(language, event.title),
@@ -294,8 +293,8 @@ const sendRegistrationEmail = async (
                 startsAt: event.startsAt,
                 endsAt: event.endsAt ?? null,
                 location: eventOwnPlace(event),
-                eventUrl,
-                cancelUrl,
+                eventUrl: eventPageUrl(event),
+                cancelUrl: eventCancelUrl(registration.id),
             }),
         });
     } catch (error) {
