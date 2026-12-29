@@ -1,28 +1,46 @@
 import type { Language } from "@/utilities/messages";
+import {
+    button,
+    detailList,
+    escapeHtml,
+    greeting,
+    paragraph,
+    strong,
+} from "./blocks";
+import { emailDateAndTime } from "./dates";
+import type { EmailFooter } from "./footer";
 import { emailLayout } from "./layout";
-
-const escapeHtml = (value: string): string =>
-    value
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
 
 const copy = {
     nl: {
         subject: "Er is een plek vrijgekomen",
-        heading: "Er is een plek vrijgekomen",
+        preview:
+            "De plek is voor jou gereserveerd. Bevestig hem in je account.",
+        eyebrow: "Wachtlijst",
+        heading: "Er is een plek vrijgekomen.",
         lessonFallback: "de les",
+        intro: (title: string) =>
+            `er is een plek vrijgekomen voor ${title}. Je stond op de wachtlijst.`,
         reserved:
             "De plek is voor jou gereserveerd. Schrijf je in via de knop hieronder.",
+        date: "Datum",
+        time: "Tijd",
         button: "Plek bevestigen",
+        reason: "Je ontvangt deze e-mail omdat je op de wachtlijst staat voor een les van Sportlab.",
     },
     en: {
         subject: "A spot has opened up",
-        heading: "A spot has opened up",
+        preview: "The spot is reserved for you. Confirm it in your account.",
+        eyebrow: "Waitlist",
+        heading: "A spot has opened up.",
         lessonFallback: "the lesson",
+        intro: (title: string) =>
+            `a spot has opened up for ${title}. You were on the waitlist.`,
         reserved: "The spot is reserved for you. Enrol with the button below.",
+        date: "Date",
+        time: "Time",
         button: "Confirm your spot",
+        reason: "You get this email because you are on the waitlist for a Sportlab lesson.",
     },
 } as const;
 
@@ -30,48 +48,44 @@ export const waitlistSpotAvailableSubject = (
     language: Language = "nl",
 ): string => copy[language].subject;
 
-export const waitlistLessonFallback = (language: Language = "nl"): string =>
-    copy[language].lessonFallback;
-
-const intro = (
-    language: Language,
-    name: string | null | undefined,
-    lessonTitle: string,
-    lessonDate: string | null | undefined,
-): string => {
-    const title = `<strong>${escapeHtml(lessonTitle)}</strong>`;
-    const date = lessonDate ? escapeHtml(lessonDate) : null;
-
-    if (language === "en") {
-        return `${name ? `Hi ${escapeHtml(name)}, a` : "A"} spot has opened up for ${title}${date ? ` on ${date}` : ""}. You were on the waitlist.`;
-    }
-
-    return `${name ? `Hoi ${escapeHtml(name)}, er` : "Er"} is een plek vrijgekomen voor ${title}${date ? ` op ${date}` : ""}. Je stond op de wachtlijst.`;
-};
-
 export const waitlistSpotAvailableEmail = ({
     name,
     lessonTitle,
-    lessonDate,
+    startDate,
     url,
-    language = "nl",
+    language,
+    footer,
 }: {
     name?: string | null;
-    lessonTitle: string;
-    lessonDate?: string | null;
+    lessonTitle?: string | null;
+    startDate?: string | null;
     url: string;
-    language?: Language;
+    language: Language;
+    footer: EmailFooter;
 }): string => {
     const text = copy[language];
+    const title = strong(escapeHtml(lessonTitle || text.lessonFallback));
+    const when = startDate ? emailDateAndTime(startDate, null, language) : null;
 
-    return emailLayout(`<h1 style="margin:0 0 16px;font-size:24px;color:#14110d;">${text.heading}</h1>
-                <p style="margin:0 0 16px;">${intro(language, name, lessonTitle, lessonDate)}</p>
-                <p style="margin:0 0 16px;">${text.reserved}</p>
-                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;">
-                  <tr>
-                    <td style="background-color:#e8842b;border-radius:24px;">
-                      <a href="${url}" style="display:inline-block;padding:14px 32px;color:#14110d;font-weight:700;text-decoration:none;">${text.button}</a>
-                    </td>
-                  </tr>
-                </table>`);
+    return emailLayout({
+        language,
+        preview: text.preview,
+        eyebrow: text.eyebrow,
+        heading: text.heading,
+        blocks: [
+            paragraph(greeting(language, name, text.intro(title))),
+            paragraph(text.reserved),
+            ...(when
+                ? [
+                      detailList([
+                          { label: text.date, value: when.date },
+                          { label: text.time, value: when.time },
+                      ]),
+                  ]
+                : []),
+            button(url, text.button),
+        ],
+        reason: text.reason,
+        footer,
+    });
 };

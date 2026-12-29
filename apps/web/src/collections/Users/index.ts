@@ -3,6 +3,7 @@ import {
     resetPasswordEmail,
     resetPasswordSubject,
 } from "@/emails/resetPassword";
+import { loadEmailFooter } from "@/emails/footer";
 import { defaultLexical } from "@/fields/defaultLexical";
 import { getServerSideURL } from "@/utilities/getURL";
 import { languageOf } from "@/utilities/messages";
@@ -21,7 +22,7 @@ import {
     hideInactiveSessions,
     refuseInactiveLogin,
 } from "./hooks/blockInactiveUsers";
-import { deleteUserRecords } from "./hooks/deleteUserRecords";
+import { deleteRelatedRecords } from "@/hooks/deleteRelatedRecords";
 import {
     disableKeysOnDeactivation,
     disableKeysOnNewPassword,
@@ -142,11 +143,13 @@ export const Users: CollectionConfig = {
         forgotPassword: {
             generateEmailSubject: (args) =>
                 resetPasswordSubject(languageOf(args?.user)),
-            generateEmailHTML: (args) =>
-                resetPasswordEmail(
-                    `${getServerSideURL()}/reset-password?token=${args?.token}`,
-                    languageOf(args?.user),
-                ),
+            generateEmailHTML: async (args) =>
+                resetPasswordEmail({
+                    url: `${getServerSideURL()}/reset-password?token=${args?.token}`,
+                    firstName: args?.user?.firstName,
+                    language: languageOf(args?.user),
+                    footer: await loadEmailFooter(args?.req?.payload),
+                }),
         },
     },
     labels: {
@@ -205,14 +208,14 @@ export const Users: CollectionConfig = {
             disableKeysOnNewPassword,
         ],
         beforeDelete: [
-            deleteUserRecords("credit-adjustments"),
-            deleteUserRecords("subscriptions"),
-            deleteUserRecords("health-measurements"),
-            deleteUserRecords("lesson-exercise-tracking"),
-            deleteUserRecords("lesson-enrollments"),
-            deleteUserRecords("program-enrollments"),
-            deleteUserRecords("event-registrations"),
-            deleteUserRecords("coach-notes", "member"),
+            deleteRelatedRecords("credit-adjustments"),
+            deleteRelatedRecords("subscriptions"),
+            deleteRelatedRecords("health-measurements"),
+            deleteRelatedRecords("lesson-exercise-tracking"),
+            deleteRelatedRecords("lesson-enrollments"),
+            deleteRelatedRecords("program-enrollments"),
+            deleteRelatedRecords("event-registrations"),
+            deleteRelatedRecords("coach-notes", "member"),
         ],
         beforeValidate: [
             // `name` is the full name, derived from firstName + lastName so sorting, titles and

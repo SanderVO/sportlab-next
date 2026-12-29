@@ -7,7 +7,7 @@ The top of a detail page in the member area: a photo with the title, the facts, 
 - **Shape:** the back link (`.app-crumb`, "‹ Lessen"), then `.app-card.flush` with `.app-media.l` (320px; 240px on phones): the type tag, the date in Archivo caps and the title as the page's `h1`. App: the native stack back button instead of `.app-crumb`.
 - **Image:** the same fallback chain as LessonCard. `alt=""`: the title says what it is.
 - **Body** (`.app-detail-body`): `.app-facts` on the left, `.app-detail-act` on the right; on phones the action comes under the facts.
-- **Facts:** lesson: time, coach, spots, cost. Event: description, place, spots, sign-up deadline. Program: description, dates, number of weeks, final event. Leave a row out when there is no value.
+- **Facts:** lesson: time, coach, spots, cost. Event: description, place (with the address under it; without its own address, Sportlab's), spots, sign-up deadline. Program: description, dates, number of weeks, final event. Leave a row out when there is no value.
 - **Orange:** the action that books something is `sl-btn-cta`, because it is why the member is here. The header button is then `sl-btn-ink`. Every other state has no orange.
 
 | State of a lesson | Action | Line under it |
@@ -24,5 +24,6 @@ The top of a detail page in the member area: a photo with the title, the facts, 
 | Gaat niet door | `sand` notice with `cancelReason` | "Je credit is terug." |
 
 - **Personal training** (`pt`) is always *Dicht* for members: a coach plans it with them. Once planned they see *Ingeschreven* and can cancel. Semi-personal training is booked like a group lesson, with a PT credit.
-- **Events:** the same body. Registered shows the `ink` tag, a full event "Op wachtlijst", and after `signupCloseAt` the line "Inschrijving gesloten." Events cost no credit.
+- **Events:** the same body. Registered shows the `ink` tag, a full event "Op wachtlijst", and after `signupCloseAt` the line "Inschrijving gesloten." Events cost no credit. This is the only place, with EventCard, where an event has a waitlist: the public page (EventDetail) just says it is full.
+- **Event moved or cancelled** (`eventStatus`): a `sand` notice. Cancelled: "Dit evenement gaat niet door.", without an action. Moved: "Dit evenement is verplaatst naar {datum}." with "Eerst stond het gepland op {oude datum}.", above the normal action, because a registration stays valid.
 - **Programs:** no action for members yet; a coach enrolls them. Show "Vraag je coach om mee te doen."

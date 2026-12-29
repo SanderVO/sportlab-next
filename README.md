@@ -58,8 +58,8 @@ The code style follows the [Google TypeScript Style Guide](https://ts.dev/style/
 
 ## Deployment
 
-GitHub Actions builds `apps/web/Dockerfile` with the **repo root as the build context**, pushes it to GHCR and triggers Coolify. It only runs when something that ends up in the web image changes, so changes to `apps/mobile` or `docs` don't deploy.
+GitHub Actions builds `apps/web/Dockerfile` with the **repo root as the build context**, pushes it to GHCR and triggers a deploy. It only runs when something that ends up in the web image changes, so changes to `apps/mobile` or `docs` don't deploy.
 
-If Coolify builds from the repository instead of pulling the GHCR image, set the build context to the repo root and the Dockerfile to `apps/web/Dockerfile`.
+If your host builds from the repository instead of pulling the GHCR image, set the build context to the repo root and the Dockerfile to `apps/web/Dockerfile`.
 
 The image uses `turbo prune` to keep only `@sportlab/web` and the workspace packages it depends on. The server starts with `node apps/web/server.js`.

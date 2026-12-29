@@ -35,10 +35,11 @@
         "test:e2e:ui": "playwright test --ui"
     },
     "dependencies": {
-        "@hookform/resolvers": "^7.0.24",
+        "@hookform/resolvers": "^7.0.29",
         "@next/third-parties": "^16.5.3",
         "@payloadcms/admin-bar": "3.97.0",
         "@payloadcms/db-postgres": "3.97.0",
+        "@payloadcms/email-nodemailer": "3.97.0",
         "@payloadcms/email-resend": "3.97.0",
         "@payloadcms/live-preview-react": "3.97.0",
         "@payloadcms/next": "3.97.0",
@@ -58,7 +59,7 @@
         "clsx": "^2.1.1",
         "embla-carousel-react": "^8.6.0",
         "he": "^2.0.0",
-        "lucide-react": "^1.94.0",
+        "lucide-react": "^1.96.0",
         "next": "^16.5.3",
         "next-intl": "^4.17.5",
         "next-turnstile": "^1.0.7",
@@ -72,7 +73,7 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@aws-sdk/client-s3": "^3.1195.0",
+        "@aws-sdk/client-s3": "^3.1197.0",
         "@next/env": "^16.5.3",
         "@playwright/test": "^1.66.1",
         "@tailwindcss/postcss": "^4.3.5",

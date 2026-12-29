@@ -119,6 +119,13 @@ The concept pages for the blog (BlogIndex, BlogPost, BlogMobile) apply this syst
 
 EventTimeline shows the upcoming `events` on a website page as a timeline: a large date, one continuous line, title and description, and square photos stepping between two lanes. Only upcoming events appear, it follows the page's Zwart, Beige or Wit ground, and it uses no orange.
 
+Each row opens EventDetail, the page of one event: the same date and line as a head, the photo and text on the left, and the facts with an optional sign-up form on the right.
+
+- **Sign-up** is optional per event and open to guests and members. A full event says so and keeps the form visible but disabled.
+- **Waitlist:** only in the member area, never on the public page.
+- **Moved or cancelled:** a filled Tag in the timeline, a `sand` note on the page, and an email to everyone who is registered.
+- **Forms on the website** use FormField: the label above, errors as text under the field, and one orange submit button.
+
 ## Website · homepage
 
 The homepage (Homepage, HomepageProof) and the header and footer around every page (SiteChrome) apply this system to the main website: light grounds, one campaign moment, one orange action per block. The blocks come from Payload in this order: hero, intro, services, program, testimonials, team, instagram, faq, cta.
@@ -133,7 +140,7 @@ The homepage (Homepage, HomepageProof) and the header and footer around every pa
 
 ## Email (transactional)
 
-Service emails (proefles, account, lidmaatschap, webshop) are letters, not campaign pieces: light and quiet, so the one orange button is the only thing that lights up.
+Service emails (proefles, account, lidmaatschap, evenementen, webshop) are letters, not campaign pieces: light and quiet, so the one orange button is the only thing that lights up.
 
 - **Shape:** `surface-page` ground, an `ink` header with the `SPORTLAB` wordmark, a `warm-white` card with an eyebrow, a Dutch Poppins heading and body, a `sand` detail box for the facts, one `cta` button, and a small footer in `text-muted`.
 - **One look for every email:** the same header, card and footer in all of them. No photo headers, no kapstok, haakjes or stickers, not even in the welcome email.
@@ -212,7 +219,7 @@ Pure CSS in `components/bundle.css` (class prefixes `sl-`, `tv-`, `web-`, `app-`
 - **Stickers:** ticket, seal, label, rep counter, dot pill. Always monochrome.
 - **TV dashboard:** TvPin, TvSchedule, TvWorkout, TvBlockTimer (see above).
 - **Website · blog:** BlogIndex, BlogPost, BlogMobile (see above).
-- **Website · evenementen:** EventTimeline (see above).
+- **Website · evenementen:** EventTimeline, EventDetail, FormField (see above).
 - **Website · homepage:** Homepage, HomepageProof, SiteChrome (see above).
 - **Email:** transactional emails for Resend (see above).
 - **Ledenomgeving (web + app):** Login, MemberHome, MemberHomeNew, MemberHomeApp, MemberLessons, MemberLessonsApp; MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb, DetailHead, CancelBooking, WorkoutLog, Measurements, SubscriptionCard, CreditHistory, AccountSettings (see above).

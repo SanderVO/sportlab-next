@@ -2,7 +2,8 @@ import { editorOrAdmin } from "@/access/editorOrAdmin";
 import { isCoachOnlyAdminUser } from "@/access/isCoachOnlyAdminUser";
 import { rolesOf } from "@/access/rolesOf";
 import { RolesEnum } from "@/collections/Users/roles";
-import { emailLayout } from "@/emails/layout";
+import { loadEmailFooter } from "@/emails/footer";
+import { formMessageEmail } from "@/emails/formMessage";
 import { revalidateForm, revalidateFormDelete } from "@/hooks/revalidateForms";
 import { revalidateRedirects } from "@/hooks/revalidateRedirects";
 import { verifyTurnstile } from "@/hooks/verifyTurnstile";
@@ -237,10 +238,11 @@ const validateRedirectTarget: CollectionBeforeValidateHook = ({
 
 export const plugins: Plugin[] = [
     // Lets LLM clients work with content over MCP (POST /api/mcp). Collections can be created, read
-    // and updated, never deleted. Left out: users, and everything related to subscriptions and
-    // credits (subscription plans, plan prices, subscriptions, credit adjustments, lesson
-    // enrollments, which enforce credits). No globals. Workout blocks are part of lessons.
-    // Keys act as the user they belong to, so each collection's access control still applies.
+    // and updated, never deleted. Left out: users; event registrations (they hold guests' contact
+    // details); and everything related to subscriptions and credits (subscription plans, plan
+    // prices, subscriptions, credit adjustments, lesson enrollments, which enforce credits). No
+    // globals. Workout blocks are part of lessons. Keys act as the user they belong to, so each
+    // collection's access control still applies.
     mcpPlugin({
         collections: {
             pages: {
@@ -287,10 +289,6 @@ export const plugins: Plugin[] = [
             },
             "program-enrollments": {
                 description: "Enrollments of members in programs.",
-                enabled: mcpCrudWithoutDelete,
-            },
-            "event-registrations": {
-                description: "Registrations of members for events.",
                 enabled: mcpCrudWithoutDelete,
             },
             "health-measurements": {
@@ -426,11 +424,14 @@ export const plugins: Plugin[] = [
         },
     }),
     formBuilderPlugin({
-        beforeEmail: (emails) =>
-            emails.map((email) => ({
+        beforeEmail: async (emails, { req }) => {
+            const footer = await loadEmailFooter(req.payload);
+
+            return emails.map((email) => ({
                 ...email,
-                html: emailLayout(email.html),
-            })),
+                html: formMessageEmail(email.html, footer),
+            }));
+        },
         fields: {
             payment: false,
             state: false,
