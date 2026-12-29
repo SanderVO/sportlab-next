@@ -1,37 +1,21 @@
 import { Media } from "@/components/Media";
-import type {
-    Event,
-    EventTimelineBlock as EventTimelineBlockProps,
-} from "@/payload-types";
+import type { EventTimelineBlock as EventTimelineBlockProps } from "@/payload-types";
+import {
+    eventDarkGlow as darkGlow,
+    eventDayFormat as dayFormat,
+    eventFallbackWordmark,
+    eventMonthFormat as monthFormat,
+    eventTypeLabels,
+    eventWeekdayFormat as weekdayFormat,
+    eventTimeFormat as timeFormat,
+} from "@/utilities/eventDisplay";
+import { eventPath } from "@/utilities/eventPaths";
 import { cn } from "@/utilities/ui";
 import configPromise from "@payload-config";
+import Link from "next/link";
 import { getPayload } from "payload";
 import React from "react";
 import { UpcomingOnly } from "./UpcomingOnly";
-
-const dateFormat = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("nl-NL", {
-        timeZone: "Europe/Amsterdam",
-        ...options,
-    });
-
-const dayFormat = dateFormat({ day: "2-digit" });
-const monthFormat = dateFormat({ month: "long" });
-const weekdayFormat = dateFormat({ weekday: "short" });
-const timeFormat = dateFormat({
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-});
-
-const eventTypeLabels: Record<Event["eventType"], string> = {
-    running: "Hardlopen",
-    hyrox: "Hyrox",
-    special: "Special",
-};
-
-const darkGlow =
-    "bg-ink bg-[radial-gradient(120%_120%_at_100%_0%,var(--panel-glow)_0%,var(--charcoal)_45%,var(--panel-deep)_100%)]";
 
 export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
     backgroundColor,
@@ -59,6 +43,7 @@ export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
         },
         select: {
             title: true,
+            slug: true,
             description: true,
             eventType: true,
             bannerImage: true,
@@ -172,7 +157,9 @@ export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
                                             ) : (
                                                 <span
                                                     aria-hidden="true"
-                                                    className="type-wordmark text-[22px] leading-none absolute inset-0 flex items-center justify-center text-line-panel"
+                                                    className={
+                                                        eventFallbackWordmark
+                                                    }
                                                 >
                                                     SPORTLAB
                                                 </span>
@@ -186,7 +173,18 @@ export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
                                                     strong,
                                                 )}
                                             >
-                                                {event.title}
+                                                {event.slug ? (
+                                                    <Link
+                                                        href={eventPath(
+                                                            event.slug,
+                                                        )}
+                                                        className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus-ring"
+                                                    >
+                                                        {event.title}
+                                                    </Link>
+                                                ) : (
+                                                    event.title
+                                                )}
                                             </h3>
                                             {event.description && (
                                                 <p
@@ -198,20 +196,32 @@ export const EventTimelineBlock: React.FC<EventTimelineBlockProps> = async ({
                                                     {event.description}
                                                 </p>
                                             )}
-                                            <span
-                                                className={cn(
-                                                    "type-eyebrow mt-3 inline-block rounded-pill border px-3 py-[5px] uppercase",
-                                                    isDark
-                                                        ? "border-line-panel text-text-on-panel"
-                                                        : "border-line text-text-body",
+                                            <div className="mt-3 flex flex-wrap items-center gap-3">
+                                                <span
+                                                    className={cn(
+                                                        "type-eyebrow inline-block rounded-pill border px-3 py-[5px] uppercase",
+                                                        isDark
+                                                            ? "border-line-panel text-text-on-panel"
+                                                            : "border-line text-text-body",
+                                                    )}
+                                                >
+                                                    {
+                                                        eventTypeLabels[
+                                                            event.eventType
+                                                        ]
+                                                    }
+                                                </span>
+                                                {event.slug && (
+                                                    <span
+                                                        className={cn(
+                                                            "type-button",
+                                                            strong,
+                                                        )}
+                                                    >
+                                                        Meer info →
+                                                    </span>
                                                 )}
-                                            >
-                                                {
-                                                    eventTypeLabels[
-                                                        event.eventType
-                                                    ]
-                                                }
-                                            </span>
+                                            </div>
                                         </div>
                                     </li>
                                 </UpcomingOnly>

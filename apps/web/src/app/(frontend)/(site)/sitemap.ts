@@ -1,3 +1,4 @@
+import { eventPath } from "@/utilities/eventPaths";
 import config from "@payload-config";
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
@@ -65,12 +66,69 @@ const getPagesSitemap = unstable_cache(
     },
 );
 
+// Fallback window in case a revalidateTag("events-sitemap") call is ever missed
+const getEventsSitemap = unstable_cache(
+    async () => {
+        const payload = await getPayload({ config });
+
+        const SITE_URL = "https://sportlabgroningen.nl";
+
+        const results = await payload.find({
+            collection: "events",
+            overrideAccess: false,
+            draft: false,
+            depth: 0,
+            limit: 1000,
+            pagination: false,
+            where: {
+                and: [
+                    {
+                        _status: {
+                            equals: "published",
+                        },
+                    },
+                    {
+                        slug: {
+                            exists: true,
+                        },
+                    },
+                ],
+            },
+            select: {
+                slug: true,
+                updatedAt: true,
+            },
+        });
+
+        const dateFallback = new Date().toISOString();
+
+        return results.docs.flatMap((event) =>
+            typeof event.slug === "string" && event.slug.length > 0
+                ? [
+                      {
+                          loc: `${SITE_URL}${eventPath(event.slug)}`,
+                          lastmod: event.updatedAt || dateFallback,
+                      },
+                  ]
+                : [],
+        );
+    },
+    ["events-sitemap"],
+    {
+        tags: ["events-sitemap"],
+        revalidate: 86400,
+    },
+);
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl = "https://sportlabgroningen.nl";
 
-    const pagesSitemap = await getPagesSitemap();
+    const [pagesSitemap, eventsSitemap] = await Promise.all([
+        getPagesSitemap(),
+        getEventsSitemap(),
+    ]);
 
-    const allUrls = [...pagesSitemap];
+    const allUrls = [...pagesSitemap, ...eventsSitemap];
 
     return allUrls.map((entry) => ({
         url: entry.loc,

@@ -4,7 +4,9 @@ import { getServerSideURL } from "./getURL";
 import customImageLoader from "./imageLoader";
 import { mergeOpenGraph } from "./mergeOpenGraph";
 
-const getImageURL = (image?: Media | Config["db"]["defaultIDType"] | null) => {
+export const getImageURL = (
+    image?: Media | Config["db"]["defaultIDType"] | null,
+) => {
     if (!image) {
         return null;
     }

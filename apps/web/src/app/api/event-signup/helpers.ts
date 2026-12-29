@@ -1,7 +1,9 @@
-import { signupResultForError } from "@/utilities/eventRegistration";
+import {
+    isPublicApiError,
+    signupResultForError,
+} from "@/utilities/eventRegistration";
 import type { Language } from "@/utilities/messages";
 import { NextResponse, type NextRequest } from "next/server";
-import { APIError } from "payload";
 
 export const NO_STORE_HEADERS = { "Cache-Control": "no-store, private" };
 
@@ -25,7 +27,7 @@ export const signupErrorResponse = (
     error: unknown,
     language: Language,
 ): NextResponse => {
-    if (!(error instanceof APIError && error.isPublic)) {
+    if (!isPublicApiError(error)) {
         console.error(
             "[event-signup]",
             error instanceof Error ? error.name : "unknown error",

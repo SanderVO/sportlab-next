@@ -188,6 +188,20 @@ const findRegistration = async (
     return docs[0] ?? null;
 };
 
+type PublicApiError = Error & Pick<APIError, "data" | "status">;
+
+/**
+ * Whether an error is a Payload APIError whose message may be shown. Checks the fields instead
+ * of `instanceof`: a production build bundles Payload more than once, so an error thrown by a
+ * collection hook can come from another copy of the class.
+ */
+export const isPublicApiError = (error: unknown): error is PublicApiError =>
+    error instanceof Error &&
+    "isPublic" in error &&
+    error.isPublic === true &&
+    "status" in error &&
+    typeof error.status === "number";
+
 const isUniqueViolation = (error: unknown): boolean => {
     let current: unknown = error;
 
@@ -205,7 +219,7 @@ const isUniqueViolation = (error: unknown): boolean => {
 const isValidationError = (error: unknown): boolean =>
     error instanceof ValidationError ||
     (error instanceof Error && error.name === "ValidationError") ||
-    (error instanceof APIError &&
+    (isPublicApiError(error) &&
         error.status === 400 &&
         Boolean(
             error.data &&
@@ -213,8 +227,8 @@ const isValidationError = (error: unknown): boolean =>
             "errors" in error.data,
         ));
 
-const isPublicConflict = (error: unknown): error is APIError =>
-    error instanceof APIError && error.isPublic && error.status === 409;
+const isPublicConflict = (error: unknown): boolean =>
+    isPublicApiError(error) && error.status === 409;
 
 export const createEventCancelToken = (registrationId: number): string => {
     const secret = process.env.PAYLOAD_SECRET;
@@ -751,7 +765,7 @@ export const signupResultForError = (
     error: unknown,
     language: Language,
 ): { result: EventSignupResult; status: number } => {
-    if (error instanceof APIError && error.isPublic) {
+    if (isPublicApiError(error)) {
         return {
             result: { ok: false, error: error.message },
             status: error.status,

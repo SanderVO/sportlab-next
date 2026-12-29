@@ -410,6 +410,39 @@ test.describe("Event sign-up", () => {
         }
     });
 
+    test("a member signs up and cancels on the event page", async ({
+        page,
+        playwright,
+        baseURL,
+    }) => {
+        const coach = await openContext(playwright, baseURL);
+        let eventId: number | undefined;
+
+        try {
+            await loginViaApi(coach, USERS.coach.email);
+            await loginViaApi(page.request, USERS.member.email);
+            eventId = await createEvent(coach, { startsAt: future() });
+
+            const res = await coach.get(`/api/events/${eventId}`);
+            const { slug } = (await res.json()) as { slug: string };
+
+            await page.goto(`/evenementen/${slug}`);
+            await page.getByRole("button", { name: "Schrijf je in" }).click();
+            await expect(
+                page.getByText("Je staat ingeschreven."),
+            ).toBeVisible();
+
+            await page.reload();
+            await page.getByRole("button", { name: "Afmelden" }).click();
+            await expect(
+                page.getByRole("button", { name: "Schrijf je in" }),
+            ).toBeVisible();
+        } finally {
+            if (eventId !== undefined) await deleteEvent(coach, eventId);
+            await coach.dispose();
+        }
+    });
+
     test("a wrong cancel token is refused with one generic error and the right token works", async ({
         playwright,
         baseURL,
