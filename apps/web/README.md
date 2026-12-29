@@ -23,20 +23,29 @@ pnpm dev                    # next dev for this app
 
 The env files live in this folder: copy `.env.example` to `.env.local` (and `.env.production.local` for `pnpm web dev:prod`).
 
-### Emails
-
-Locally, [Mailpit](https://mailpit.axllent.org) catches every email so nothing reaches a real inbox:
-
-```bash
-brew install mailpit
-mailpit          # inbox on http://localhost:8025
-```
-
-Set `SMTP_HOST=localhost` and `SMTP_PORT=1025` in your env file and restart the server. During development `SMTP_HOST` wins over Resend. In production a configured Resend always wins. With neither, Payload writes emails to the console.
-
 Migrations are created with `pnpm web exec payload migrate:create <name>`, and `pnpm dev` applies them. Never run `payload migrate` locally: see the root `AGENTS.md`.
 
 After a schema change, run `pnpm generate:schema-doc` from the root. It writes `docs/data-schema.md` at the repo root.
+
+### Emails
+
+Locally, [Mailpit](https://mailpit.axllent.org) catches every email so nothing reaches a real inbox. On macOS, install it with Homebrew:
+
+```bash
+brew install mailpit
+mailpit
+```
+
+On any system with Docker (Linux, Windows, macOS):
+
+```bash
+docker run -d --name mailpit -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:v1.35.1
+docker stop mailpit    # and `docker start mailpit` to use it again
+```
+
+The inbox is on http://localhost:8025.
+
+Set `SMTP_HOST=localhost` and `SMTP_PORT=1025` in your env file and restart the server. During development `SMTP_HOST` wins over Resend. In production a configured Resend always wins. With neither, Payload writes emails to the console.
 
 ## End-to-end tests
 
@@ -75,7 +84,7 @@ The confirmation email links to `/event-afmelden#id=<registrationId>&token=<toke
 
 When a published event is marked as moved or cancelled, everyone who is registered gets an email. The server sends them in the background, one by one because of Resend's rate limit, and logs how many it sent. Emails that are still waiting are lost if the server restarts.
 
-Schedule the anonymize job **daily in Coolify** (for example a scheduled task running from the app container, or an external cron with the same URL and header):
+Schedule the anonymize job **daily** (for example a scheduled task on your host, or an external cron):
 
 ```bash
 curl -fsS -X POST https://sportlabgroningen.nl/api/anonymize-event-guests \
@@ -92,8 +101,8 @@ curl -fsS -X POST https://sportlabgroningen.nl/api/anonymize-event-guests \
 docker build -f apps/web/Dockerfile .
 ```
 
-`next.config.ts` sets `outputFileTracingRoot` to the repo root, so the standalone server ends up at `apps/web/server.js` inside the image. CI (`.github/workflows/docker-image.yml`) builds and pushes the image to GHCR, then triggers Coolify.
+`next.config.ts` sets `outputFileTracingRoot` to the repo root, so the standalone server ends up at `apps/web/server.js` inside the image. CI (`.github/workflows/docker-image.yml`) builds and pushes the image to GHCR, then triggers a deploy.
 
 For a new, empty production database, set `ALLOW_FIRST_USER_REGISTRATION=true` while you create the first admin at `/admin`, and remove it afterwards. Without it, creating the first user is refused, so nobody else can claim the site.
 
-Coolify checks `/api/health`, which only says that the server runs, so a database outage doesn't take the container out of service. Point uptime monitoring at `/api/health/db`: it answers 503 when the database doesn't respond or every connection is taken.
+Use `/api/health` as the container's health check. It only says that the server runs, so a database outage doesn't take the container out of service. Point uptime monitoring at `/api/health/db`: it answers 503 when the database doesn't respond or every connection is taken.
