@@ -18,13 +18,25 @@ const decode = (text: string) =>
         text,
     );
 
-const stripTags = (html: string) => html.replace(/<[^>]+>/g, "");
+/** Repeats until nothing matches, as removing one match can join the text around it into a new one. */
+const removeAll = (html: string, pattern: RegExp): string => {
+    let current = html;
+    let previous: string;
+
+    do {
+        previous = current;
+        current = current.replace(pattern, "");
+    } while (current !== previous);
+
+    return current;
+};
+
+const stripTags = (html: string) => removeAll(html, /<[^>]+>/g);
 
 /** The readable text of one of our own emails. Not a converter for HTML from elsewhere. */
 export const htmlToPlainText = (html: string): string => {
-    const text = html
-        .replace(/<!--[\s\S]*?-->/g, "")
-        .replace(/<(head|style)\b[\s\S]*?<\/\1>/g, "")
+    const withoutComments = removeAll(html, /<!--[\s\S]*?-->/g);
+    const text = removeAll(withoutComments, /<(head|style)\b[\s\S]*?<\/\1>/g)
         .replace(/<div data-skip-in-text[\s\S]*?<\/div>/g, "")
         .replace(/\s+/g, " ")
         .replace(
