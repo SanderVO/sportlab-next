@@ -119,6 +119,13 @@ The concept pages for the blog (BlogIndex, BlogPost, BlogMobile) apply this syst
 
 EventTimeline shows the upcoming `events` on a website page as a timeline: a large date, one continuous line, title and description, and square photos stepping between two lanes. Only upcoming events appear, it follows the page's Zwart, Beige or Wit ground, and it uses no orange.
 
+Each row opens EventDetail, the page of one event: the same date and line as a head, the photo and text on the left, and the facts with an optional sign-up form on the right.
+
+- **Sign-up** is optional per event and open to guests and members. A full event says so and keeps the form visible but disabled.
+- **Waitlist:** only in the member area, never on the public page.
+- **Moved or cancelled:** a filled Tag in the timeline, a `sand` note on the page, and an email to everyone who is registered.
+- **Forms on the website** use FormField: the label above, errors as text under the field, and one orange submit button.
+
 ## Website · homepage
 
 The homepage (Homepage, HomepageProof) and the header and footer around every page (SiteChrome) apply this system to the main website: light grounds, one campaign moment, one orange action per block. The blocks come from Payload in this order: hero, intro, services, program, testimonials, team, instagram, faq, cta.
@@ -133,7 +140,7 @@ The homepage (Homepage, HomepageProof) and the header and footer around every pa
 
 ## Email (transactional)
 
-Service emails (proefles, account, lidmaatschap, webshop) are letters, not campaign pieces: light and quiet, so the one orange button is the only thing that lights up.
+Service emails (proefles, account, lidmaatschap, evenementen, webshop) are letters, not campaign pieces: light and quiet, so the one orange button is the only thing that lights up.
 
 - **Shape:** `surface-page` ground, an `ink` header with the `SPORTLAB` wordmark, a `warm-white` card with an eyebrow, a Dutch Poppins heading and body, a `sand` detail box for the facts, one `cta` button, and a small footer in `text-muted`.
 - **One look for every email:** the same header, card and footer in all of them. No photo headers, no kapstok, haakjes or stickers, not even in the welcome email.
@@ -178,7 +185,14 @@ The logged-in environment for members: login, Overzicht (home), Lessen, Events, 
   - **The `.sl-dark` panel** gets a 1px `line-panel` edge in dark, so it doesn't melt into the page.
   - **In previews:** `data-theme="dark"` on `.app`. The screens show both themes.
 - **Performance (app, 60fps):** flat surfaces only: no shadows, blur or animated gradients. Ship the dark panel's radial glow as one pre-rendered image (or a single static `react-native-svg` gradient). Lists use FlashList; the event row is a horizontal FlashList with snapping. The weight line is a plain SVG polyline. Photos are sized to their frame (no full-resolution images in lists).
-- **Screens:** Login, MemberHome (web), MemberHomeNew (web, new member), MemberHomeApp (both, phone), MemberLessons (web), MemberLessonsApp (both, phone). **Parts:** MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb. Field names follow the Payload data schema (`data-schema.md`).
+- **Pages without a screen of their own** are put together from the parts, in this order:
+  - *Lesson detail:* DetailHead · WorkoutLog.
+  - *Events:* ProgramCards (active first, then upcoming) · EventCards. *Event and program detail:* DetailHead.
+  - *Voortgang:* ProgressStats · Measurements · the full logbook (the ProgressStats rows, 20 at a time).
+  - *Ik:* SubscriptionCard · CreditHistory · AccountSettings.
+- **Who books what:** members book group lessons, semi-personal training and open gym themselves while the lesson is open and hasn't started. Personal training is planned by a coach, who enrolls the member. Members can cancel until the start (CancelBooking).
+- **Gevolgd** means: the lesson is over and went ahead, and the member had a spot and wasn't marked as *niet gekomen*. It is worked out, not stored.
+- **Screens:** Login, MemberHome (web), MemberHomeNew (web, new member), MemberHomeApp (both, phone), MemberLessons (web), MemberLessonsApp (both, phone). **Parts:** MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb, DetailHead, CancelBooking, WorkoutLog, Measurements, SubscriptionCard, CreditHistory, AccountSettings. Field names follow the Payload data schema (`data-schema.md`).
 
 ## Coachomgeving (coaches: app)
 
@@ -205,10 +219,10 @@ Pure CSS in `components/bundle.css` (class prefixes `sl-`, `tv-`, `web-`, `app-`
 - **Stickers:** ticket, seal, label, rep counter, dot pill. Always monochrome.
 - **TV dashboard:** TvPin, TvSchedule, TvWorkout, TvBlockTimer (see above).
 - **Website · blog:** BlogIndex, BlogPost, BlogMobile (see above).
-- **Website · evenementen:** EventTimeline (see above).
+- **Website · evenementen:** EventTimeline, EventDetail, FormField (see above).
 - **Website · homepage:** Homepage, HomepageProof, SiteChrome (see above).
 - **Email:** transactional emails for Resend (see above).
-- **Ledenomgeving (web + app):** Login, MemberHome, MemberHomeNew, MemberHomeApp, MemberLessons, MemberLessonsApp; MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb (see above).
+- **Ledenomgeving (web + app):** Login, MemberHome, MemberHomeNew, MemberHomeApp, MemberLessons, MemberLessonsApp; MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb, DetailHead, CancelBooking, WorkoutLog, Measurements, SubscriptionCard, CreditHistory, AccountSettings (see above).
 - **Coachomgeving (app):** CoachHome, CoachLesson, CoachMembers, CoachMember; AttendanceList, CancelLessonSheet, CoachNotes (see above).
 - **Social templates:** Story 9:16, CarouselSlide 4:5, FeedPost 1:1 / 4:5. Every one has the wordmark top-left, white type, at most one orange CTA.
 

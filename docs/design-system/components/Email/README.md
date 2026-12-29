@@ -1,6 +1,6 @@
 # Email
 
-Transactional emails for Sportlab (proefles, account, lidmaatschap, webshop): a light, readable letter with an ink header, built so Resend and every mail client keep the styling. Every email uses the same header, card and footer; only the content blocks differ.
+Transactional emails for Sportlab (proefles, account, lidmaatschap, evenementen, webshop): a light, readable letter with an ink header, built so Resend and every mail client keep the styling. Every email uses the same header, card and footer; only the content blocks differ.
 
 **Sender:** every email comes from **Team Sportlab** (`Team Sportlab <hallo@sportlab.nl>`), and replies go to the same inbox.
 
@@ -34,7 +34,17 @@ Transactional emails for Sportlab (proefles, account, lidmaatschap, webshop): a 
 | WachtwoordReset, `soort="vergeten"` (Payload forgot password) | ACCOUNT · Kies een nieuw wachtwoord. Link 1 uur geldig. | Kies een nieuw wachtwoord |
 | WachtwoordReset, `soort="nieuw"` (new account, first password) | ACCOUNT · Kies je wachtwoord. Subject "Je Sportlab-account staat klaar", link 7 dagen geldig. | Kies je wachtwoord |
 | Welkom | LIDMAATSCHAP · Welkom bij Sportlab, {naam}. | Plan je eerste training |
+| EvenementInschrijving (guest or member signs up) | EVENEMENT · Je bent ingeschreven. | Bekijk het evenement |
+| EvenementVerplaatst (`eventStatus` `rescheduled`) | EVENEMENT · Dit evenement is verplaatst. | Bekijk het evenement |
+| EvenementGeannuleerd (`eventStatus` `cancelled`) | EVENEMENT · Dit evenement gaat niet door. | Bekijk andere evenementen |
 | BestellingBevestigd (webshop) | BESTELLING {nr} · Bedankt voor je bestelling. | Bekijk je bestelling |
+
+### Event emails
+
+- **Detail list:** Datum, Tijd and Locatie (with the address when the event has its own). Moved: "Nieuwe datum" first, then "Eerst gepland op".
+- **Afmelden** is a text link under the button, with "Kun je er niet bij zijn?" before it. Guests have no account, so this link is their only way to cancel. The cancelled email has no such link: there is nothing left to cancel.
+- **Moved:** say that the registration stays valid ("Je inschrijving blijft gewoon staan.").
+- **Who gets them:** everyone who is registered, guests and members. Members get it in the language of their account, guests in Dutch.
 
 ## Rules
 
