@@ -18,6 +18,7 @@ import {
     UnorderedListFeature,
 } from "@payloadcms/richtext-lexical";
 import { slugField, type CollectionConfig } from "payload";
+import { offerEventSpotsOnEventChange } from "./hooks/offerEventSpotsOnEventChange";
 import {
     keepPreviousStartDate,
     notifyParticipants,
@@ -91,8 +92,13 @@ export const Events: CollectionConfig<"events"> = {
     hooks: {
         beforeDelete: [deleteRelatedRecords("event-registrations", "event")],
         beforeChange: [captureEventLiveState, keepPreviousStartDate],
-        // notifyParticipants first: the other clears the live state it needs.
-        afterChange: [notifyParticipants, revalidateEventTimelineOnChange],
+        // notifyParticipants first, offerEventSpotsOnEventChange second: the last one clears
+        // the live state they read.
+        afterChange: [
+            notifyParticipants,
+            offerEventSpotsOnEventChange,
+            revalidateEventTimelineOnChange,
+        ],
         afterDelete: [revalidateEventTimelineOnDelete],
     },
     versions: {

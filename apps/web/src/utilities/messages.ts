@@ -124,6 +124,22 @@ const websiteCatalog = {
         nl: "Dit evenement is vol.",
         en: "This event is full.",
     },
+    eventSpotsAvailable: {
+        nl: "Er zijn nog plekken vrij. Je kunt je gewoon inschrijven.",
+        en: "There are still spots. You can sign up right away.",
+    },
+    eventNoSpotYet: {
+        nl: "Er is nog geen plek voor je vrijgekomen.",
+        en: "No spot has opened up for you yet.",
+    },
+    eventAlreadyRegistered: {
+        nl: "Je bent al ingeschreven voor dit evenement.",
+        en: "You're already registered for this event.",
+    },
+    eventNotOnWaitlist: {
+        nl: "Je staat niet op de wachtlijst voor dit evenement.",
+        en: "You aren't on the waitlist for this event.",
+    },
     eventRegistrationIdentity: {
         nl: "Vul een gebruiker in of de voornaam, achternaam en het e-mailadres van de gast.",
         en: "Provide a user, or the guest's first name, last name and email address.",

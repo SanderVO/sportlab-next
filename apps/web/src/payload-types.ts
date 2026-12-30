@@ -320,8 +320,6 @@ export interface Media {
    * Used as a fallback and for performance (LCP). Required for background videos.
    */
   poster?: (number | null) | Media;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -474,8 +472,6 @@ export interface SubscriptionPlanPrice {
 export interface Document {
   id: number;
   title: string;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1208,6 +1204,11 @@ export interface EventRegistration {
   guestLastName?: string | null;
   guestEmail?: string | null;
   status: 'registered' | 'waitlist' | 'cancelled' | 'attended';
+  waitlistedAt?: string | null;
+  /**
+   * Set when the user was notified that a spot became free. The spot is reserved for them.
+   */
+  waitlistNotifiedAt?: string | null;
   /**
    * Automatically set via a hook.
    */
@@ -2135,8 +2136,6 @@ export interface MediaSelect<T extends boolean = true> {
   objectPositionDesktop?: T;
   objectPositionMobile?: T;
   poster?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2155,8 +2154,6 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface DocumentsSelect<T extends boolean = true> {
   title?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2704,6 +2701,8 @@ export interface EventRegistrationsSelect<T extends boolean = true> {
   guestLastName?: T;
   guestEmail?: T;
   status?: T;
+  waitlistedAt?: T;
+  waitlistNotifiedAt?: T;
   addedBy?: T;
   anonymizedAt?: T;
   updatedAt?: T;

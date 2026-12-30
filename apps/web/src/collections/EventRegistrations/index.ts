@@ -1,7 +1,12 @@
 import { adminCoachOrSelf } from "@/access/adminCoachOrSelf";
 import { isAdminOrCoach } from "@/access/isAdminOrCoach";
+import { staffOnlyField } from "@/access/staffOnlyField";
 import type { CollectionConfig } from "payload";
 import { enforceEventCapacity } from "./hooks/enforceEventCapacity";
+import {
+    offerEventSpotsOnRegistrationChange,
+    offerEventSpotsOnRegistrationDelete,
+} from "./hooks/notifyWaitlist";
 import { validateRegistrationIdentity } from "./hooks/validateRegistrationIdentity";
 
 export const EventRegistrations: CollectionConfig = {
@@ -30,6 +35,8 @@ export const EventRegistrations: CollectionConfig = {
     hooks: {
         beforeValidate: [validateRegistrationIdentity],
         beforeChange: [enforceEventCapacity],
+        afterChange: [offerEventSpotsOnRegistrationChange],
+        afterDelete: [offerEventSpotsOnRegistrationDelete],
     },
     fields: [
         {
@@ -97,6 +104,34 @@ export const EventRegistrations: CollectionConfig = {
                     value: "attended",
                 },
             ],
+        },
+        {
+            label: { en: "On waitlist since", nl: "Op wachtlijst sinds" },
+            name: "waitlistedAt",
+            type: "date",
+            access: { create: staffOnlyField, update: staffOnlyField },
+            admin: {
+                readOnly: true,
+                condition: (_, siblingData) =>
+                    siblingData?.status === "waitlist",
+                date: { pickerAppearance: "dayAndTime" },
+            },
+        },
+        {
+            label: { en: "Spot offered at", nl: "Plek aangeboden op" },
+            name: "waitlistNotifiedAt",
+            type: "date",
+            access: { create: staffOnlyField, update: staffOnlyField },
+            admin: {
+                readOnly: true,
+                condition: (_, siblingData) =>
+                    siblingData?.status === "waitlist",
+                description: {
+                    en: "Set when the user was notified that a spot became free. The spot is reserved for them.",
+                    nl: "Wordt gezet zodra de gebruiker bericht kreeg dat er een plek vrij is. De plek is voor hen gereserveerd.",
+                },
+                date: { pickerAppearance: "dayAndTime" },
+            },
         },
         {
             label: { en: "Added by", nl: "Toegevoegd door" },

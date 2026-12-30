@@ -38,6 +38,7 @@ Transactional emails for Sportlab (proefles, account, lidmaatschap, lessen, even
 | EvenementVerplaatst (`eventStatus` `rescheduled`) | EVENEMENT · Dit evenement is verplaatst. | Bekijk het evenement |
 | EvenementGeannuleerd (`eventStatus` `cancelled`) | EVENEMENT · Dit evenement gaat niet door. | Bekijk andere evenementen |
 | WachtlijstPlek (a spot opens up in a full lesson) | WACHTLIJST · Er is een plek vrijgekomen. | Plek bevestigen |
+| WachtlijstPlekEvenement (a spot opens up at a full event) | WACHTLIJST · Er is een plek vrijgekomen. | Plek bevestigen |
 | FormulierBericht (message from a website form) | No eyebrow or heading of its own: staff write the text in Payload. | None |
 | BestellingBevestigd (webshop) | BESTELLING {nr} · Bedankt voor je bestelling. | Bekijk je bestelling |
 
@@ -48,11 +49,12 @@ Transactional emails for Sportlab (proefles, account, lidmaatschap, lessen, even
 - **Moved:** say that the registration stays valid ("Je inschrijving blijft gewoon staan.").
 - **Who gets them:** everyone who is registered, guests and members. Members get it in the language of their account, guests in Dutch.
 
-### Waitlist email
+### Waitlist emails
 
 - **Who gets it:** the first member on the waitlist, in the language of their account. Only members can be on a waitlist, so there is no guest version.
-- **Copy:** name the lesson in 600 and say that the spot is reserved ("De plek is voor jou gereserveerd.").
-- **Detail list:** Datum and Tijd of the lesson. The button opens the member area.
+- **Copy:** name the lesson or event in 600 and say that the spot is reserved ("De plek is voor jou gereserveerd.").
+- **Detail list:** Datum and Tijd of the lesson. An event adds Locatie, as in the other event emails. The button opens the member area.
+- **Event:** "Laat je plek gaan" is a text link under the button, with "Kun je er niet bij zijn?" before it, so the spot goes to the next member. The lesson email has no such link: letting go happens in the member area.
 
 ### Website form email
 

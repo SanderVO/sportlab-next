@@ -13,11 +13,23 @@
     }
 }
 
-/* Login photo panel (Login component: .app-login-photo and its .shade).
-   The glow is the fallback when no photo is set. The shade keeps the wordmark, the eyebrow
-   (text-on-panel-muted) and the line above 4.5:1 on the current photo, from 360px to 1920px:
-   measure again when the photo changes. */
-@utility bg-login-glow {
+/* The dark theme, whether the device asks for it (prefers-color-scheme) or a preview forces it
+   with data-theme="dark" (see theme.css). Tailwind's built-in dark: variant only follows the
+   media query, so anything that differs per theme uses dark-theme: instead. */
+@custom-variant dark-theme {
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) & {
+            @slot;
+        }
+    }
+    [data-theme="dark"] & {
+        @slot;
+    }
+}
+
+/* Dark campaign surfaces are never flat (design system: the warm gym-light glow of `.sl-dark`).
+   The fallback when there is no photo: DarkPanel, MediaFrame, LessonThumb and the login panel. */
+@utility bg-dark-glow {
     background: radial-gradient(
         120% 80% at 80% 15%,
         var(--panel-glow) 0%,
@@ -26,6 +38,40 @@
     );
 }
 
+/* The photo overlay (`.sl-photo-overlay`): transparent at the top, ink at the bottom, so white
+   type over a photo stays legible. MediaFrame puts it over every image. */
+@utility bg-photo-overlay {
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ink) 35%, transparent) 0%,
+        transparent 35%,
+        color-mix(in srgb, var(--ink) 88%, transparent) 100%
+    );
+}
+
+/* The hero shade over the new-member hero photo (MemberHomeNew): ink from the left fading
+   out to the right on the web; on phones the photo is a portrait block, so the shade runs
+   from the top instead. Like bg-login-shade: built from tokens, ink by color-mix. */
+@utility bg-hero-shade {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink) 92%, transparent) 0%,
+        color-mix(in srgb, var(--ink) 75%, transparent) 45%,
+        color-mix(in srgb, var(--ink) 15%, transparent) 100%
+    );
+    @media (max-width: 767px) {
+        background: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--ink) 20%, transparent) 0%,
+            color-mix(in srgb, var(--ink) 35%, transparent) 35%,
+            color-mix(in srgb, var(--ink) 95%, transparent) 75%
+        );
+    }
+}
+
+/* Login photo panel (Login component: .app-login-photo and its .shade).
+   The shade keeps the wordmark, the eyebrow (text-on-panel-muted) and the line above 4.5:1 on
+   the current photo, from 360px to 1920px: measure again when the photo changes. */
 @utility bg-login-shade {
     background: linear-gradient(
         180deg,
@@ -48,4 +94,110 @@
     @media (max-width: 767px) {
         font-size: 44px;
     }
+}
+
+/* ConfirmDialog's modal scrim (`.app-sheet-scrim`): ink at 45% over the page, in both themes. */
+.app-dialog-scrim::backdrop {
+    background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+/* Type sizes from the design's member-area styles that are not in tokens.json yet
+   (checked against theme.css first: none of these matches an existing utility; the
+   "price" size does and reuses type-app-number). If the design system gains these,
+   the generated utility in theme.css replaces the one here. Phone sizes below 768px. */
+@utility type-app-day-number {
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: 0.9;
+    font-weight: 400;
+    @media (max-width: 767px) {
+        font-size: 28px;
+    }
+}
+
+@utility type-app-card-time {
+    font-family: var(--font-display);
+    font-size: 40px;
+    line-height: 0.86;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+@utility type-app-credit-number {
+    font-family: var(--font-display);
+    font-size: 48px;
+    line-height: 0.86;
+    font-weight: 400;
+    @media (max-width: 767px) {
+        font-size: 40px;
+    }
+}
+
+@utility type-app-big-number {
+    font-family: var(--font-display);
+    font-size: 64px;
+    line-height: 0.86;
+    font-weight: 400;
+    @media (max-width: 767px) {
+        font-size: 48px;
+    }
+}
+
+@utility type-app-thumb-date {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 0.9;
+    font-weight: 400;
+}
+
+@utility type-app-thumb-date-l {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 0.9;
+    font-weight: 400;
+    @media (max-width: 767px) {
+        font-size: 24px;
+    }
+}
+
+@utility type-app-media-title {
+    font-family: var(--font-sans);
+    font-size: 34px;
+    line-height: 40px;
+    font-weight: 700;
+    @media (max-width: 767px) {
+        font-size: 26px;
+        line-height: 32px;
+    }
+}
+
+/* Three more sizes from the same styles, also not in tokens.json: the sand notice title
+   (SandNotice), the coach initial (CoachAvatar) and the fallback wordmark (MemberImage). */
+@utility type-app-notice-title {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 600;
+    @media (max-width: 767px) {
+        font-size: 17px;
+        line-height: 24px;
+    }
+}
+
+@utility type-app-initial {
+    font-family: var(--font-label);
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 700;
+}
+
+@utility type-app-fb-wordmark {
+    font-family: var(--font-wordmark);
+    font-size: 20px;
+    line-height: 20px;
+    font-weight: 400;
+    letter-spacing: 0.13em;
+    text-indent: 0.13em;
+    text-transform: uppercase;
+    padding-top: 0.12em;
 }

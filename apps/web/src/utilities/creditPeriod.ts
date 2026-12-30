@@ -28,7 +28,7 @@ const formatter = new Intl.DateTimeFormat("en-GB", {
     hourCycle: "h23",
 });
 
-type DateTimeParts = {
+export type DateTimeParts = {
     year: number;
     month: number;
     day: number;
@@ -37,7 +37,8 @@ type DateTimeParts = {
     second: number;
 };
 
-const partsInTimeZone = (date: Date): DateTimeParts => {
+/** The calendar date and time of an instant, in the gym's time zone. */
+export const partsInTimeZone = (date: Date): DateTimeParts => {
     const parts = formatter.formatToParts(date);
     const read = (type: Intl.DateTimeFormatPartTypes): number =>
         Number(parts.find((part) => part.type === type)?.value);
@@ -68,7 +69,11 @@ const offsetMs = (date: Date): number => {
 };
 
 /** Midnight at the start of a local calendar day, returned as the matching UTC instant. */
-const zonedMidnight = (year: number, month: number, day: number): Date => {
+export const zonedMidnight = (
+    year: number,
+    month: number,
+    day: number,
+): Date => {
     const utcGuess = Date.UTC(year, month - 1, day);
 
     // Two passes: the offset can change between the UTC guess and the actual instant

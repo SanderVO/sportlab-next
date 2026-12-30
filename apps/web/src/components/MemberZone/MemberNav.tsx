@@ -36,13 +36,22 @@ const isCurrent = (pathname: string, href: string) =>
  * Web header (`.app-header`): wordmark, nav and one button. Below 768px only the wordmark stays
  * and the five items move to a fixed bottom bar, so web and app match.
  */
-export function MemberHeader() {
+export function MemberHeader({
+    isNewMember = false,
+}: {
+    isNewMember?: boolean;
+}) {
     const t = useTranslations();
     const pathname = usePathname();
-    // One orange action per screen: on Lessen booking happens in the cards, so the header button is ink.
-    const bookVariant = isCurrent(pathname, "/dashboard/lessen")
-        ? "ink"
-        : "cta";
+    // One orange action per screen: on Lessen booking happens in the cards, and an event detail
+    // page carries its own action, so the header button is ink there. A new member books their
+    // first lesson from the Overzicht hero, so there it is ink too.
+    const bookVariant =
+        isCurrent(pathname, "/dashboard/lessen") ||
+        pathname.startsWith("/dashboard/events/") ||
+        (isNewMember && pathname === "/dashboard")
+            ? "ink"
+            : "cta";
 
     return (
         <>

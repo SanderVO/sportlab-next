@@ -480,6 +480,8 @@ Event inschrijving
 - `guestLastName` (text): Achternaam gast
 - `guestEmail` (email): E-mailadres gast
 - `status` (select, required, one of: registered, waitlist, cancelled, attended, default "registered"): Status
+- `waitlistedAt` (date): Op wachtlijst sinds
+- `waitlistNotifiedAt` (date): Plek aangeboden op
 - `addedBy` (relationship, → users): Toegevoegd door
 - `anonymizedAt` (date): Geanonimiseerd op
 - `updatedAt` (date)

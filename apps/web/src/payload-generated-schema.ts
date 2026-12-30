@@ -2975,6 +2975,16 @@ export const event_registrations = pgTable(
         status: enum_event_registrations_status("status")
             .notNull()
             .default("registered"),
+        waitlistedAt: timestamp("waitlisted_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
+        waitlistNotifiedAt: timestamp("waitlist_notified_at", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }),
         addedBy: integer("added_by_id").references(() => users.id, {
             onDelete: "set null",
         }),

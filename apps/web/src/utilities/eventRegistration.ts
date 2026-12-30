@@ -306,16 +306,29 @@ export const getEventSignupStatus = async (
 
     if (!event) return null;
 
-    const taken = await countTakenEventSpots({ payload }, eventId);
+    const registration = user
+        ? await findRegistration(payload, {
+              and: [
+                  { event: { equals: eventId } },
+                  { user: { equals: user.id } },
+              ],
+          })
+        : null;
+
+    // An offered spot is the member's own reservation: leave it out, so they can confirm it
+    // on the public page too. The site stays "full" for everyone else.
+    const offeredRegistrationId =
+        registration?.status === "waitlist" && registration.waitlistNotifiedAt
+            ? registration.id
+            : undefined;
+    const taken = await countTakenEventSpots(
+        { payload },
+        eventId,
+        offeredRegistrationId,
+    );
     let member: EventSignupStatus["member"] = null;
 
     if (user) {
-        const registration = await findRegistration(payload, {
-            and: [
-                { event: { equals: eventId } },
-                { user: { equals: user.id } },
-            ],
-        });
         member = {
             firstName: user.firstName ?? user.name ?? "",
             isRegistered: Boolean(
@@ -479,6 +492,16 @@ export const registerGuest = async (
     return { ok: true };
 };
 
+/**
+ * What a member's attempts are counted by: the IP address on the public endpoints, and the
+ * account when there is none (the member zone's server actions), so members never share a limit.
+ */
+const memberLimitKey = (headers: Headers, user: User): string => {
+    const ip = getClientIp(headers);
+
+    return ip ? `ip:${ip}` : `user:${user.id}`;
+};
+
 export const registerMember = async (
     payload: Payload,
     {
@@ -488,9 +511,8 @@ export const registerMember = async (
     }: { eventId: number; user: User; headers: Headers },
 ): Promise<EventSignupResult> => {
     const language = languageOf(user, headers);
-    const ip = getClientIp(headers) ?? "unknown";
 
-    if (!signupIpLimit.take(`ip:${ip}`)) {
+    if (!signupIpLimit.take(memberLimitKey(headers, user))) {
         throw tooManyRequests(language);
     }
 
@@ -505,18 +527,32 @@ export const registerMember = async (
         );
     }
 
-    const taken = await countTakenEventSpots({ payload }, eventId);
+    const existing = await findRegistration(payload, {
+        and: [{ event: { equals: eventId } }, { user: { equals: user.id } }],
+    });
+
+    // An offered spot is the member's own reservation: leave it out, so they can confirm it here.
+    const offeredRegistrationId =
+        existing?.status === "waitlist" && existing.waitlistNotifiedAt
+            ? existing.id
+            : undefined;
+    const taken = await countTakenEventSpots(
+        { payload },
+        eventId,
+        offeredRegistrationId,
+    );
     const state = getEventSignupState(event, taken);
     const stateError = signupStateError(state, language);
 
     if (stateError) throw stateError;
 
-    const existing = await findRegistration(payload, {
-        and: [{ event: { equals: eventId } }, { user: { equals: user.id } }],
-    });
-
     if (existing && isOccupyingStatus(existing.status)) {
         return { ok: true };
+    }
+
+    // Someone on the waitlist can only take a spot that was offered to them.
+    if (existing?.status === "waitlist" && !existing.waitlistNotifiedAt) {
+        throw badRequest(language, "eventNoSpotYet");
     }
 
     let registration: EventRegistration;
@@ -581,6 +617,135 @@ export const registerMember = async (
         language,
         to: user.email,
         firstName: user.firstName ?? user.name,
+    });
+
+    return { ok: true };
+};
+
+/**
+ * Puts a member on the waitlist of a full event. Sign-up must otherwise be possible; whether
+ * the event is really full is decided under the event row's lock, in the registrations' own
+ * hooks. Access rules don't let members create registrations themselves, so this runs with
+ * full access but as the member: the hooks still see who is asking.
+ */
+export const joinWaitlist = async (
+    payload: Payload,
+    { eventId, user }: { eventId: number; user: User },
+): Promise<EventSignupResult> => {
+    const language = languageOf(user);
+
+    const event = await findPublishedEvent(payload, eventId);
+
+    if (!event) {
+        throw new APIError(
+            message(language, "eventNotFound"),
+            404,
+            undefined,
+            true,
+        );
+    }
+
+    const existing = await findRegistration(payload, {
+        and: [{ event: { equals: eventId } }, { user: { equals: user.id } }],
+    });
+
+    if (existing && existing.status !== "cancelled") {
+        throw new APIError(
+            message(
+                language,
+                isOccupyingStatus(existing.status)
+                    ? "eventAlreadyRegistered"
+                    : "alreadyOnWaitlist",
+            ),
+            400,
+            undefined,
+            true,
+        );
+    }
+
+    // Sign-up must be possible: enabled, open, not cancelled or started. Full is not refused
+    // here: it is what joining needs, and the hooks check it again under the lock.
+    const taken = await countTakenEventSpots({ payload }, eventId);
+    const state = getEventSignupState(event, taken);
+
+    if (state === "disabled") {
+        throw badRequest(language, "eventSignupDisabled");
+    }
+
+    if (state === "notOpenYet") {
+        throw badRequest(language, "eventSignupNotOpenYet");
+    }
+
+    if (state === "closed") {
+        throw badRequest(language, "eventSignupClosed");
+    }
+
+    if (existing) {
+        await payload.update({
+            collection: "event-registrations",
+            id: existing.id,
+            data: { status: "waitlist" },
+            user,
+            overrideAccess: true,
+        });
+    } else {
+        await payload.create({
+            collection: "event-registrations",
+            data: { event: eventId, user: user.id, status: "waitlist" },
+            user,
+            overrideAccess: true,
+        });
+    }
+
+    return { ok: true };
+};
+
+/**
+ * Takes a member off an event's waitlist, until the event starts. Their offered spot, if any,
+ * goes to the next member in line. Never cancels a real registration.
+ */
+export const leaveWaitlist = async (
+    payload: Payload,
+    { eventId, user }: { eventId: number; user: User },
+): Promise<EventSignupResult> => {
+    const language = languageOf(user);
+
+    const event = await findPublishedEvent(payload, eventId);
+
+    if (!event) {
+        throw new APIError(
+            message(language, "eventNotFound"),
+            404,
+            undefined,
+            true,
+        );
+    }
+
+    const registration = await findRegistration(payload, {
+        and: [{ event: { equals: eventId } }, { user: { equals: user.id } }],
+    });
+
+    if (!registration || registration.status !== "waitlist") {
+        throw badRequest(language, "eventNotOnWaitlist");
+    }
+
+    const startsAt = new Date(event.startsAt).getTime();
+
+    if (Number.isFinite(startsAt) && Date.now() >= startsAt) {
+        throw new APIError(
+            message(language, "eventCancelClosed"),
+            409,
+            undefined,
+            true,
+        );
+    }
+
+    await payload.update({
+        collection: "event-registrations",
+        id: registration.id,
+        data: { status: "cancelled" },
+        user,
+        overrideAccess: true,
     });
 
     return { ok: true };
@@ -653,10 +818,18 @@ export const cancelRegistration = async (
         | { registrationId: number; token: string; headers: Headers }
         | { eventId: number; user: User; headers: Headers },
 ): Promise<EventSignupResult> => {
-    const ip = getClientIp(options.headers) ?? "unknown";
+    const limitKey =
+        "user" in options
+            ? memberLimitKey(options.headers, options.user)
+            : `ip:${getClientIp(options.headers) ?? "unknown"}`;
 
-    if (!cancelIpLimit.take(`ip:${ip}`)) {
-        throw tooManyRequests(languageOf(null, options.headers));
+    if (!cancelIpLimit.take(limitKey)) {
+        throw tooManyRequests(
+            languageOf(
+                "user" in options ? options.user : null,
+                options.headers,
+            ),
+        );
     }
 
     if ("registrationId" in options) {

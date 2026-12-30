@@ -9,11 +9,15 @@ import type {
     PayloadRequest,
 } from "payload";
 
-type LiveEventState = {
+export type LiveEventState = {
     slug: string | null;
     isPublished: boolean;
     eventStatus: Event["eventStatus"];
     startsAt: string | null;
+    capacity: number | null;
+    signupEnabled: boolean;
+    signupOpenAt: string | null;
+    signupCloseAt: string | null;
 };
 
 const liveStateKey = (id: number | string) => `eventsLiveState:${String(id)}`;
@@ -38,6 +42,10 @@ const readLiveEventState = async (
             _status: true,
             eventStatus: true,
             startsAt: true,
+            capacity: true,
+            signupEnabled: true,
+            signupOpenAt: true,
+            signupCloseAt: true,
         },
         overrideAccess: true,
         req,
@@ -48,6 +56,11 @@ const readLiveEventState = async (
         isPublished: liveDoc?._status === "published",
         eventStatus: liveDoc?.eventStatus,
         startsAt: liveDoc?.startsAt ?? null,
+        capacity:
+            typeof liveDoc?.capacity === "number" ? liveDoc.capacity : null,
+        signupEnabled: liveDoc?.signupEnabled === true,
+        signupOpenAt: liveDoc?.signupOpenAt ?? null,
+        signupCloseAt: liveDoc?.signupCloseAt ?? null,
     };
 };
 

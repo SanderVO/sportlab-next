@@ -1,6 +1,6 @@
 import type { Lesson, LessonEnrollment } from "@/payload-types";
 import { isOccupyingStatus } from "@/collections/LessonEnrollments/waitlist";
-import type { CreditBalance } from "./credits";
+import { isCreditUsed, type CreditBalance } from "./credits";
 
 /**
  * The booking rules for members, without database access: used by the enrollment hooks and actions
@@ -15,11 +15,17 @@ type LessonForBooking = Pick<
 type EnrollmentForBooking = Pick<
     LessonEnrollment,
     "status" | "attendance" | "waitlistNotifiedAt"
->;
+> & {
+    /** Set when the status became cancelled. Optional so partial enrollments stay valid. */
+    cancelledAt?: string | null;
+};
+
+/** The lesson types members book themselves; personal training is planned by a coach. */
+export const MEMBER_BOOKABLE_TYPES = ["group", "semi_pt", "open_gym"] as const;
 
 /** Members book every type themselves, except personal training: a coach plans that with them. */
 export const isMemberBookable = (type: string | null | undefined): boolean =>
-    type === "group" || type === "semi_pt" || type === "open_gym";
+    MEMBER_BOOKABLE_TYPES.some((bookable) => bookable === type);
 
 const isPast = (date: string | null | undefined, now: Date): boolean =>
     Boolean(date) && new Date(date as string).getTime() <= now.getTime();
@@ -95,6 +101,22 @@ export type BookingState =
     | { kind: "refused"; refusal: CreditRefusal }
     | { kind: "open" };
 
+/**
+ * Whether this enrollment was cancelled so late that its credit stayed used: taking it up again
+ * then costs no *new* credit (see `enforceCredits`), so the credit check may not refuse it.
+ */
+const isLateCancellation = (
+    enrollment: EnrollmentForBooking | null | undefined,
+    lessonStart: string | null | undefined,
+): boolean =>
+    enrollment?.status === "cancelled" &&
+    typeof lessonStart === "string" &&
+    isCreditUsed({
+        status: "cancelled",
+        cancelledAt: enrollment.cancelledAt,
+        lessonStart,
+    });
+
 export const getBookingState = ({
     lesson,
     enrollment,
@@ -134,7 +156,10 @@ export const getBookingState = ({
     if (started) return { kind: "past" };
     if (lessonRefusal(lesson, now)) return { kind: "closed" };
 
-    const refusal = credit ? creditRefusal(credit) : null;
+    // Taking up a late-cancelled enrollment again costs no new credit, so a member without
+    // credits left may still book it (and joins the waitlist of a full lesson as usual).
+    const lateCancelled = isLateCancellation(enrollment, lesson.startDate);
+    const refusal = credit && !lateCancelled ? creditRefusal(credit) : null;
 
     if (enrollment?.status === "waitlisted") {
         return enrollment.waitlistNotifiedAt

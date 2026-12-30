@@ -84,9 +84,9 @@
   ],
   "lastChange": {
     "by": "Sander",
-    "at": "2026-12-24T21:43:04Z",
+    "at": "2026-12-30T11:34:56Z",
     "via": "Claude Code",
-    "note": "Member area: seven parts added for the lesson detail, Events, Voortgang and Ik pages (DetailHead, CancelBooking, WorkoutLog, Measurements, SubscriptionCard, CreditHistory, AccountSettings), and the README says how pages are put together and who books what. No token changes."
+    "note": "Event waitlist, working like the one of a lesson: new states on EventCard and DetailHead, an event version of WaitlistNotice, and the email WachtlijstPlekEvenement. No token changes."
   },
   "layout": "files",
   "libraries": [],

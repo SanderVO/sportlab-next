@@ -32,7 +32,7 @@ export function AuthShell({
 
     return (
         <div className="flex min-h-svh flex-wrap max-md:flex-col max-md:flex-nowrap">
-            <div className="relative min-h-105 flex-[1_1_560px] overflow-hidden bg-login-glow max-md:h-78 max-md:min-h-0 max-md:flex-none">
+            <div className="relative min-h-105 flex-[1_1_560px] overflow-hidden bg-dark-glow max-md:h-78 max-md:min-h-0 max-md:flex-none">
                 {LOGIN_PHOTO && (
                     <Image
                         src={LOGIN_PHOTO}

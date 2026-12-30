@@ -4,7 +4,13 @@ import { cn } from "@/utilities/ui";
 export const focusRing =
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
-export type ButtonVariant = "cta" | "ink" | "ghost-light" | "sand";
+export type ButtonVariant =
+    | "cta"
+    | "ink"
+    | "ghost-light"
+    | "ghost-dark"
+    | "sand"
+    | "off";
 
 const buttonVariants: Record<ButtonVariant, string> = {
     // THE action: one per screen. Ink label on orange, never white.
@@ -12,8 +18,12 @@ const buttonVariants: Record<ButtonVariant, string> = {
     // Ink with a white label; in the dark theme sand with an ink label.
     ink: "bg-surface-inverse text-on-inverse",
     "ghost-light": "border-text-strong bg-transparent text-text-strong",
+    // Outline on the fixed dark panel (.app-panel.sl-dark), never on a themed ground.
+    "ghost-dark": "border-white bg-transparent text-white",
     // Secondary on the dark panel only.
     sand: "bg-sand text-ink",
+    // The disabled "Geen credits" look (`.app-btn-off`): dashed, muted, full opacity, no hover.
+    off: "cursor-not-allowed border-control-border border-dashed bg-transparent text-text-muted disabled:opacity-100",
 };
 
 /** Design-system Button (`.sl-btn`): 45px pill, Poppins 600 14px. */
@@ -32,6 +42,14 @@ export const buttonClasses = (
 /** Full-width form submit (`.app-submit`): 52px tall, 15px label. No 15px button style in tokens.json yet. */
 export const submitButtonClasses = (variant: ButtonVariant = "cta") =>
     buttonClasses(variant, "h-13 w-full text-[15px]");
+
+/** Design-system icon button (`.app-iconbtn`): 44px round outline, e.g. the week arrows. */
+export const iconButtonClasses = (className?: string) =>
+    cn(
+        "inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-pill border border-text-strong bg-transparent p-0 text-text-strong",
+        focusRing,
+        className,
+    );
 
 /** Text link (`.web-link`): `text-strong`, 2px underline. */
 export const linkClasses = (className?: string) =>

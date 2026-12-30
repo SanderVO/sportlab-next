@@ -37,8 +37,8 @@ export const getEventSpots = async (
 };
 
 /**
- * How many spots are taken: registrations that occupy a spot. `excludeId` leaves one
- * registration out.
+ * How many spots are taken: registrations that occupy a spot, plus waitlisted members who were
+ * offered a free spot (it is reserved for them). `excludeId` leaves one registration out.
  */
 export const countTakenEventSpots = async (
     { payload, req }: Context,
@@ -51,7 +51,19 @@ export const countTakenEventSpots = async (
             and: [
                 { event: { equals: eventId } },
                 ...(excludeId ? [{ id: { not_equals: excludeId } }] : []),
-                { status: { in: [...OCCUPYING_STATUSES] } },
+                {
+                    or: [
+                        { status: { in: [...OCCUPYING_STATUSES] } },
+                        {
+                            and: [
+                                { status: { equals: "waitlist" } },
+                                {
+                                    waitlistNotifiedAt: { exists: true },
+                                },
+                            ],
+                        },
+                    ],
+                },
             ],
         },
         overrideAccess: true,

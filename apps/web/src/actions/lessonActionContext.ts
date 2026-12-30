@@ -1,8 +1,9 @@
+import { isPublicApiError } from "@/utilities/eventRegistration";
 import { languageOf, message } from "@/utilities/messages";
 import config from "@payload-config";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { APIError, getPayload } from "payload";
+import { getPayload } from "payload";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -18,16 +19,19 @@ export const getLessonActionContext = async () => {
     return { payload, user, language: languageOf(user) };
 };
 
-/** An error for the user: what a hook refused with, or a generic message for anything else. */
+/**
+ * An error for the user: what a hook refused with, or a generic message for anything else. The
+ * check is by field, not `instanceof`: a production build bundles Payload more than once, so a
+ * hook's error can come from another copy of the APIError class.
+ */
 export const actionError = (
     error: unknown,
     language: ReturnType<typeof languageOf>,
 ): ActionResult => ({
     ok: false,
-    error:
-        error instanceof APIError && error.isPublic
-            ? error.message
-            : message(language, "genericError"),
+    error: isPublicApiError(error)
+        ? error.message
+        : message(language, "genericError"),
 });
 
 /** After a booking changes: credits, spots and lists show on every page of the member zone. */

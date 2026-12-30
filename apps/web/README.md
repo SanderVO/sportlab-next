@@ -56,7 +56,7 @@ The templates are in `src/emails/` and follow the **Email** component of the des
 
 ## End-to-end tests
 
-Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 12 hours for coaches and editors, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren, reset-password, the auth hardening (unlock, inactive accounts, password length, current password when changing it, limits per IP address, uniform login errors, MCP keys, the first-user endpoint), waitlist credits, the booking rules, the light and dark theme and the language switch.
+Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 12 hours for coaches and editors, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren, reset-password, the auth hardening (unlock, inactive accounts, password length, current password when changing it, limits per IP address, uniform login errors, MCP keys, the first-user endpoint), waitlist credits, the booking rules, the event waitlist, the light and dark theme and the language switch.
 
 ```bash
 pnpm web exec playwright install chromium   # once
@@ -88,6 +88,8 @@ Events can be signed up for on the website when `signupEnabled` is set. The publ
 | `POST /api/event-signup/cancel`      | Cancels with `{ id, token }` from the link in the confirmation email.                                                                                                           |
 
 The confirmation email links to `/event-afmelden#id=<registrationId>&token=<token>`. The token sits in the URL fragment, so it never reaches server logs or analytics. Guests' contact details are kept for at most 90 days after the event ends; `POST /api/anonymize-event-guests` wipes them (first name becomes "Gast", last name and email become empty, `anonymizedAt` is set) and returns `{ ok, anonymized }`. It is idempotent.
+
+When a published event with a capacity is full, signed-in members can join its waitlist: never guests, and only while sign-up is otherwise possible. A spot that frees up (a cancellation, a deleted registration, more capacity, sign-up that opens again) is offered to the first member waiting: they get an email, and the spot is reserved for them — the event stays full for everyone else — until they confirm it with the ordinary sign-up or let it go. Members join and leave through the member-zone actions in `src/actions/EventRegistrationActions.ts` (`joinEventWaitlist`, `leaveEventWaitlist`, `registerForEvent`, which also confirms an offered spot, and `cancelEventRegistration`); there is no REST endpoint for it. Staff can put any member on the waitlist from the CMS at any time. `waitlistedAt` keeps the order of the queue, `waitlistNotifiedAt` marks an offered spot, and both count as taken. Deleting an event deletes its registrations without offering spots; deleting a user still frees their spot.
 
 When a published event is marked as moved or cancelled, everyone who is registered gets an email. The server sends them in the background, one by one because of Resend's rate limit, and logs how many it sent. Emails that are still waiting are lost if the server restarts.
 
