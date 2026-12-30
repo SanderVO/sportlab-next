@@ -1,10 +1,12 @@
 "use server";
 
 import { isLessonFull } from "@/collections/LessonEnrollments/waitlist";
+import { lessonRefusal } from "@/utilities/bookingRules";
 import { message } from "@/utilities/messages";
 import {
     actionError,
     getLessonActionContext,
+    refreshMemberZone,
     type ActionResult,
 } from "./lessonActionContext";
 
@@ -17,6 +19,29 @@ export const joinLessonWaitlist = async (
     if (!user) return { ok: false, error: message(language, "notSignedIn") };
 
     try {
+        const lesson = await payload
+            .findByID({
+                collection: "lessons",
+                id: lessonId,
+                depth: 0,
+                select: {
+                    type: true,
+                    status: true,
+                    startDate: true,
+                    endDate: true,
+                },
+                overrideAccess: true,
+            })
+            .catch(() => null);
+
+        if (!lesson) {
+            return { ok: false, error: message(language, "lessonNotFound") };
+        }
+
+        const refusal = lessonRefusal(lesson);
+
+        if (refusal) return { ok: false, error: message(language, refusal) };
+
         if (!(await isLessonFull({ payload }, lessonId))) {
             return { ok: false, error: message(language, "spotsAvailable") };
         }
@@ -64,6 +89,8 @@ export const joinLessonWaitlist = async (
             });
         }
 
+        refreshMemberZone();
+
         return { ok: true };
     } catch (error) {
         return actionError(error, language);
@@ -93,6 +120,8 @@ export const leaveLessonWaitlist = async (
             user,
             overrideAccess: true,
         });
+
+        refreshMemberZone();
 
         return { ok: true };
     } catch (error) {

@@ -56,7 +56,7 @@ Structure: one row per exercise. Lesson fields are read from the FIRST data row 
 Lesson columns (first data row only):
 - title: lesson title (required)
 - type: one of pt, semi_pt, group, open_gym (required)
-- status: open or closed. Only used for group and open_gym; pt and semi_pt are always closed. Default: closed
+- status: open or closed. Members can book open lessons themselves; pt is always closed. Default: closed
 - start_date, end_date: local date and time as YYYY-MM-DDTHH:mm, e.g. 2026-10-09T18:00 (optional)
 - spots: whole number of available spots (optional)
 - coaches: coach email addresses separated by | (optional)

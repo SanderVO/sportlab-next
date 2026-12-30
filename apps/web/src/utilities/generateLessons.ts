@@ -1,3 +1,4 @@
+import { isMemberBookable } from "./bookingRules";
 import type { Lesson, LessonTemplate } from "@/payload-types";
 import type { BasePayload } from "payload";
 
@@ -165,15 +166,11 @@ const getTemplateBackfillData = async ({
     }
 
     if (!lesson.status && lesson.type) {
-        backfillData.status =
-            lesson.type === "group" || lesson.type === "open_gym"
-                ? "open"
-                : "closed";
+        backfillData.status = isMemberBookable(lesson.type) ? "open" : "closed";
     } else if (!lesson.status && !lesson.type) {
-        backfillData.status =
-            template.type === "group" || template.type === "open_gym"
-                ? "open"
-                : "closed";
+        backfillData.status = isMemberBookable(template.type)
+            ? "open"
+            : "closed";
     }
 
     return backfillData;
@@ -322,11 +319,9 @@ export async function generateLessons(
                                 coaches,
                                 template: template.id,
                                 image: toNumericId(template.image),
-                                status:
-                                    template.type === "group" ||
-                                    template.type === "open_gym"
-                                        ? "open"
-                                        : "closed",
+                                status: isMemberBookable(template.type)
+                                    ? "open"
+                                    : "closed",
                             },
                             overrideAccess: true,
                         });

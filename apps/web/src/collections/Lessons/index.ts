@@ -1,6 +1,7 @@
-import { notifyWaitlistOnSpotsChange } from "./hooks/notifyWaitlistOnSpotsChange";
+import { notifyWaitlistOnLessonChange } from "./hooks/notifyWaitlistOnLessonChange";
 import { authenticated } from "@/access/authenticated";
 import { isAdminOrCoach } from "@/access/isAdminOrCoach";
+import { isMemberBookable } from "@/utilities/bookingRules";
 import { type CollectionConfig } from "payload";
 import {
     applyTemplate,
@@ -32,7 +33,7 @@ export const Lessons: CollectionConfig = {
     hooks: {
         afterChange: [
             syncExerciseTrackingOnLessonUpdate,
-            notifyWaitlistOnSpotsChange,
+            notifyWaitlistOnLessonChange,
             revalidateTvLessonsOnChange,
         ],
         afterDelete: [revalidateTvLessonsOnDelete],
@@ -147,7 +148,8 @@ export const Lessons: CollectionConfig = {
                         if ((value ?? originalDoc?.status) === "cancelled") {
                             return value;
                         }
-                        if (data?.type === "pt" || data?.type === "semi_pt") {
+                        // A coach plans personal training with the member.
+                        if ((data?.type ?? originalDoc?.type) === "pt") {
                             return "closed";
                         }
                         return value;
@@ -156,14 +158,11 @@ export const Lessons: CollectionConfig = {
             },
             admin: {
                 condition: (_, siblingData) => {
-                    return (
-                        siblingData?.type === "group" ||
-                        siblingData?.type === "open_gym"
-                    );
+                    return isMemberBookable(siblingData?.type);
                 },
                 description: {
-                    en: "PT and Semi PT lessons are always closed. Group lessons and Open Gym can be open or closed.",
-                    nl: "PT en Semi PT lessen zijn altijd gesloten. Groepslessen en Open Gym kunnen open of gesloten zijn.",
+                    en: "Members can book open lessons themselves. PT lessons are always closed: a coach enrolls the member.",
+                    nl: "Leden kunnen open lessen zelf boeken. PT-lessen zijn altijd gesloten: een coach schrijft het lid in.",
                 },
             },
         },

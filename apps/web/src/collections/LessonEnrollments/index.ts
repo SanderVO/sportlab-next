@@ -4,6 +4,7 @@ import { isAdminOrCoach } from "@/access/isAdminOrCoach";
 import type { CollectionConfig } from "payload";
 import { enforceCredits } from "./hooks/enforceCredits";
 import { enforceLessonCapacity } from "./hooks/enforceLessonCapacity";
+import { enforceMemberBooking } from "./hooks/enforceMemberBooking";
 import { enforceWaitlistEntry } from "./hooks/enforceWaitlistEntry";
 import {
     notifyWaitlistOnEnrollmentChange,
@@ -30,6 +31,7 @@ export const LessonEnrollments: CollectionConfig = {
     },
     hooks: {
         beforeChange: [
+            enforceMemberBooking,
             enforceWaitlistEntry,
             setCancelledAt,
             enforceLessonCapacity,

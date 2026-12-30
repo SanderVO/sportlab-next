@@ -1,5 +1,6 @@
 import { languageOf, message } from "@/utilities/messages";
 import config from "@payload-config";
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { APIError, getPayload } from "payload";
 
@@ -28,3 +29,6 @@ export const actionError = (
             ? error.message
             : message(language, "genericError"),
 });
+
+/** After a booking changes: credits, spots and lists show on every page of the member zone. */
+export const refreshMemberZone = () => revalidatePath("/dashboard", "layout");
