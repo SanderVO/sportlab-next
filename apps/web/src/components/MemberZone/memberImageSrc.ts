@@ -8,7 +8,7 @@ export type MemberImageInput = Media | number | string | null | undefined;
  * gets it. null when there is no usable image, so the caller can show its own fallback.
  *
  * A plain module on purpose: server components (CoachAvatar) call it directly, while
- * MemberImage is a client component because it passes a `loader` function to next/image.
+ * MemberImage is a client component.
  */
 export function memberImageSrc(image: MemberImageInput): string | null {
     if (typeof image === "string") return encodeURI(image);

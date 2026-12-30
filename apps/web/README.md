@@ -56,7 +56,7 @@ The templates are in `src/emails/` and follow the **Email** component of the des
 
 ## End-to-end tests
 
-Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 12 hours for coaches and editors, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren, reset-password, the auth hardening (unlock, inactive accounts, password length, current password when changing it, limits per IP address, uniform login errors, MCP keys, the first-user endpoint), waitlist credits, the booking rules, the event waitlist, the light and dark theme and the language switch.
+Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 12 hours for coaches and editors, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren, reset-password, the auth hardening (unlock, inactive accounts, password length, current password when changing it, limits per IP address, uniform login errors, MCP keys, the first-user endpoint), waitlist credits, the booking rules, the event waitlist, the Lessen page and the lesson page, the exercise log, what members can and can't see of other participants, the light and dark theme and the language switch.
 
 ```bash
 pnpm web exec playwright install chromium   # once

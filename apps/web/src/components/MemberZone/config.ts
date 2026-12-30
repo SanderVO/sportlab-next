@@ -7,3 +7,7 @@ export const PROEFLES_URL = "/contact";
  */
 export const LOGIN_PHOTO: string | null =
     "https://cdn.sportlabgroningen.nl/images/images_group-3.jpg";
+
+/** For a lesson, event or program without an image: the dark glow (Assets › Fallbacks). */
+export const FALLBACK_IMAGE_URL =
+    "https://cdn.sportlabgroningen.nl/images/lesson-fallback.webp";

@@ -16,6 +16,8 @@ next-env.d.ts
 
 # Payload
 .payload/
+# Uploads when R2 is not configured
+apps/web/media/
 
 # Env files
 .env

@@ -150,16 +150,6 @@
     font-weight: 400;
 }
 
-@utility type-app-thumb-date-l {
-    font-family: var(--font-display);
-    font-size: 28px;
-    line-height: 0.9;
-    font-weight: 400;
-    @media (max-width: 767px) {
-        font-size: 24px;
-    }
-}
-
 @utility type-app-media-title {
     font-family: var(--font-sans);
     font-size: 34px;

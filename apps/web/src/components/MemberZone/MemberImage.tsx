@@ -1,12 +1,11 @@
 "use client";
 
-import lessonFallback from "@/images/lesson-fallback.webp";
+import OptimizedImage from "@/images/OptimizedImage";
 import type { Media } from "@/payload-types";
-import Image from "next/image";
 import React from "react";
 
 import { cn } from "@/utilities/ui";
-import customImageLoader from "@/utilities/imageLoader";
+import { FALLBACK_IMAGE_URL } from "./config";
 import { memberImageSrc, type MemberImageInput } from "./memberImageSrc";
 
 /* Literal class strings: a dynamic `object-${position}` would never be generated. */
@@ -35,12 +34,9 @@ const desktopPositionClasses: Record<
 /**
  * The lesson/event image (`.sl-photo`): fills its parent (`object-cover`), `alt=""` because the
  * title next to it says what it is. `width`/`height` are the frame at 1x: the CDN is asked for
- * twice the height with `fit=cover`, never the full upload. Without a usable image the local
- * fallback (Assets › Fallbacks) shows the glow, with the `SPORTLAB` wordmark as live text on
- * top unless `wordmark` is false; it skips the CDN loader entirely.
- *
- * A client component because it passes a `loader` function to next/image, which a server
- * component may not; every prop is plain data, so server parts render it freely.
+ * twice the height with `fit=cover`, never the full upload. Without a usable image the fallback
+ * (Assets › Fallbacks) shows the glow, with the `SPORTLAB` wordmark as live text on top unless
+ * `wordmark` is false.
  */
 export function MemberImage({
     image,
@@ -48,6 +44,7 @@ export function MemberImage({
     height,
     sizes,
     wordmark = true,
+    eager = false,
     className,
 }: {
     image: MemberImageInput;
@@ -59,6 +56,8 @@ export function MemberImage({
     sizes?: string;
     /** Show the `SPORTLAB` wordmark over the fallback image. */
     wordmark?: boolean;
+    /** Load right away: for the large photo at the top of a page. */
+    eager?: boolean;
     className?: string;
 }) {
     const src = memberImageSrc(image);
@@ -73,38 +72,19 @@ export function MemberImage({
         className,
     );
 
-    if (src) {
-        return (
-            <Image
-                alt=""
-                fill
-                sizes={sizes ?? `${width}px`}
-                src={src}
-                className={imgClasses}
-                loader={({ src: loaderSrc, width: loaderWidth, quality }) =>
-                    customImageLoader({
-                        src: loaderSrc,
-                        width: loaderWidth,
-                        quality,
-                        height: height * 2,
-                        fit: "cover",
-                    })
-                }
-            />
-        );
-    }
-
     return (
         <>
-            {/* The fallback is a local file: unoptimized keeps it off the CDN loader. */}
-            <Image
+            <OptimizedImage
                 alt=""
                 fill
-                unoptimized
-                src={lessonFallback}
+                fit="cover"
+                customHeight={height * 2}
+                loading={eager ? "eager" : "lazy"}
+                sizes={sizes ?? `${width}px`}
+                src={src ?? FALLBACK_IMAGE_URL}
                 className={imgClasses}
             />
-            {wordmark && (
+            {!src && wordmark && (
                 <span
                     aria-hidden
                     className="absolute inset-0 flex items-center justify-center type-app-fb-wordmark text-line-panel"

@@ -97,6 +97,7 @@ export type BookingState =
     | { kind: "spotOffered"; refusal: CreditRefusal | null }
     | { kind: "waitlisted" }
     | { kind: "closed" }
+    | { kind: "ownLesson" }
     | { kind: "full" }
     | { kind: "refused"; refusal: CreditRefusal }
     | { kind: "open" };
@@ -122,6 +123,7 @@ export const getBookingState = ({
     enrollment,
     freeSpots,
     credit,
+    isOwnLesson = false,
     now = new Date(),
 }: {
     lesson: LessonForBooking;
@@ -130,6 +132,8 @@ export const getBookingState = ({
     freeSpots: number | null;
     /** Null when the lesson costs this person no credit (open gym, coaches). */
     credit: CreditBalance | null;
+    /** Whether this person is a coach of the lesson: they can't take part in it. */
+    isOwnLesson?: boolean;
     now?: Date;
 }): BookingState => {
     if (lesson.status === "cancelled") return { kind: "cancelled" };
@@ -154,6 +158,10 @@ export const getBookingState = ({
     }
 
     if (started) return { kind: "past" };
+    // Someone who was already waiting when they became the coach can still leave the waitlist.
+    if (isOwnLesson && enrollment?.status !== "waitlisted") {
+        return { kind: "ownLesson" };
+    }
     if (lessonRefusal(lesson, now)) return { kind: "closed" };
 
     // Taking up a late-cancelled enrollment again costs no new credit, so a member without

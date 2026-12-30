@@ -153,6 +153,65 @@ test.describe("What a member may do with their own enrollment", () => {
         expect((await change("assigned")).status).toBe(400);
     });
 
+    test("a coach cannot take part in their own lesson", async () => {
+        const coachId = await memberId(coach);
+
+        created.lessonId = await createLesson(coach, fromNow(2 * DAY), {
+            coaches: [coachId],
+        });
+
+        for (const status of ["assigned", "waitlisted"]) {
+            const res = await coach.post("/api/lesson-enrollments", {
+                data: { user: coachId, lesson: created.lessonId, status },
+                headers: { "accept-language": "nl" },
+            });
+
+            expect(res.status(), status).toBe(400);
+            expect(await res.text()).toContain(
+                "Een coach kan niet meedoen aan de eigen les.",
+            );
+        }
+
+        // Members still can.
+        created.enrollmentId = await createEnrollment(
+            coach,
+            userId,
+            created.lessonId,
+            "assigned",
+        );
+    });
+
+    test("someone who becomes the coach can cancel their booking but not book again", async () => {
+        const coachId = await memberId(coach);
+
+        created.lessonId = await createLesson(coach, fromNow(2 * DAY));
+        created.enrollmentId = await createEnrollment(
+            coach,
+            coachId,
+            created.lessonId,
+            "assigned",
+        );
+
+        const assigned = await coach.patch(`/api/lessons/${created.lessonId}`, {
+            data: { coaches: [coachId] },
+        });
+        expect(assigned.ok()).toBeTruthy();
+
+        const setStatus = async (status: string) =>
+            (
+                await coach.patch(
+                    `/api/lesson-enrollments/${created.enrollmentId}`,
+                    { data: { status } },
+                )
+            ).status();
+
+        expect(await setStatus("cancelled")).toBe(200);
+        expect(await setStatus("assigned")).toBe(400);
+        expect(await enrollmentStatus(coach, created.enrollmentId)).toBe(
+            "cancelled",
+        );
+    });
+
     test("a spot is offered when a closed lesson opens, not before", async () => {
         await enroll(fromNow(DAY), "waitlisted", {
             type: "open_gym",
@@ -246,6 +305,22 @@ test.describe("Booking state", () => {
                 enrollment: { status: "assigned" },
             }),
         ).toEqual({ kind: "enrolled", canCancel: false });
+    });
+
+    test("keeps a coach out of their own lesson", () => {
+        const own = { isOwnLesson: true, credit: null };
+
+        expect(state(own).kind).toBe("ownLesson");
+        expect(state({ ...own, freeSpots: 0 }).kind).toBe("ownLesson");
+        expect(state({ ...own, lesson: pastLesson }).kind).toBe("past");
+        // Booked or waiting from before they became the coach: they can still get out.
+        expect(state({ ...own, enrollment: { status: "assigned" } })).toEqual({
+            kind: "enrolled",
+            canCancel: true,
+        });
+        expect(
+            state({ ...own, enrollment: { status: "waitlisted" } }).kind,
+        ).toBe("waitlisted");
     });
 
     test("follows the lesson", () => {

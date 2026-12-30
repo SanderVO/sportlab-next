@@ -99,7 +99,7 @@ export function MemberHeader({
                     </nav>
 
                     <Link
-                        href="/dashboard/lessen"
+                        href="/dashboard/lessen#rooster"
                         className={buttonClasses(bookVariant, "max-md:hidden")}
                     >
                         {t("nav.bookLesson")}

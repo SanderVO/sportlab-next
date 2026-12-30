@@ -67,6 +67,8 @@ export type MemberLesson = {
     waitlistPlace: number | null;
     /** Why the gym cancelled this lesson, shown to participants. */
     cancelReason: string | null;
+    /** Whether the member has (or had) a spot, also when the gym cancelled the lesson. */
+    hasSpot: boolean;
     state: BookingState;
     /** Credits for the period of this lesson; null when it costs this person none. */
     credit: CreditBalance | null;
@@ -265,6 +267,9 @@ export const buildMemberLessons = async (
                     : null,
                 freeSpots,
                 credit,
+                isOwnLesson:
+                    Array.isArray(lesson.coaches) &&
+                    lesson.coaches.some((coach) => toId(coach) === user.id),
                 now,
             });
 
@@ -281,6 +286,7 @@ export const buildMemberLessons = async (
                 waitlistCount,
                 waitlistPlace: place >= 0 ? place + 1 : null,
                 cancelReason: lesson.cancelReason ?? null,
+                hasSpot: isOccupyingStatus(mine?.status),
                 state,
                 credit,
             };

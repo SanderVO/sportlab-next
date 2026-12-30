@@ -1,6 +1,5 @@
 "use server";
 
-import type { User } from "@/payload-types";
 import { message, type Language } from "@/utilities/messages";
 import {
     cancelRegistration,
@@ -11,6 +10,7 @@ import {
 } from "@/utilities/eventRegistration";
 import {
     getLessonActionContext,
+    memberOf,
     refreshMemberZone,
     type ActionResult,
 } from "./lessonActionContext";
@@ -30,19 +30,6 @@ const eventActionError = (
         ? error.message
         : message(language, "genericError"),
 });
-
-/** The signed-in member, or null for guests and MCP API keys (those aren't member sessions). */
-const memberOf = (user: unknown): User | null => {
-    if (!user || typeof user !== "object") return null;
-    if (
-        "collection" in user &&
-        (user as { collection?: unknown }).collection === "payload-mcp-api-keys"
-    ) {
-        return null;
-    }
-
-    return user as User;
-};
 
 const validEventId = (eventId: number): boolean =>
     Number.isInteger(eventId) && eventId > 0;

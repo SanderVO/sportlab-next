@@ -320,6 +320,8 @@ export interface Media {
    * Used as a fallback and for performance (LCP). Required for background videos.
    */
   poster?: (number | null) | Media;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -472,6 +474,8 @@ export interface SubscriptionPlanPrice {
 export interface Document {
   id: number;
   title: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2136,6 +2140,8 @@ export interface MediaSelect<T extends boolean = true> {
   objectPositionDesktop?: T;
   objectPositionMobile?: T;
   poster?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2154,6 +2160,8 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface DocumentsSelect<T extends boolean = true> {
   title?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

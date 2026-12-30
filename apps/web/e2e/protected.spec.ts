@@ -78,7 +78,7 @@ test.describe("Protected member zone", () => {
         await page.goto("/dashboard");
 
         await page.getByRole("link", { name: "Les boeken" }).click();
-        await expect(page).toHaveURL(/\/dashboard\/lessen$/);
+        await expect(page).toHaveURL(/\/dashboard\/lessen#rooster$/);
     });
 
     test("Ik shows the account", async ({ page }) => {

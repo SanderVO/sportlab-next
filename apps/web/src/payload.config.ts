@@ -87,6 +87,9 @@ const r2StoragePlugin = s3Storage({
         process.env.R2_ACCESS_KEY_ID &&
         process.env.R2_SECRET_ACCESS_KEY,
     ),
+    // Keep the prefix and _objectKey fields without R2 too, so types and migrations are the same
+    // in every environment.
+    alwaysInsertFields: true,
     bucket: process.env.R2_BUCKET || "",
     config: {
         credentials: {

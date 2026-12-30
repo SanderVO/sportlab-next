@@ -19,6 +19,7 @@ On Lessen the same states are shown as LessonCard (with the lesson image); Lesso
 | Geen credits | room left, 0 credits of the lesson's type in its period | disabled `sl-btn.app-btn-off` "Geen PT-credits" / "Geen groepscredits" |
 | Niet in abonnement | the member has no credits of that type | disabled "Niet in abonnement" |
 | Abonnement niet actief | the member's latest subscription isn't `active` or `trialing` and no credits are left | disabled "Abonnement niet actief" |
+| Eigen les | this person is one of the lesson's `coaches`, whether it has room or is full | "Kan niet meedoen aan eigen les" in `text-muted`, no button |
 
 - Spots text: "5 van 10 plekken vrij", "Vol · 3 op de wachtlijst", "Vol · jij bent 2e op de wachtlijst", "Er is een plek voor je vrij". Free spots = `spots` − enrollments that aren't `cancelled` or `waitlisted`.
 - Enrolled lessons show "Gratis afmelden tot 18:25" (start − 5 minutes) as the spots text; cancelling later keeps the credit used.

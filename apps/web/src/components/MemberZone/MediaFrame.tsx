@@ -87,6 +87,7 @@ export function MediaFrame({
                 height={frameHeights[size]}
                 sizes={sizes}
                 wordmark={wordmark}
+                eager={size === "detail"}
             />
             <div aria-hidden className="absolute inset-0 bg-photo-overlay" />
             {tag && (

@@ -1,3 +1,4 @@
+import type { User } from "@/payload-types";
 import { isPublicApiError } from "@/utilities/eventRegistration";
 import { languageOf, message } from "@/utilities/messages";
 import config from "@payload-config";
@@ -17,6 +18,19 @@ export const getLessonActionContext = async () => {
     const { user } = await payload.auth({ headers: requestHeaders });
 
     return { payload, user, language: languageOf(user) };
+};
+
+/** The signed-in member, or null for guests and MCP API keys (those aren't member sessions). */
+export const memberOf = (user: unknown): User | null => {
+    if (!user || typeof user !== "object") return null;
+    if (
+        "collection" in user &&
+        (user as { collection?: unknown }).collection === "payload-mcp-api-keys"
+    ) {
+        return null;
+    }
+
+    return user as User;
 };
 
 /**

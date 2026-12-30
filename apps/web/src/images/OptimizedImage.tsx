@@ -21,7 +21,8 @@ export default function OptimizedImage({
             {src && (
                 <Image
                     {...props}
-                    alt={props.alt || "Optimized Image"}
+                    // Empty is a choice: a decorative image that screen readers skip.
+                    alt={props.alt ?? "Optimized Image"}
                     loader={(args) =>
                         customImageLoader({
                             ...args,

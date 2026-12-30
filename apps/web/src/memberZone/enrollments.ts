@@ -201,7 +201,7 @@ export const getNextLesson = cache(
 );
 
 /** The page size of the history. */
-const PAST_PAGE_SIZE = 20;
+const PAST_PAGE_SIZE = 5;
 
 /** What became of the member's booking. */
 export type PastEnrollmentOutcome =
@@ -284,7 +284,7 @@ const loggedOf = (
 
 /**
  * The lessons the member was in, once they were over and weren't cancelled by the gym: newest
- * first, 20 at a time, sorted and paged in the database. `page` is 1-based.
+ * first, 5 at a time, sorted and paged in the database. `page` is 1-based.
  */
 export const getPastEnrollments = async (
     context: MemberZoneContext,

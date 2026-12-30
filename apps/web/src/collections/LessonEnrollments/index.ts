@@ -5,6 +5,7 @@ import type { CollectionConfig } from "payload";
 import { enforceCredits } from "./hooks/enforceCredits";
 import { enforceLessonCapacity } from "./hooks/enforceLessonCapacity";
 import { enforceMemberBooking } from "./hooks/enforceMemberBooking";
+import { enforceNotOwnLesson } from "./hooks/enforceNotOwnLesson";
 import { enforceWaitlistEntry } from "./hooks/enforceWaitlistEntry";
 import {
     notifyWaitlistOnEnrollmentChange,
@@ -31,6 +32,7 @@ export const LessonEnrollments: CollectionConfig = {
     },
     hooks: {
         beforeChange: [
+            enforceNotOwnLesson,
             enforceMemberBooking,
             enforceWaitlistEntry,
             setCancelledAt,

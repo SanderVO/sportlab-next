@@ -30,7 +30,8 @@ export function ConfirmDialog({
     /** The question itself, e.g. "De les begint over 4 minuten." */
     children?: React.ReactNode;
     cancelLabel: string;
-    confirmLabel: string;
+    /** Leave out when there is nothing left to confirm: only the cancel button stays. */
+    confirmLabel?: string;
     /** May be async: the dialog stays locked until the returned promise settles. */
     onConfirm: () => void | Promise<void>;
     /** Set by the caller while the confirm is running. */
@@ -128,17 +129,19 @@ export function ConfirmDialog({
                 >
                     {cancelLabel}
                 </button>
-                <button
-                    type="button"
-                    onClick={handleConfirm}
-                    disabled={busy}
-                    className={buttonClasses(
-                        "ink",
-                        "max-md:h-12 max-md:flex-1",
-                    )}
-                >
-                    {confirmLabel}
-                </button>
+                {confirmLabel && (
+                    <button
+                        type="button"
+                        onClick={handleConfirm}
+                        disabled={busy}
+                        className={buttonClasses(
+                            "ink",
+                            "max-md:h-12 max-md:flex-1",
+                        )}
+                    >
+                        {confirmLabel}
+                    </button>
+                )}
             </div>
         </dialog>
     );

@@ -49,6 +49,7 @@ export const notifyWaitlist = async (
             endDate: true,
             type: true,
             status: true,
+            coaches: true,
         },
         overrideAccess: true,
         req,
@@ -93,6 +94,9 @@ export const notifyWaitlist = async (
         const user =
             typeof enrollment.user === "object" ? enrollment.user : null;
         const userId = toId(enrollment.user);
+
+        // Someone who became the coach while waiting can't take part anymore.
+        if (lesson.coaches?.some((coach) => toId(coach) === userId)) continue;
 
         // A spot costs a credit once it is taken, so don't offer it to someone who can't take it.
         if (userId) {

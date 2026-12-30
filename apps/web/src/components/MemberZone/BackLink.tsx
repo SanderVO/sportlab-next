@@ -5,7 +5,8 @@ import React from "react";
 import { cn } from "@/utilities/ui";
 import { focusRing } from "./styles";
 
-/** The back link above a detail page (`.app-crumb`): "‹ Lessen", 44px tall, no underline. */
+/** The back link above a detail page (`.app-crumb`): "‹ Lessen", 44px tall, no underline. The
+ * negative margins take back most of the page's gap, which would leave too much air around it. */
 export function BackLink({
     href,
     children,
@@ -19,7 +20,7 @@ export function BackLink({
         <Link
             href={href}
             className={cn(
-                "inline-flex min-h-11 items-center gap-1 self-start type-button text-text-strong no-underline",
+                "-my-6 inline-flex min-h-11 items-center gap-1 self-start max-md:-mt-3 max-md:-mb-5 type-button text-text-strong no-underline",
                 focusRing,
                 className,
             )}

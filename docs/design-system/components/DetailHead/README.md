@@ -4,7 +4,7 @@ The top of a detail page in the member area: a photo with the title, the facts, 
 
 **Consumer provides:** the `lesson`, `event` or `program`, its image, the free spots, and this member's enrollment or registration and credits.
 
-- **Shape:** the back link (`.app-crumb`, "‹ Lessen"), then `.app-card.flush` with `.app-media.l` (320px; 240px on phones): the type tag, the date in Archivo caps and the title as the page's `h1`. App: the native stack back button instead of `.app-crumb`.
+- **Shape:** the back link (`.app-crumb`, "‹ Lessen"; 44px tall, close to the header and the card: about 20–28px of visible space on both sides), then `.app-card.flush` with `.app-media.l` (320px; 240px on phones): the type tag, the date in Archivo caps and the title as the page's `h1`. App: the native stack back button instead of `.app-crumb`.
 - **Image:** the same fallback chain as LessonCard. `alt=""`: the title says what it is.
 - **Body** (`.app-detail-body`): `.app-facts` on the left, `.app-detail-act` on the right; on phones the action comes under the facts.
 - **Facts:** lesson: time, coach, spots, cost. Event: description, place (with the address under it; without its own address, Sportlab's), spots, sign-up deadline. Program: description, dates, number of weeks, final event. Leave a row out when there is no value.
@@ -20,6 +20,7 @@ The top of a detail page in the member area: a photo with the title, the facts, 
 | Plek aangeboden | "Bevestig plek" `cta`, "Laat plek gaan" ghost | "Bevestigen kost 1 groepscredit." |
 | Geen credits, niet in abonnement, abonnement niet actief | disabled `.app-btn-off`, words as in LessonCard | when there are new credits |
 | Dicht | none | "Je kunt deze les niet zelf boeken. Vraag het je coach." |
+| Eigen les: this person is one of the lesson's `coaches` | none | "Je geeft deze les zelf, dus je kunt niet meedoen." |
 | Gevolgd | outline tag with `check` | "6 van 8 oefeningen gelogd." |
 | Gaat niet door | `sand` notice with `cancelReason` | "Je credit is terug." |
 
