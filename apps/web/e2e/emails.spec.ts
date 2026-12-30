@@ -83,6 +83,8 @@ test.describe("Emails", () => {
                 title: "E2E wachtlijst & mail",
                 // Open gym costs no credit.
                 type: "open_gym",
+                // Spots are only offered for lessons members can book.
+                status: "open",
                 spots: 1,
                 startDate: new Date(start).toISOString(),
                 endDate: new Date(start + HOUR * 1000).toISOString(),
