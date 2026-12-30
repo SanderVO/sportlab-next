@@ -40,8 +40,6 @@ export function LanguageSwitch({
     return (
         <form
             action={handleChange}
-            role="group"
-            aria-label={t("language")}
             className={cn(
                 "inline-flex self-start rounded-pill border p-0.5",
                 onPhoto
@@ -51,7 +49,11 @@ export function LanguageSwitch({
             )}
         >
             {/* Its own box, so the pill is placed against it and not the (absolute) form. */}
-            <div className="relative flex">
+            <div
+                role="group"
+                aria-label={t("language")}
+                className="relative flex"
+            >
                 <span
                     aria-hidden
                     className={cn(

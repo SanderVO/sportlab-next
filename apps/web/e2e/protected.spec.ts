@@ -81,6 +81,47 @@ test.describe("Protected member zone", () => {
         await expect(page).toHaveURL(/\/dashboard\/lessen#rooster$/);
     });
 
+    test("an unknown page or lesson shows the member zone's own 404, with a way back", async ({
+        page,
+    }) => {
+        await loginViaApi(page.request, USERS.member.email);
+
+        for (const path of [
+            "/dashboard/bestaat-niet",
+            "/dashboard/ik/bestaat/ook-niet",
+            "/dashboard/lessen/999999999",
+            "/dashboard/events/999999999",
+            "/dashboard/events/programma/niet-geldig",
+        ]) {
+            const response = await page.goto(path);
+
+            expect(response?.status(), `GET ${path}`).toBe(404);
+            await expect(page).toHaveTitle("Pagina niet gevonden · Sportlab");
+            await expect(
+                page.getByRole("heading", {
+                    level: 1,
+                    name: "Deze pagina bestaat niet.",
+                }),
+            ).toBeVisible();
+            await expect(
+                page.getByRole("navigation", { name: "Ledenomgeving" }),
+            ).toBeVisible();
+        }
+
+        await page
+            .getByRole("main")
+            .getByRole("link", { name: "Naar Overzicht" })
+            .click();
+        await expect(page).toHaveURL(/\/dashboard$/);
+    });
+
+    test("an unknown page sends signed-out visitors to /login", async ({
+        page,
+    }) => {
+        await page.goto("/dashboard/bestaat-niet");
+        await expect(page).toHaveURL(/\/login$/);
+    });
+
     test("Ik shows the account", async ({ page }) => {
         await loginViaApi(page.request, USERS.member.email);
         await page.goto("/dashboard/ik");

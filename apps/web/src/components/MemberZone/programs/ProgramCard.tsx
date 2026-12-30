@@ -10,7 +10,7 @@ import { FactList } from "../FactList";
 import { MediaFrame } from "../MediaFrame";
 import { SegmentBar } from "../SegmentBar";
 import { StatusTag } from "../StatusTag";
-import { buttonClasses, linkClasses } from "../styles";
+import { buttonClasses, standaloneLinkClasses } from "../styles";
 
 /** h3 when the page puts the cards under a heading of their own. */
 type ProgramHeading = "h2" | "h3";
@@ -97,7 +97,7 @@ export function ActiveProgramCard({
             />
             <Link
                 href={memberProgramPath(program.id)}
-                className={linkClasses("mt-auto self-start type-button")}
+                className={standaloneLinkClasses("mt-auto self-start")}
             >
                 {t("viewLink")}
             </Link>

@@ -15,7 +15,7 @@ import { usePathname } from "next/navigation";
 
 import { EVENTS_PATH } from "@/memberZone/paths";
 import { cn } from "@/utilities/ui";
-import { buttonClasses, focusRing } from "./styles";
+import { buttonClasses, focusRing, tapArea } from "./styles";
 
 type NavItem = { href: string; label: keyof Messages["nav"]; icon: LucideIcon };
 
@@ -63,6 +63,7 @@ export function MemberHeader({
                         className={cn(
                             "type-wordmark text-[24px] leading-[24px] text-text-strong no-underline",
                             focusRing,
+                            tapArea,
                         )}
                     >
                         Sportlab

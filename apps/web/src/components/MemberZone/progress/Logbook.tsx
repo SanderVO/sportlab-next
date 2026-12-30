@@ -9,7 +9,12 @@ import { cn } from "@/utilities/ui";
 import { EmptyState } from "../EmptyState";
 import { OlderLink } from "../OlderLink";
 import { Card } from "../Page";
-import { buttonClasses, focusRing, linkClasses } from "../styles";
+import {
+    buttonClasses,
+    focusRing,
+    standaloneLinkClasses,
+    tapArea,
+} from "../styles";
 
 /** One followed lesson, with "Aanvullen" while exercises are missing (`.app-log`). */
 function LogbookRow({ lesson }: { lesson: PastEnrollment }) {
@@ -40,6 +45,7 @@ function LogbookRow({ lesson }: { lesson: PastEnrollment }) {
                         className={cn(
                             "rounded-sm break-words text-text-strong no-underline",
                             focusRing,
+                            tapArea,
                         )}
                     >
                         {lesson.title}
@@ -86,10 +92,7 @@ export function Logbook({ lessons }: { lessons: PastEnrollment[] }) {
             id="logbook"
             title={t("logbook")}
             aside={
-                <Link
-                    href={LOGBOOK_PATH}
-                    className={linkClasses("type-button")}
-                >
+                <Link href={LOGBOOK_PATH} className={standaloneLinkClasses()}>
                     {t("viewAll")}
                 </Link>
             }

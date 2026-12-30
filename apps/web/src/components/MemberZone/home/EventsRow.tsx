@@ -5,7 +5,7 @@ import type { MemberEvent } from "@/memberZone/events";
 import { EVENTS_PATH } from "@/memberZone/paths";
 import { cn } from "@/utilities/ui";
 import { EventCard, eventSwipeRow } from "../events/EventCard";
-import { linkClasses } from "../styles";
+import { standaloneLinkClasses } from "../styles";
 
 /** The rest is on Events. */
 const MAX_EVENTS = 3;
@@ -29,7 +29,7 @@ export function EventsRow({ events }: { events: MemberEvent[] }) {
                 >
                     {t("title")}
                 </h2>
-                <Link href={EVENTS_PATH} className={linkClasses("type-button")}>
+                <Link href={EVENTS_PATH} className={standaloneLinkClasses()}>
                     {t("all")}
                 </Link>
             </div>

@@ -191,6 +191,7 @@ The logged-in environment for members: login, Overzicht (home), Lessen, Events, 
   - *Events:* ProgramCards (active first, then upcoming) · EventCards. *Event and program detail:* DetailHead.
   - *Voortgang:* ProgressStats · Measurements · the full logbook (the ProgressStats rows, 5 at a time).
   - *Ik:* SubscriptionCard · CreditHistory · AccountSettings.
+  - *Not found (404):* inside the normal header and navigation. `app-h1` "Deze pagina bestaat niet.", a muted line "Misschien klopt de link niet, of is de les of het event er niet meer." and one `ink` button "Naar Overzicht" (`surface-inverse`, so sand in dark). No code "404", photo or orange of its own.
 - **Who books what:** members book group lessons, semi-personal training and open gym themselves while the lesson is open and hasn't started. Personal training is planned by a coach, who enrolls the member. Members can cancel until the start (CancelBooking).
 - **Gevolgd** means: the lesson is over and went ahead, and the member had a spot and wasn't marked as *niet gekomen*. It is worked out, not stored.
 - **Screens:** Login, MemberHome (web), MemberHomeNew (web, new member), MemberHomeApp (both, phone), MemberLessons (web), MemberLessonsApp (both, phone). **Parts:** MemberNav, NextLesson, LessonRow, WaitlistNotice, ProgramCard, EventCard, ProgressStats, Credits, WeekStrip, LessonCard, LessonThumb, DetailHead, CancelBooking, WorkoutLog, Measurements, SubscriptionCard, CreditHistory, AccountSettings. Field names follow the Payload data schema (`data-schema.md`).

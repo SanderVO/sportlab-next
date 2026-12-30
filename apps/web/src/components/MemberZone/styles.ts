@@ -51,6 +51,10 @@ export const iconButtonClasses = (className?: string) =>
         className,
     );
 
+/** Makes the tap area of a text link of one line 44px high, without taking up more room. */
+export const tapArea =
+    "relative after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']";
+
 /** Text link (`.web-link`): `text-strong`, 2px underline. */
 export const linkClasses = (className?: string) =>
     cn(
@@ -58,3 +62,7 @@ export const linkClasses = (className?: string) =>
         focusRing,
         className,
     );
+
+/** A text link on its own, such as "Alle lessen →" next to a card title. */
+export const standaloneLinkClasses = (className?: string) =>
+    linkClasses(cn("type-button", tapArea, className));

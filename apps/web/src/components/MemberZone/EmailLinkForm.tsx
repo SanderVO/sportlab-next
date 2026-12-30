@@ -67,7 +67,12 @@ export function EmailLinkForm({
                 className="flex flex-col gap-space-28 outline-none max-md:gap-space-22"
             >
                 <Notice>{sentMessage}</Notice>
-                <Link href="/login" className={linkClasses("self-start")}>
+                <Link
+                    href="/login"
+                    className={linkClasses(
+                        "-my-2.5 inline-flex min-h-11 items-center self-start",
+                    )}
+                >
                     {tCommon("backToLogin")}
                 </Link>
             </div>
@@ -102,7 +107,12 @@ export function EmailLinkForm({
                 {loading ? tCommon("busy") : submitLabel}
             </button>
 
-            <Link href="/login" className={linkClasses("self-center")}>
+            <Link
+                href="/login"
+                className={linkClasses(
+                    "-my-2.5 inline-flex min-h-11 items-center self-center",
+                )}
+            >
                 {tCommon("backToLogin")}
             </Link>
         </form>

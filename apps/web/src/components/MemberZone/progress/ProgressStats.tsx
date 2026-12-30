@@ -10,7 +10,7 @@ import type {
 import { PROGRESS_PATH } from "@/memberZone/paths";
 import { cn } from "@/utilities/ui";
 import { Card } from "../Page";
-import { linkClasses } from "../styles";
+import { standaloneLinkClasses } from "../styles";
 import { trendOf, ValueLine } from "./ValueLine";
 
 const METRICS: Record<
@@ -167,7 +167,7 @@ export function ProgressStats({
                 !onProgressPage && (
                     <Link
                         href={PROGRESS_PATH}
-                        className={linkClasses("type-button")}
+                        className={standaloneLinkClasses()}
                     >
                         {t("allMeasurements")}
                     </Link>

@@ -2,12 +2,12 @@
 
 The Sportlab Groningen website: Next.js 16 with Payload CMS 3 on Postgres. This app serves:
 
-| Area                             | Route group             | Styling                                                                        |
-| -------------------------------- | ----------------------- | ------------------------------------------------------------------------------ |
-| Public website                   | `src/app/(frontend)`    | `sportlab-theme.css` + legacy `globals.css`, migrated block by block later     |
-| Gym TV screens                   | `src/app/(frontend)/tv` | Same theme, always dark, 1920×1080                                             |
-| Member zone ("ledenomgeving")    | `src/app/(dashboard)`   | Moves to the generated `theme.css` from `@sportlab/design-tokens` (light only) |
-| Payload admin + REST/GraphQL API | `src/app/(payload)`     | Payload's own UI                                                               |
+| Area                             | Route group             | Styling                                                                            |
+| -------------------------------- | ----------------------- | ---------------------------------------------------------------------------------- |
+| Public website                   | `src/app/(frontend)`    | `sportlab-theme.css` + legacy `globals.css`, migrated block by block later         |
+| Gym TV screens                   | `src/app/(frontend)/tv` | Same theme, always dark, 1920×1080                                                 |
+| Member zone ("ledenomgeving")    | `src/app/(dashboard)`   | Moves to the generated `theme.css` from `@sportlab/design-tokens` (light and dark) |
+| Payload admin + REST/GraphQL API | `src/app/(payload)`     | Payload's own UI                                                                   |
 
 The Payload API is also the backend for the mobile app (`apps/mobile`): the same `users` collection and auth, and the same collections.
 
@@ -56,7 +56,7 @@ The templates are in `src/emails/` and follow the **Email** component of the des
 
 ## End-to-end tests
 
-Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 12 hours for coaches and editors, 2 hours for admins), logout, protected routes and navigation, wachtwoord vergeten, account activeren, reset-password, the auth hardening (unlock, inactive accounts, password length, current password when changing it, limits per IP address, uniform login errors, MCP keys, the first-user endpoint), waitlist credits, the booking rules, the event waitlist, the Overzicht page, the Lessen page and the lesson page, the Events page with the event and program pages, the Voortgang page with measurements and logbook, the Ik page with subscription, credit history (with earlier plans) and password change, the exercise log, what members can and can't see of other participants, the light and dark theme and the language switch.
+Playwright tests for the member zone's authentication live in `e2e/`: login, "Ingelogd blijven" and session lifetimes (30 days, 12 hours for coaches and editors, 2 hours for admins), logout, protected routes, navigation and the 404 page, wachtwoord vergeten, account activeren, reset-password, the auth hardening (unlock, inactive accounts, password length, current password when changing it, limits per IP address, uniform login errors, MCP keys, the first-user endpoint), waitlist credits, the booking rules, the event waitlist, the Overzicht page, the Lessen page and the lesson page, the Events page with the event and program pages, the Voortgang page with measurements and logbook, the Ik page with subscription, credit history (with earlier plans) and password change, the exercise log, what members can and can't see of other participants, the light and dark theme and the language switch.
 
 ```bash
 pnpm web exec playwright install chromium   # once

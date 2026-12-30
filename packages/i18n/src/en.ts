@@ -29,6 +29,12 @@ export const en = {
         me: "Me",
         bookLesson: "Book a lesson",
     },
+    notFound: {
+        pageTitle: "Page not found",
+        title: "This page doesn't exist.",
+        text: "The link may be wrong, or the lesson or event is no longer there.",
+        toHome: "Go to Overview",
+    },
     auth: {
         photoAlt: "Athletes high-five each other after training",
         invalidEmail: "Enter a valid email address.",

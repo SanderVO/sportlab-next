@@ -8,7 +8,7 @@ import { memberEventPath } from "@/memberZone/paths";
 import { cn } from "@/utilities/ui";
 import { MediaFrame } from "../MediaFrame";
 import { StatusTag } from "../StatusTag";
-import { focusRing, linkClasses } from "../styles";
+import { focusRing, standaloneLinkClasses } from "../styles";
 import { EventActionButton, type EventAction } from "./EventActionButton";
 
 /** The list around the cards on phones: one row that scrolls sideways and snaps. */
@@ -30,7 +30,7 @@ export function EventCard({ event }: { event: MemberEvent }) {
         <Link
             href={href}
             aria-label={t("detailsOf", { title: event.title })}
-            className={linkClasses("relative z-10 type-button")}
+            className={standaloneLinkClasses("z-10")}
         >
             {t("details")}
         </Link>

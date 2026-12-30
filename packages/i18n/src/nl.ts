@@ -23,6 +23,12 @@ export const nl = {
         me: "Ik",
         bookLesson: "Les boeken",
     },
+    notFound: {
+        pageTitle: "Pagina niet gevonden",
+        title: "Deze pagina bestaat niet.",
+        text: "Misschien klopt de link niet, of is de les of het event er niet meer.",
+        toHome: "Naar Overzicht",
+    },
     auth: {
         photoAlt: "Sporters geven elkaar een high five na de training",
         invalidEmail: "Vul een geldig e-mailadres in.",
@@ -279,7 +285,7 @@ export const nl = {
             viewWorkout: "Bekijk workout →",
             viewWorkoutOf: "Bekijk workout van {title}",
             complete: "Aanvullen",
-            completeOf: "Vul de workout van {title} aan",
+            completeOf: "Aanvullen: workout van {title}",
             older: "Toon oudere lessen",
             emptyTitle: "Nog geen lessen gevolgd.",
             emptyText:

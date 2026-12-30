@@ -67,7 +67,7 @@ export function AuthShell({
                 </div>
             </div>
 
-            <div className="flex flex-[1_1_480px] items-center justify-center px-space-24 py-12 max-md:relative max-md:-mt-4 max-md:flex-1 max-md:items-stretch max-md:rounded-t-tv max-md:bg-surface-page max-md:pt-space-28 max-md:pb-8.5">
+            <main className="flex flex-[1_1_480px] items-center justify-center px-space-24 py-12 max-md:relative max-md:-mt-4 max-md:flex-1 max-md:items-stretch max-md:rounded-t-tv max-md:bg-surface-page max-md:pt-space-28 max-md:pb-8.5">
                 <div className="flex w-full max-w-105 flex-col gap-space-28 max-md:max-w-none max-md:gap-space-22">
                     <div className="flex flex-col gap-3">
                         <p className="m-0 type-eyebrow text-text-eyebrow uppercase max-md:hidden">
@@ -85,7 +85,7 @@ export function AuthShell({
 
                     {children}
                 </div>
-            </div>
+            </main>
         </div>
     );
 }

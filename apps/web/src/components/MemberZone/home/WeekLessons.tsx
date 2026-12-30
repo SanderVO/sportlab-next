@@ -5,7 +5,7 @@ import type { MemberLesson } from "@/memberZone/lessons";
 import { EmptyState } from "../EmptyState";
 import { LessonRow } from "../lessons/LessonRow";
 import { Card } from "../Page";
-import { buttonClasses, linkClasses } from "../styles";
+import { buttonClasses, standaloneLinkClasses } from "../styles";
 
 /** The rest of the week is on Lessen. */
 const MAX_ROWS = 6;
@@ -66,7 +66,7 @@ export function WeekLessons({
             aside={
                 <Link
                     href="/dashboard/lessen"
-                    className={linkClasses("type-button")}
+                    className={standaloneLinkClasses()}
                 >
                     {t("all")}
                 </Link>
