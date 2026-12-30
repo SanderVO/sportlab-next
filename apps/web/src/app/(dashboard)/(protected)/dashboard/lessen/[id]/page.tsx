@@ -6,6 +6,7 @@ import { BackLink } from "@/components/MemberZone/BackLink";
 import { LessonDetailHead } from "@/components/MemberZone/lessons/LessonDetailHead";
 import { WorkoutLog } from "@/components/MemberZone/lessons/WorkoutLog";
 import { getMemberLesson, getMemberZoneContext } from "@/memberZone/lessons";
+import { routeId } from "@/memberZone/routeId";
 import { getMemberWorkout } from "@/memberZone/workout";
 import { getMeUser } from "@/utilities/getMeUser";
 
@@ -15,11 +16,9 @@ type Props = { params: Promise<{ id: string }> };
 const loadLesson = async (id: string) => {
     const { user } = await getMeUser({ nullUserRedirect: "/login" });
 
-    // A Postgres integer; anything longer would make the query fail.
-    if (!/^[1-9]\d{0,8}$/.test(id)) notFound();
-
+    const lessonId = routeId(id);
     const context = await getMemberZoneContext();
-    const lesson = await getMemberLesson(context, user, Number(id));
+    const lesson = await getMemberLesson(context, user, lessonId);
 
     if (!lesson) notFound();
 

@@ -4,6 +4,7 @@ import {
 } from "@/emails/eventWaitlistSpot";
 import { loadEmailFooter } from "@/emails/footer";
 import type { DeletingRelatedRecords } from "@/hooks/deleteRelatedRecords";
+import { memberEventPath } from "@/memberZone/paths";
 import { eventOwnPlace } from "@/utilities/eventPlace";
 import { eventCancelUrl } from "@/utilities/eventRegistration";
 import { getServerSideURL } from "@/utilities/getURL";
@@ -134,7 +135,7 @@ export const offerEventSpots = async (
                     location: eventOwnPlace(event),
                     language,
                     footer,
-                    url: `${getServerSideURL()}/dashboard/events`,
+                    url: `${getServerSideURL()}${memberEventPath(eventId)}`,
                     cancelUrl: eventCancelUrl(registration.id),
                 }),
             });

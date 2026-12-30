@@ -214,7 +214,7 @@ test.describe("Event waitlist", () => {
             expect(email.Text).toMatch(
                 /Datum: .+\s+Tijd: .+\s+Locatie: Testlocatie/,
             );
-            expect(linkIn(email, "/dashboard/events")).toBeTruthy();
+            expect(linkIn(email, `/dashboard/events/${eventId}`)).toBeTruthy();
             expect(linkIn(email, "/event-afmelden#")).toBeTruthy();
 
             const offered = await registration(coach, memberWaitlistId);

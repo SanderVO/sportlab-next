@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 
+import { EVENTS_PATH } from "@/memberZone/paths";
 import { cn } from "@/utilities/ui";
 import { buttonClasses, focusRing } from "./styles";
 
@@ -22,7 +23,7 @@ type NavItem = { href: string; label: keyof Messages["nav"]; icon: LucideIcon };
 export const MEMBER_NAV: NavItem[] = [
     { href: "/dashboard", label: "home", icon: House },
     { href: "/dashboard/lessen", label: "lessons", icon: CalendarDays },
-    { href: "/dashboard/events", label: "events", icon: Flag },
+    { href: EVENTS_PATH, label: "events", icon: Flag },
     { href: "/dashboard/voortgang", label: "progress", icon: TrendingUp },
     { href: "/dashboard/ik", label: "me", icon: UserRound },
 ];
@@ -48,7 +49,7 @@ export function MemberHeader({
     // first lesson from the Overzicht hero, so there it is ink too.
     const bookVariant =
         isCurrent(pathname, "/dashboard/lessen") ||
-        pathname.startsWith("/dashboard/events/") ||
+        pathname.startsWith(`${EVENTS_PATH}/`) ||
         (isNewMember && pathname === "/dashboard")
             ? "ink"
             : "cta";

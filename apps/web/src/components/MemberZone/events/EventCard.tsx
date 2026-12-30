@@ -4,24 +4,23 @@ import { useFormatter, useTranslations } from "next-intl";
 import React from "react";
 
 import type { MemberEvent } from "@/memberZone/events";
+import { memberEventPath } from "@/memberZone/paths";
 import { cn } from "@/utilities/ui";
 import { MediaFrame } from "../MediaFrame";
 import { StatusTag } from "../StatusTag";
 import { focusRing, linkClasses } from "../styles";
 import { EventActionButton, type EventAction } from "./EventActionButton";
 
+/** The list around the cards on phones: one row that scrolls sideways and snaps. */
+export const eventSwipeRow =
+    "max-md:-mx-app-gutter max-md:snap-x max-md:snap-mandatory max-md:scroll-px-app-gutter max-md:flex-nowrap max-md:gap-3 max-md:overflow-x-auto max-md:px-app-gutter max-md:pb-1";
+
 /** EventCard: an event with the member's sign-up state, as an `<li>`. */
-export function EventCard({
-    event,
-    href,
-}: {
-    event: MemberEvent;
-    /** The page behind the title and "Details". */
-    href: string;
-}) {
+export function EventCard({ event }: { event: MemberEvent }) {
     const t = useTranslations("events");
     const booking = useTranslations("lessons.booking");
     const format = useFormatter();
+    const href = memberEventPath(event.id);
     const start = new Date(event.startsAt);
     const { state } = event;
     const dayAndMonth = (date: string) =>

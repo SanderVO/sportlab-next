@@ -240,7 +240,7 @@ test.describe("Lessen and lesson page", () => {
         page: Page,
     ): Promise<{ left: number; total: number }> => {
         const line = page
-            .locator("[data-lesson-action]")
+            .locator("[data-detail-action]")
             .getByText(/Je hebt nog \d+ van \d+ groepscredits/);
 
         await expect(line).toBeVisible();
@@ -466,7 +466,7 @@ test.describe("Lessen and lesson page", () => {
         await expect(page).toHaveURL(
             new RegExp(`/dashboard/lessen/${lessonId}$`),
         );
-        const action = page.locator("[data-lesson-action]");
+        const action = page.locator("[data-detail-action]");
 
         await expect(
             action.getByText("Wachtlijst · 1e", { exact: true }),
@@ -498,7 +498,7 @@ test.describe("Lessen and lesson page", () => {
         await loginViaApi(page.request, USERS.member.email);
         await page.goto(`/dashboard/lessen/${lessonId}`);
 
-        const action = page.locator("[data-lesson-action]");
+        const action = page.locator("[data-detail-action]");
 
         await expect(
             action.getByText("Ingeschreven", { exact: true }),
@@ -596,7 +596,7 @@ test.describe("Lessen and lesson page", () => {
         const response = await page.goto(`/dashboard/lessen/${lessonId}`);
 
         expect(response?.status()).toBe(200);
-        const action = page.locator("[data-lesson-action]");
+        const action = page.locator("[data-detail-action]");
 
         await expect(
             action.getByRole("heading", {
@@ -754,7 +754,7 @@ test.describe("Lessen and lesson page", () => {
         ).toBeVisible();
 
         await page.goto(`/dashboard/lessen/${ownId}`);
-        const action = page.locator("[data-lesson-action]");
+        const action = page.locator("[data-detail-action]");
 
         await expect(action).toContainText(
             "Je geeft deze les zelf, dus je kunt niet meedoen.",

@@ -1,6 +1,7 @@
 /**
  * Events for one member, server only: the ones they are registered or waiting for and the ones
- * they can sign up for, with the free spots, the waitlist and the resulting booking state.
+ * they can sign up for, or one event, with the free spots, the waitlist and the resulting
+ * booking state.
  *
  * Privacy: the registrations of others are only ever counted, never returned.
  */
@@ -10,12 +11,21 @@ import {
     toId,
 } from "@/collections/EventRegistrations/capacity";
 import { asMedia, type MemberZoneContext } from "@/memberZone/lessons";
-import type { Event, EventRegistration, Media, User } from "@/payload-types";
+import type {
+    Event,
+    EventRegistration,
+    Media,
+    Organization,
+    User,
+} from "@/payload-types";
 import {
     getEventBookingState,
     type EventBookingState,
 } from "@/utilities/eventBooking";
+import { eventPlace, formatAddress } from "@/utilities/eventPlace";
 import { eventSignupSpotsLeft } from "@/utilities/eventSignup";
+import { getCachedGlobal } from "@/utilities/getGlobals";
+import { convertLexicalToPlaintext } from "@payloadcms/richtext-lexical/plaintext";
 import { cache } from "react";
 import type { SelectType, Where } from "payload";
 
@@ -28,6 +38,7 @@ export type MemberEvent = {
     /** The place entered for this event; null means Sportlab itself. */
     location: string | null;
     image: Media | null;
+    /** Null without a limit, and without sign-up. */
     capacity: number | null;
     freeSpots: number | null;
     signupCloseAt: string | null;
@@ -38,7 +49,21 @@ export type MemberEvent = {
     waitlistPlace: number | null;
     /** Whether it is the final event of a program: the program shows it, not the events list. */
     isFinalEvent: boolean;
+    /** Whether the member is registered or waiting. */
+    isOwn: boolean;
     state: EventBookingState;
+};
+
+/** One event with what only its detail page shows. */
+export type MemberEventDetail = MemberEvent & {
+    description: string | null;
+    /** Null when it is empty. */
+    content: NonNullable<Event["content"]> | null;
+    endsAt: string | null;
+    /** The first date of an event that was moved. */
+    previousStartsAt: string | null;
+    /** Without a place of its own, Sportlab's. The address is on one line. */
+    place: { name: string; address: string | null };
 };
 
 const memberEventSelect = {
@@ -132,7 +157,7 @@ const buildMemberEvents = async (
             (registration) => registration !== mine && takesSpot(registration),
         ).length;
         const place = mine ? waiting.indexOf(mine) : -1;
-        const capacity = event.capacity ?? null;
+        const capacity = event.signupEnabled ? (event.capacity ?? null) : null;
 
         return {
             id: event.id,
@@ -148,6 +173,7 @@ const buildMemberEvents = async (
             waitlistCount: waiting.length,
             waitlistPlace: place >= 0 ? place + 1 : null,
             isFinalEvent: finalEventIds.has(event.id),
+            isOwn: mine !== undefined,
             state: getEventBookingState({
                 event,
                 registration: mine,
@@ -157,11 +183,6 @@ const buildMemberEvents = async (
         };
     });
 };
-
-const isMine = ({ state }: MemberEvent): boolean =>
-    state.kind === "registered" ||
-    state.kind === "waitlisted" ||
-    state.kind === "spotOffered";
 
 /**
  * The events still to come: first those the member is registered or waiting for (also when the
@@ -210,15 +231,87 @@ export const getMemberEvents = cache(
             user,
             docs as unknown as EventDoc[],
         );
-        const own = events.filter(
-            (event) => isMine(event) || myEventIds.includes(event.id),
-        );
+        const own = events.filter((event) => event.isOwn);
         const open = events.filter(
             (event) =>
-                !own.includes(event) &&
+                !event.isOwn &&
                 (event.state.kind === "open" || event.state.kind === "full"),
         );
 
         return [...own, ...open];
+    },
+);
+
+/**
+ * The events to list beside the programs: a program shows its own final event. A final event the
+ * member signed up for without being in that program stays in the list, or they would lose it.
+ */
+export const eventsOutsidePrograms = (
+    events: MemberEvent[],
+    myFinalEventId: number | null,
+): MemberEvent[] =>
+    events.filter(
+        (event) =>
+            !event.isFinalEvent || (event.isOwn && event.id !== myFinalEventId),
+    );
+
+/** One published event, also when it is over or has no sign-up; null when there is none. */
+export const getMemberEvent = cache(
+    async (
+        context: MemberZoneContext,
+        user: User,
+        eventId: number,
+    ): Promise<MemberEventDetail | null> => {
+        const { payload, req } = context;
+        const [{ docs }, organization] = await Promise.all([
+            payload.find({
+                collection: "events",
+                where: {
+                    and: [
+                        { id: { equals: eventId } },
+                        { _status: { equals: "published" } },
+                    ],
+                },
+                depth: 1,
+                select: {
+                    ...memberEventSelect,
+                    description: true,
+                    content: true,
+                    address: true,
+                    endsAt: true,
+                    previousStartsAt: true,
+                } as SelectType,
+                limit: 1,
+                pagination: false,
+                overrideAccess: true,
+                req,
+            }),
+            getCachedGlobal("organization", 1) as Promise<Organization | null>,
+        ]);
+        const event = docs[0] as Event | undefined;
+
+        if (!event) return null;
+
+        const [memberEvent] = await buildMemberEvents(context, user, [event]);
+
+        if (!memberEvent) return null;
+
+        const place = eventPlace(event, organization);
+
+        return {
+            ...memberEvent,
+            description: event.description?.trim() || null,
+            content:
+                event.content &&
+                convertLexicalToPlaintext({ data: event.content }).trim()
+                    ? event.content
+                    : null,
+            endsAt: event.endsAt ?? null,
+            previousStartsAt: event.previousStartsAt ?? null,
+            place: {
+                name: place.name,
+                address: formatAddress(place.address) || null,
+            },
+        };
     },
 );

@@ -5,21 +5,14 @@ import React from "react";
 import { getWeek } from "@/memberZone/calendar";
 import type { MemberLesson } from "@/memberZone/lessons";
 import type { CreditRefusal } from "@/utilities/bookingRules";
-import { cn } from "@/utilities/ui";
+import { ActionLine, DetailHead } from "../DetailHead";
 import { FactList, type FactItem } from "../FactList";
-import { MediaFrame } from "../MediaFrame";
-import { Card } from "../Page";
 import { SandNotice } from "../SandNotice";
 import { StatusTag } from "../StatusTag";
 import { buttonClasses } from "../styles";
 import { CancelBookingButton } from "./CancelBookingButton";
 import { LessonActionButton } from "./LessonActionButton";
 import { useLessonTexts } from "./useLessonTexts";
-
-/** The muted line under an action or tag. */
-function ActionLine({ children }: { children: React.ReactNode }) {
-    return <p className="m-0 type-app-meta text-text-muted">{children}</p>;
-}
 
 /** The disabled action of a refused state (`.app-btn-off`): its words are the refusal. */
 function OffButton({ children }: { children: React.ReactNode }) {
@@ -336,38 +329,15 @@ export function LessonDetailHead({
     };
 
     return (
-        <Card flush>
-            <MediaFrame
-                size="detail"
-                image={lesson.image}
-                tag={<StatusTag variant="on-photo">{texts.type}</StatusTag>}
-                sizes="(max-width: 767px) 100vw, 1152px"
-            >
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="type-eyebrow text-sand uppercase">
-                        {dateLine}
-                    </span>
-                    <h1 className="m-0 type-app-media-title text-white">
-                        {lesson.title}
-                    </h1>
-                </div>
-            </MediaFrame>
-            <div className="flex flex-wrap gap-x-10 gap-y-6 p-space-28 max-md:gap-5 max-md:px-space-22 max-md:pt-5 max-md:pb-space-22">
-                <div className="min-w-0 flex-[999_1_420px]">
-                    <FactList items={facts} />
-                </div>
-                <div
-                    data-lesson-action
-                    tabIndex={-1}
-                    className={cn(
-                        "flex min-w-0 flex-[1_1_280px] flex-col gap-3 self-start rounded-card max-md:flex-[1_1_100%]",
-                        "[&>div>button]:h-12",
-                        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                    )}
-                >
-                    {renderAction()}
-                </div>
-            </div>
-        </Card>
+        <DetailHead
+            image={lesson.image}
+            wordmark
+            tag={texts.type}
+            eyebrow={dateLine}
+            title={lesson.title}
+            action={renderAction()}
+        >
+            <FactList items={facts} />
+        </DetailHead>
     );
 }

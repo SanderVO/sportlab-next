@@ -27,14 +27,14 @@ import {
     getUpcomingEnrollments,
     isNewMember,
 } from "@/memberZone/enrollments";
-import { getMemberEvents } from "@/memberZone/events";
+import { eventsOutsidePrograms, getMemberEvents } from "@/memberZone/events";
 import {
     getMemberLessons,
     getMemberZoneContext,
     type MemberZoneContext,
 } from "@/memberZone/lessons";
 import { getMeasurementOverview } from "@/memberZone/measurements";
-import { getMyProgram, getNextProgram } from "@/memberZone/programs";
+import { getMyProgram, getUpcomingPrograms } from "@/memberZone/programs";
 import type { User } from "@/payload-types";
 import { getMeUser } from "@/utilities/getMeUser";
 
@@ -49,9 +49,6 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 /** How many lessons the logbook shows here; the rest is on Voortgang. */
 const LOGBOOK_LENGTH = 3;
 
-/** The programs have no page of their own yet: that comes with the Events section. */
-const PROGRAM_URL = "/dashboard/events";
-
 type HomeProps = { context: MemberZoneContext; user: User; now: Date };
 
 const lessonsThisWeek = ({ context, user, now }: HomeProps) =>
@@ -62,9 +59,9 @@ const lessonsThisWeek = ({ context, user, now }: HomeProps) =>
 
 /** MemberHomeNew: the first steps instead of empty blocks. */
 async function NewMemberHome(props: HomeProps) {
-    const [lessons, program] = await Promise.all([
+    const [lessons, [program]] = await Promise.all([
         lessonsThisWeek(props),
-        getNextProgram(props.context),
+        getUpcomingPrograms(props.context, { limit: 1 }),
     ]);
 
     return (
@@ -81,10 +78,7 @@ async function NewMemberHome(props: HomeProps) {
             <Row>
                 {program && (
                     <RowHalf>
-                        <UpcomingProgramCard
-                            program={program}
-                            href={PROGRAM_URL}
-                        />
+                        <UpcomingProgramCard program={program} />
                     </RowHalf>
                 )}
                 <RowHalf>
@@ -126,19 +120,20 @@ async function MemberHome(props: HomeProps) {
                             <ActiveProgramCard
                                 program={program}
                                 week={program.week}
-                                href={PROGRAM_URL}
                             />
                         ) : (
-                            <UpcomingProgramCard
-                                program={program}
-                                href={PROGRAM_URL}
-                            />
+                            <UpcomingProgramCard program={program} />
                         )}
                     </RowSide>
                 )}
             </Row>
             <WeekLessons lessons={lessons} />
-            <EventsRow events={events} />
+            <EventsRow
+                events={eventsOutsidePrograms(
+                    events,
+                    program?.finalEvent?.id ?? null,
+                )}
+            />
             <Row>
                 <RowHalf>
                     <ProgressStats overview={measurements} />
