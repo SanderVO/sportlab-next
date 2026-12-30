@@ -17,4 +17,6 @@ Where a member's credits came from and what they were used for, per period, unde
 
 - A lesson cancelled in time, or one that didn't go ahead, isn't listed: it cost nothing.
 - Plus and minus are plain text in `text-strong`, with a real minus sign (−). No green or red.
-- Shows the current month and week; "Toon eerdere periodes" (ghost) adds older ones. Periods without credits or lessons are left out.
+- Each period shows its first 5 rows; "Toon alle 9" (ghost) opens the rest.
+- Shows the current month and week; "Toon eerdere periodes" (ghost) adds 5 older ones at a time. Periods without credits or lessons are left out.
+- An earlier period reads "5 van 9 gebruikt" and shows the plan and credits of that time (`planHistory` of the subscription, `creditHistory` of the plan), not today's. After a switch halfway, the plan at the end of the period counts.

@@ -19,6 +19,7 @@ import {
     pickSubscription,
     planCreditsFor,
 } from "@/utilities/credits";
+import { entryAt } from "@/utilities/history";
 import { relationshipID } from "@/utilities/relationshipID";
 import { cache } from "react";
 import { getMySubscriptions } from "./subscription";
@@ -59,44 +60,53 @@ const CREDIT_TYPES: CreditType[] = ["group", "pt"];
 const periodKey = (creditType: CreditType, { start }: CreditPeriod): string =>
     `${creditType}:${start.toISOString()}`;
 
-/** When a subscription that gives no credits any more stopped, or null when that isn't known. */
-const endOf = ({
-    status,
-    cancelAtPeriodEnd,
-    canceledAt,
-    currentPeriodEnd,
-}: Subscription): string | null => {
-    if (status !== "canceled") return null;
+/**
+ * The plan that gave the credits of an earlier period, with its credits at the time. After a
+ * switch halfway that is the last plan; after a pause or the end halfway, the one before it.
+ */
+const planDuring = (
+    subscriptions: Subscription[],
+    creditType: CreditType,
+    { start, end }: CreditPeriod,
+): CreditHistoryPeriod["plan"] => {
+    for (const { planHistory } of subscriptions) {
+        const history = planHistory ?? [];
+        const entry = history.findLast(({ from, status }, index) => {
+            const next = history[index + 1];
 
-    return (
-        (cancelAtPeriodEnd ? currentPeriodEnd : canceledAt) ??
-        currentPeriodEnd ??
-        null
-    );
+            return (
+                givesCredits(status) &&
+                new Date(from) <= end &&
+                (!next || new Date(next.from) > start)
+            );
+        });
+
+        if (entry && typeof entry.plan === "object") {
+            const { name, creditHistory } = entry.plan;
+            // Before the first line nothing was recorded: that line is the best we know.
+            const credits =
+                entryAt(creditHistory ?? [], end) ??
+                creditHistory?.[0] ??
+                entry.plan;
+
+            return { name, credits: planCreditsFor(credits, creditType) };
+        }
+    }
+
+    return null;
 };
 
-/**
- * The subscription that gave the credits of an earlier period. Payload keeps no history of plans,
- * so this goes by the dates of the subscriptions and their plan now.
- */
-const subscriptionDuring = (
+/** The plan that gives credits now, by the same choice as `getCreditBalance`. */
+const planNow = (
     subscriptions: Subscription[],
-    { start, end }: CreditPeriod,
-): Subscription | null =>
-    subscriptions.find((subscription) => {
-        const { status, startedAt, createdAt } = subscription;
+    creditType: CreditType,
+): CreditHistoryPeriod["plan"] => {
+    const plan = pickSubscription(subscriptions).giving?.plan;
 
-        if (status === "incomplete" || status === "incomplete_expired") {
-            return false;
-        }
-
-        const ended = endOf(subscription);
-
-        return (
-            new Date(startedAt ?? createdAt) <= end &&
-            (givesCredits(status) || !ended || new Date(ended) >= start)
-        );
-    }) ?? null;
+    return plan && typeof plan === "object"
+        ? { name: plan.name, credits: planCreditsFor(plan, creditType) }
+        : null;
+};
 
 type Bucket = {
     creditType: CreditType;
@@ -279,12 +289,10 @@ export const getCreditHistory = cache(
             { creditType, period, lessons: rows, adjustments: extra }: Bucket,
             isCurrent: boolean,
         ): CreditHistoryPeriod => {
-            const plan = (
-                isCurrent
-                    ? pickSubscription(subscriptions).giving
-                    : subscriptionDuring(subscriptions, period)
-            )?.plan;
-            const credits = planCreditsFor(plan, creditType);
+            const plan = isCurrent
+                ? planNow(subscriptions, creditType)
+                : planDuring(subscriptions, creditType, period);
+            const credits = plan?.credits ?? 0;
 
             return {
                 key: periodKey(creditType, period),
@@ -299,10 +307,7 @@ export const getCreditHistory = cache(
                     b.startDate.localeCompare(a.startDate),
                 ),
                 adjustments: extra,
-                plan:
-                    credits > 0 && plan && typeof plan === "object"
-                        ? { name: plan.name, credits }
-                        : null,
+                plan: credits > 0 ? plan : null,
             };
         };
 

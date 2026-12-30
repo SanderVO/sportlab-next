@@ -378,6 +378,18 @@ export interface Subscription {
   canceledAt?: string | null;
   trialEndsAt?: string | null;
   startedAt?: string | null;
+  /**
+   * Filled in automatically when the plan or status changes. The member's credit history uses it.
+   */
+  planHistory?:
+    | {
+        from: string;
+        plan: number | SubscriptionPlan;
+        status:
+          'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'incomplete_expired' | 'paused';
+        id?: string | null;
+      }[]
+    | null;
   notes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -401,6 +413,17 @@ export interface SubscriptionPlan {
    * PT and semi-PT credits included each week (Monday–Sunday).
    */
   ptCreditsPerWeek: number;
+  /**
+   * Filled in automatically when the credits of this plan change, so earlier months stay right for members.
+   */
+  creditHistory?:
+    | {
+        from: string;
+        groupCreditsPerMonth: number;
+        ptCreditsPerWeek: number;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Set automatically for the first price. To change the price, create the new price first, select it here, then archive the old one.
    */
@@ -2575,6 +2598,14 @@ export interface SubscriptionPlansSelect<T extends boolean = true> {
   description?: T;
   groupCreditsPerMonth?: T;
   ptCreditsPerWeek?: T;
+  creditHistory?:
+    | T
+    | {
+        from?: T;
+        groupCreditsPerMonth?: T;
+        ptCreditsPerWeek?: T;
+        id?: T;
+      };
   currentPrice?: T;
   stripeProductId?: T;
   active?: T;
@@ -2614,6 +2645,14 @@ export interface SubscriptionsSelect<T extends boolean = true> {
   canceledAt?: T;
   trialEndsAt?: T;
   startedAt?: T;
+  planHistory?:
+    | T
+    | {
+        from?: T;
+        plan?: T;
+        status?: T;
+        id?: T;
+      };
   notes?: T;
   updatedAt?: T;
   createdAt?: T;

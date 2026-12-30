@@ -4,6 +4,8 @@ import { relationshipID } from "@/utilities/relationshipID";
 import { adminLanguage, message } from "@/utilities/messages";
 import { APIError, type CollectionConfig } from "payload";
 
+import { recordCreditHistory } from "./hooks/recordCreditHistory";
+
 /**
  * The reusable definition of a subscription: what it includes and which price is
  * currently offered. Members are linked to a plan through `subscriptions`; the plan's
@@ -64,12 +66,19 @@ export const SubscriptionPlans: CollectionConfig = {
                 return data;
             },
         ],
+        beforeChange: [recordCreditHistory],
         beforeDelete: [
             async ({ id, req }) => {
                 const [subscriptions, prices] = await Promise.all([
                     req.payload.count({
                         collection: "subscriptions",
-                        where: { plan: { equals: id } },
+                        // Also the ones that had this plan before: their history needs it.
+                        where: {
+                            or: [
+                                { plan: { equals: id } },
+                                { "planHistory.plan": { equals: id } },
+                            ],
+                        },
                         req,
                     }),
                     req.payload.count({
@@ -157,6 +166,52 @@ export const SubscriptionPlans: CollectionConfig = {
                     nl: "PT- en semi-PT-credits per week (maandag–zondag).",
                 },
             },
+        },
+        {
+            label: { en: "Credit history", nl: "Creditgeschiedenis" },
+            name: "creditHistory",
+            type: "array",
+            labels: {
+                singular: { en: "Change", nl: "Wijziging" },
+                plural: { en: "Changes", nl: "Wijzigingen" },
+            },
+            // Only the recordCreditHistory hook writes it.
+            access: { create: () => false, update: () => false },
+            admin: {
+                readOnly: true,
+                initCollapsed: true,
+                description: {
+                    en: "Filled in automatically when the credits of this plan change, so earlier months stay right for members.",
+                    nl: "Wordt automatisch aangevuld als de credits van dit plan veranderen, zodat eerdere maanden voor leden blijven kloppen.",
+                },
+            },
+            fields: [
+                {
+                    label: { en: "From", nl: "Vanaf" },
+                    name: "from",
+                    type: "date",
+                    required: true,
+                    admin: { date: { pickerAppearance: "dayAndTime" } },
+                },
+                {
+                    label: {
+                        en: "Group credits per month",
+                        nl: "Groepscredits per maand",
+                    },
+                    name: "groupCreditsPerMonth",
+                    type: "number",
+                    required: true,
+                },
+                {
+                    label: {
+                        en: "PT credits per week",
+                        nl: "PT-credits per week",
+                    },
+                    name: "ptCreditsPerWeek",
+                    type: "number",
+                    required: true,
+                },
+            ],
         },
         {
             label: { en: "Current price", nl: "Huidig tarief" },

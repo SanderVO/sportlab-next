@@ -1120,6 +1120,139 @@ test.describe("Ik page", () => {
         await expect(creditsAfter).toContainText("−1");
     });
 
+    /** A member on a plan of 10 credits since two months ago, with a lesson followed last month. */
+    const memberWithLastMonth = async () => {
+        const now = new Date();
+        const local = partsInTimeZone(now);
+        const member = await createUser();
+        const planName = `E2E vorig plan ${uniqueToken()}`;
+        const planId = await createPlan({
+            name: planName,
+            groupCreditsPerMonth: 10,
+            ptCreditsPerWeek: 0,
+        });
+        const startedAt = amsterdamTime(local.year, local.month - 2, 1, 12);
+        const subscriptionId = await createSubscription(member.id, planId, {
+            startedAt: startedAt.toISOString(),
+        });
+        const lessonId = await makeLesson(
+            amsterdamTime(local.year, local.month - 1, 15, 12),
+            { title: `E2E les vorige maand ${uniqueToken()}`, spots: 10 },
+        );
+
+        await enroll(member.id, lessonId, "assigned");
+
+        return { member, planId, planName, startedAt, subscriptionId };
+    };
+
+    const patchAsAdmin = async (path: string, data: object) => {
+        const res = await admin.patch(path, { data });
+
+        expect(res.ok(), `PATCH ${path}`).toBeTruthy();
+    };
+
+    const planHistoryOf = async (subscriptionId: number) => {
+        const res = await admin.get(
+            `/api/subscriptions/${subscriptionId}?depth=0`,
+        );
+        const { planHistory } = (await res.json()) as {
+            planHistory: Array<{ from: string; plan: number; status: string }>;
+        };
+
+        return planHistory;
+    };
+
+    const openEarlierPeriods = async (page: Page, email: string) => {
+        await openIk(page, email);
+        await creditOverview(page)
+            .getByRole("link", { name: "Toon eerdere periodes", exact: true })
+            .click();
+        await expect(page).toHaveURL(/periodes=2$/);
+
+        return creditOverview(page);
+    };
+
+    test("after a switch of plan, last month keeps the plan and credits of then", async ({
+        page,
+    }) => {
+        const { member, planId, planName, startedAt, subscriptionId } =
+            await memberWithLastMonth();
+        const nextName = `E2E nieuw plan ${uniqueToken()}`;
+        const nextId = await createPlan({
+            name: nextName,
+            groupCreditsPerMonth: 4,
+            ptCreditsPerWeek: 0,
+        });
+
+        // What a request sends as history is ignored, and saving without a change adds nothing.
+        await patchAsAdmin(`/api/subscriptions/${subscriptionId}`, {
+            plan: nextId,
+            planHistory: [],
+        });
+        await patchAsAdmin(`/api/subscriptions/${subscriptionId}`, {
+            notes: "Overgestapt",
+        });
+
+        const history = await planHistoryOf(subscriptionId);
+
+        expect(history.map(({ plan, status }) => [plan, status])).toEqual([
+            [planId, "active"],
+            [nextId, "active"],
+        ]);
+        expect(new Date(history[0]?.from ?? "")).toEqual(startedAt);
+
+        const credits = await openEarlierPeriods(page, member.email);
+
+        await expect(credits).toContainText("4 van 4 over");
+        await expect(credits).toContainText("1 van 10 gebruikt");
+        await expect(credits.getByText(nextName)).toHaveCount(1);
+        await expect(credits.getByText(planName)).toHaveCount(1);
+
+        const refused = await admin.delete(`/api/subscription-plans/${planId}`);
+
+        expect(refused.status(), "DELETE a plan in a history").toBe(400);
+    });
+
+    test("changing a plan's credits leaves last month as it was", async ({
+        page,
+    }) => {
+        const { member, planId } = await memberWithLastMonth();
+
+        await patchAsAdmin(`/api/subscription-plans/${planId}`, {
+            groupCreditsPerMonth: 12,
+        });
+
+        const credits = await openEarlierPeriods(page, member.email);
+
+        await expect(credits).toContainText("12 van 12 over");
+        await expect(credits).toContainText("1 van 10 gebruikt");
+    });
+
+    for (const status of ["paused", "canceled"] as const) {
+        test(`a subscription that is ${status} now still gave its credits last month`, async ({
+            page,
+        }) => {
+            const { member, planName, subscriptionId } =
+                await memberWithLastMonth();
+
+            await patchAsAdmin(`/api/subscriptions/${subscriptionId}`, {
+                status,
+            });
+
+            const history = await planHistoryOf(subscriptionId);
+
+            expect(history.map((entry) => entry.status)).toEqual([
+                "active",
+                status,
+            ]);
+
+            const credits = await openEarlierPeriods(page, member.email);
+
+            await expect(credits).toContainText("1 van 10 gebruikt");
+            await expect(credits.getByText(planName)).toHaveCount(1);
+        });
+    }
+
     test("a PT lesson of this week shows in Personal training week N, and a plan without price has no price line", async ({
         page,
     }) => {

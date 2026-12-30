@@ -288,6 +288,19 @@ export const enum_subscription_plan_prices_interval = pgEnum(
     "enum_subscription_plan_prices_interval",
     ["week", "month", "year"],
 );
+export const enum_subscriptions_plan_history_status = pgEnum(
+    "enum_subscriptions_plan_history_status",
+    [
+        "trialing",
+        "active",
+        "past_due",
+        "canceled",
+        "unpaid",
+        "incomplete",
+        "incomplete_expired",
+        "paused",
+    ],
+);
 export const enum_subscriptions_status = pgEnum("enum_subscriptions_status", [
     "trialing",
     "active",
@@ -2499,6 +2512,37 @@ export const programs = pgTable(
     ],
 );
 
+export const subscription_plans_credit_history = pgTable(
+    "subscription_plans_credit_history",
+    {
+        _order: integer("_order").notNull(),
+        _parentID: integer("_parent_id").notNull(),
+        id: varchar("id").primaryKey(),
+        from: timestamp("from", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }).notNull(),
+        groupCreditsPerMonth: numeric("group_credits_per_month", {
+            mode: "number",
+        }).notNull(),
+        ptCreditsPerWeek: numeric("pt_credits_per_week", {
+            mode: "number",
+        }).notNull(),
+    },
+    (columns) => [
+        index("subscription_plans_credit_history_order_idx").on(columns._order),
+        index("subscription_plans_credit_history_parent_id_idx").on(
+            columns._parentID,
+        ),
+        foreignKey({
+            columns: [columns["_parentID"]],
+            foreignColumns: [subscription_plans.id],
+            name: "subscription_plans_credit_history_parent_id_fk",
+        }).onDelete("cascade"),
+    ],
+);
+
 export const subscription_plans = pgTable(
     "subscription_plans",
     {
@@ -2586,6 +2630,36 @@ export const subscription_plan_prices = pgTable(
         ),
         index("subscription_plan_prices_updated_at_idx").on(columns.updatedAt),
         index("subscription_plan_prices_created_at_idx").on(columns.createdAt),
+    ],
+);
+
+export const subscriptions_plan_history = pgTable(
+    "subscriptions_plan_history",
+    {
+        _order: integer("_order").notNull(),
+        _parentID: integer("_parent_id").notNull(),
+        id: varchar("id").primaryKey(),
+        from: timestamp("from", {
+            mode: "string",
+            withTimezone: true,
+            precision: 3,
+        }).notNull(),
+        plan: integer("plan_id")
+            .notNull()
+            .references(() => subscription_plans.id, {
+                onDelete: "set null",
+            }),
+        status: enum_subscriptions_plan_history_status("status").notNull(),
+    },
+    (columns) => [
+        index("subscriptions_plan_history_order_idx").on(columns._order),
+        index("subscriptions_plan_history_parent_id_idx").on(columns._parentID),
+        index("subscriptions_plan_history_plan_idx").on(columns.plan),
+        foreignKey({
+            columns: [columns["_parentID"]],
+            foreignColumns: [subscriptions.id],
+            name: "subscriptions_plan_history_parent_id_fk",
+        }).onDelete("cascade"),
     ],
 );
 
@@ -5213,9 +5287,22 @@ export const relations_programs = relations(programs, ({ one }) => ({
         relationName: "finalEvent",
     }),
 }));
+export const relations_subscription_plans_credit_history = relations(
+    subscription_plans_credit_history,
+    ({ one }) => ({
+        _parentID: one(subscription_plans, {
+            fields: [subscription_plans_credit_history._parentID],
+            references: [subscription_plans.id],
+            relationName: "creditHistory",
+        }),
+    }),
+);
 export const relations_subscription_plans = relations(
     subscription_plans,
-    ({ one }) => ({
+    ({ one, many }) => ({
+        creditHistory: many(subscription_plans_credit_history, {
+            relationName: "creditHistory",
+        }),
         currentPrice: one(subscription_plan_prices, {
             fields: [subscription_plans.currentPrice],
             references: [subscription_plan_prices.id],
@@ -5233,23 +5320,44 @@ export const relations_subscription_plan_prices = relations(
         }),
     }),
 );
-export const relations_subscriptions = relations(subscriptions, ({ one }) => ({
-    user: one(users, {
-        fields: [subscriptions.user],
-        references: [users.id],
-        relationName: "user",
+export const relations_subscriptions_plan_history = relations(
+    subscriptions_plan_history,
+    ({ one }) => ({
+        _parentID: one(subscriptions, {
+            fields: [subscriptions_plan_history._parentID],
+            references: [subscriptions.id],
+            relationName: "planHistory",
+        }),
+        plan: one(subscription_plans, {
+            fields: [subscriptions_plan_history.plan],
+            references: [subscription_plans.id],
+            relationName: "plan",
+        }),
     }),
-    plan: one(subscription_plans, {
-        fields: [subscriptions.plan],
-        references: [subscription_plans.id],
-        relationName: "plan",
+);
+export const relations_subscriptions = relations(
+    subscriptions,
+    ({ one, many }) => ({
+        user: one(users, {
+            fields: [subscriptions.user],
+            references: [users.id],
+            relationName: "user",
+        }),
+        plan: one(subscription_plans, {
+            fields: [subscriptions.plan],
+            references: [subscription_plans.id],
+            relationName: "plan",
+        }),
+        price: one(subscription_plan_prices, {
+            fields: [subscriptions.price],
+            references: [subscription_plan_prices.id],
+            relationName: "price",
+        }),
+        planHistory: many(subscriptions_plan_history, {
+            relationName: "planHistory",
+        }),
     }),
-    price: one(subscription_plan_prices, {
-        fields: [subscriptions.price],
-        references: [subscription_plan_prices.id],
-        relationName: "price",
-    }),
-}));
+);
 export const relations_credit_adjustments = relations(
     credit_adjustments,
     ({ one }) => ({
@@ -5998,6 +6106,7 @@ type DatabaseSchema = {
     enum__events_v_version_event_status: typeof enum__events_v_version_event_status;
     enum__events_v_version_status: typeof enum__events_v_version_status;
     enum_subscription_plan_prices_interval: typeof enum_subscription_plan_prices_interval;
+    enum_subscriptions_plan_history_status: typeof enum_subscriptions_plan_history_status;
     enum_subscriptions_status: typeof enum_subscriptions_status;
     enum_credit_adjustments_credit_type: typeof enum_credit_adjustments_credit_type;
     enum_credit_adjustments_source: typeof enum_credit_adjustments_source;
@@ -6075,8 +6184,10 @@ type DatabaseSchema = {
     _events_v: typeof _events_v;
     exercises: typeof exercises;
     programs: typeof programs;
+    subscription_plans_credit_history: typeof subscription_plans_credit_history;
     subscription_plans: typeof subscription_plans;
     subscription_plan_prices: typeof subscription_plan_prices;
+    subscriptions_plan_history: typeof subscriptions_plan_history;
     subscriptions: typeof subscriptions;
     credit_adjustments: typeof credit_adjustments;
     lesson_enrollments: typeof lesson_enrollments;
@@ -6180,8 +6291,10 @@ type DatabaseSchema = {
     relations__events_v: typeof relations__events_v;
     relations_exercises: typeof relations_exercises;
     relations_programs: typeof relations_programs;
+    relations_subscription_plans_credit_history: typeof relations_subscription_plans_credit_history;
     relations_subscription_plans: typeof relations_subscription_plans;
     relations_subscription_plan_prices: typeof relations_subscription_plan_prices;
+    relations_subscriptions_plan_history: typeof relations_subscriptions_plan_history;
     relations_subscriptions: typeof relations_subscriptions;
     relations_credit_adjustments: typeof relations_credit_adjustments;
     relations_lesson_enrollments: typeof relations_lesson_enrollments;

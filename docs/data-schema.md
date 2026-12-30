@@ -359,6 +359,11 @@ Abonnementplan
 - `description` (textarea): Omschrijving
 - `groupCreditsPerMonth` (number, required, min 0, default 0): Groepscredits per maand
 - `ptCreditsPerWeek` (number, required, min 0, default 0): PT-credits per week
+- `creditHistory` (array): Creditgeschiedenis
+  - `from` (date, required): Vanaf
+  - `groupCreditsPerMonth` (number, required): Groepscredits per maand
+  - `ptCreditsPerWeek` (number, required): PT-credits per week
+  - `id` (text): ID
 - `currentPrice` (relationship, → subscription-plan-prices): Huidig tarief
 - `stripeProductId` (text): Stripe-product-ID
 - `active` (checkbox, required, default true): Actief
@@ -396,6 +401,11 @@ Abonnement
 - `canceledAt` (date): Opgezegd op
 - `trialEndsAt` (date): Einde proefperiode
 - `startedAt` (date): Gestart op
+- `planHistory` (array): Abonnementsgeschiedenis
+  - `from` (date, required): Vanaf
+  - `plan` (relationship, required, → subscription-plans): Abonnementplan
+  - `status` (select, required, one of: trialing, active, past_due, canceled, unpaid, incomplete, incomplete_expired, paused): Status
+  - `id` (text): ID
 - `notes` (textarea): Notities
 - `updatedAt` (date)
 - `createdAt` (date)

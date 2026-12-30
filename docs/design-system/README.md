@@ -189,7 +189,7 @@ The logged-in environment for members: login, Overzicht (home), Lessen, Events, 
 - **Pages without a screen of their own** are put together from the parts, in this order:
   - *Lesson detail:* DetailHead · WorkoutLog.
   - *Events:* ProgramCards (active first, then upcoming) · EventCards. *Event and program detail:* DetailHead.
-  - *Voortgang:* ProgressStats · Measurements · the full logbook (the ProgressStats rows, 20 at a time).
+  - *Voortgang:* ProgressStats · Measurements · the full logbook (the ProgressStats rows, 5 at a time).
   - *Ik:* SubscriptionCard · CreditHistory · AccountSettings.
 - **Who books what:** members book group lessons, semi-personal training and open gym themselves while the lesson is open and hasn't started. Personal training is planned by a coach, who enrolls the member. Members can cancel until the start (CancelBooking).
 - **Gevolgd** means: the lesson is over and went ahead, and the member had a spot and wasn't marked as *niet gekomen*. It is worked out, not stored.

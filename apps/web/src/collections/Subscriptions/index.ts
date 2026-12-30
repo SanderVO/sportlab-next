@@ -1,8 +1,38 @@
 import { isAdmin } from "@/access/admin";
 import { adminOrSelf } from "@/access/adminOrSelf";
 import { offerSpotsOnCreditChange } from "@/hooks/offerSpotsOnCreditChange";
-import type { CollectionConfig } from "payload";
+import type { CollectionConfig, Option } from "payload";
 import { defaultPriceFromPlan } from "./hooks/defaultPriceFromPlan";
+import { recordPlanHistory } from "./hooks/recordPlanHistory";
+
+const STATUS_OPTIONS: Option[] = [
+    {
+        label: { en: "Trialing", nl: "Proefperiode" },
+        value: "trialing",
+    },
+    { label: { en: "Active", nl: "Actief" }, value: "active" },
+    {
+        label: { en: "Past due", nl: "Betaling achterstallig" },
+        value: "past_due",
+    },
+    {
+        label: { en: "Cancelled", nl: "Opgezegd" },
+        value: "canceled",
+    },
+    { label: { en: "Unpaid", nl: "Onbetaald" }, value: "unpaid" },
+    {
+        label: { en: "Incomplete", nl: "Onvolledig" },
+        value: "incomplete",
+    },
+    {
+        label: {
+            en: "Incomplete expired",
+            nl: "Onvolledig verlopen",
+        },
+        value: "incomplete_expired",
+    },
+    { label: { en: "Paused", nl: "Gepauzeerd" }, value: "paused" },
+];
 
 /**
  * Links a member to a reusable subscription plan and the price they were sold on.
@@ -32,6 +62,7 @@ export const Subscriptions: CollectionConfig = {
     },
     hooks: {
         beforeValidate: [defaultPriceFromPlan],
+        beforeChange: [recordPlanHistory],
         afterChange: [offerSpotsOnCreditChange],
     },
     fields: [
@@ -86,34 +117,7 @@ export const Subscriptions: CollectionConfig = {
             type: "select",
             required: true,
             defaultValue: "active",
-            options: [
-                {
-                    label: { en: "Trialing", nl: "Proefperiode" },
-                    value: "trialing",
-                },
-                { label: { en: "Active", nl: "Actief" }, value: "active" },
-                {
-                    label: { en: "Past due", nl: "Betaling achterstallig" },
-                    value: "past_due",
-                },
-                {
-                    label: { en: "Cancelled", nl: "Opgezegd" },
-                    value: "canceled",
-                },
-                { label: { en: "Unpaid", nl: "Onbetaald" }, value: "unpaid" },
-                {
-                    label: { en: "Incomplete", nl: "Onvolledig" },
-                    value: "incomplete",
-                },
-                {
-                    label: {
-                        en: "Incomplete expired",
-                        nl: "Onvolledig verlopen",
-                    },
-                    value: "incomplete_expired",
-                },
-                { label: { en: "Paused", nl: "Gepauzeerd" }, value: "paused" },
-            ],
+            options: STATUS_OPTIONS,
             admin: {
                 readOnly: true,
                 description: {
@@ -216,6 +220,48 @@ export const Subscriptions: CollectionConfig = {
             admin: {
                 date: { pickerAppearance: "dayAndTime" },
             },
+        },
+        {
+            label: { en: "Plan history", nl: "Abonnementsgeschiedenis" },
+            name: "planHistory",
+            type: "array",
+            labels: {
+                singular: { en: "Change", nl: "Wijziging" },
+                plural: { en: "Changes", nl: "Wijzigingen" },
+            },
+            // Only the recordPlanHistory hook writes it.
+            access: { create: () => false, update: () => false },
+            admin: {
+                readOnly: true,
+                initCollapsed: true,
+                description: {
+                    en: "Filled in automatically when the plan or status changes. The member's credit history uses it.",
+                    nl: "Wordt automatisch aangevuld als het plan of de status verandert. Het creditoverzicht van het lid gebruikt dit.",
+                },
+            },
+            fields: [
+                {
+                    label: { en: "From", nl: "Vanaf" },
+                    name: "from",
+                    type: "date",
+                    required: true,
+                    admin: { date: { pickerAppearance: "dayAndTime" } },
+                },
+                {
+                    label: { en: "Plan", nl: "Abonnementplan" },
+                    name: "plan",
+                    type: "relationship",
+                    relationTo: "subscription-plans",
+                    required: true,
+                },
+                {
+                    label: { en: "Status", nl: "Status" },
+                    name: "status",
+                    type: "select",
+                    required: true,
+                    options: STATUS_OPTIONS,
+                },
+            ],
         },
         {
             label: { en: "Notes", nl: "Notities" },
