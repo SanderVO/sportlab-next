@@ -227,13 +227,14 @@ export type PastEnrollment = {
     logged: { done: number; total: number } | null;
 };
 
-const outcomeOf = (
+/** How a lesson that is over ended for the member. */
+export const outcomeOf = (
     enrollment: {
         status: LessonEnrollment["status"];
         attendance?: LessonEnrollment["attendance"];
         cancelledAt?: string | null;
     },
-    lesson: LessonDoc,
+    lesson: Pick<LessonDoc, "status" | "startDate" | "endDate">,
 ): PastEnrollmentOutcome => {
     // A late cancellation keeps the credit used, so it is a different outcome than a plain one.
     if (enrollment.status === "cancelled") {

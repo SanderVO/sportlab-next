@@ -1,33 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
+import React from "react";
 
-import { buttonClasses } from "../styles";
+import { buttonClasses } from "./styles";
 
 /**
- * "Toon oudere lessen": adds `gevolgd=<nextPage>` to the current URL, keeping the week and day
- * the member was looking at, without jumping back to the top.
+ * "Toon oudere lessen" and the like: sets `param` to the next page in the current URL, keeping
+ * the rest of it (such as the week and day), without jumping back to the top.
  */
-export function FollowedOlderLink({ nextPage }: { nextPage: number }) {
-    const t = useTranslations("lessons.followed");
+export function OlderLink({
+    param,
+    nextPage,
+    children,
+}: {
+    param: string;
+    nextPage: number;
+    children: React.ReactNode;
+}) {
     const pathname = usePathname();
-    const searchParams = useSearchParams();
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(useSearchParams().toString());
 
-    params.set("gevolgd", String(nextPage));
-
-    const query = params.toString();
-    const href = query ? `${pathname}?${query}` : pathname;
+    params.set(param, String(nextPage));
 
     return (
         <Link
-            href={href}
+            href={`${pathname}?${params.toString()}`}
             scroll={false}
             className={buttonClasses("ghost-light", "w-full md:w-auto")}
         >
-            {t("older")}
+            {children}
         </Link>
     );
 }

@@ -14,6 +14,7 @@ import {
     getUpcomingEnrollments,
 } from "@/memberZone/enrollments";
 import { getMemberLessons, getMemberZoneContext } from "@/memberZone/lessons";
+import { MAX_PAGES, pageOf, single } from "@/memberZone/pageParam";
 import { getMeUser } from "@/utilities/getMeUser";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,20 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
     return { title: t("lessons") };
 }
-
-/** `?gevolgd=` can't ask for more than this many pages of 5. */
-const MAX_PAST_PAGES = 100;
-
-const single = (value: string | string[] | undefined): string | undefined =>
-    Array.isArray(value) ? value[0] : value;
-
-const pastPages = (value: string | undefined): number => {
-    const pages = Number(value);
-
-    return Number.isInteger(pages) && pages > 0
-        ? Math.min(pages, MAX_PAST_PAGES)
-        : 1;
-};
 
 export default async function LessenPage({
     searchParams,
@@ -47,7 +34,7 @@ export default async function LessenPage({
     const context = await getMemberZoneContext();
     const now = new Date();
     const week = parseWeek(single(params.week), now);
-    const pages = pastPages(single(params.gevolgd));
+    const pages = pageOf(params.gevolgd);
 
     const [t, format, lessons, upcoming, credits, past] = await Promise.all([
         getTranslations(),
@@ -67,7 +54,7 @@ export default async function LessenPage({
         lessons,
         now,
     });
-    const hasOlder = past.at(-1)?.hasMore === true && pages < MAX_PAST_PAGES;
+    const hasOlder = past.at(-1)?.hasMore === true && pages < MAX_PAGES;
 
     return (
         <>

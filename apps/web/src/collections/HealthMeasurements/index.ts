@@ -7,6 +7,8 @@ import type {
     Field,
 } from "payload";
 
+import { MEASUREMENT_LIMITS, type MeasurementInput } from "./limits";
+
 const isAuthenticated: Access = ({ req: { user } }) => Boolean(user);
 
 const ownRecords: Access = ({ req: { user } }) => {
@@ -59,22 +61,29 @@ const enforceOwner: CollectionBeforeValidateHook = ({
     return data;
 };
 
-/** BMI = kg / m², derived unless the user entered the value from their own scale. */
+/**
+ * BMI = kg / m², derived unless the user entered the value from their own scale. On an update
+ * Payload has already merged the stored document into `data`, so "not sent" shows as "the same".
+ */
 const deriveBmi: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
-    if (!data || typeof data.bmi === "number") {
+    if (!data) return data;
+
+    const { height, weight, bmi } = data;
+
+    if (originalDoc) {
+        const sameBody =
+            height === originalDoc.height && weight === originalDoc.weight;
+        const newBmi = typeof bmi === "number" && bmi !== originalDoc.bmi;
+
+        // A stored (possibly manual) BMI only changes when height or weight does.
+        if (sameBody || newBmi) return data;
+    } else if (typeof bmi === "number") {
         return data;
     }
-
-    const height = data.height ?? originalDoc?.height;
-    const weight = data.weight ?? originalDoc?.weight;
 
     if (typeof height !== "number" || typeof weight !== "number") {
-        return data;
-    }
-
-    // On update, a stored (possibly manual) BMI only changes when height or weight does.
-    if (originalDoc && data.height === undefined && data.weight === undefined) {
-        return data;
+        // The old BMI belonged to a height or weight that was cleared.
+        return originalDoc ? { ...data, bmi: null } : data;
     }
 
     const meters = height / 100;
@@ -83,11 +92,10 @@ const deriveBmi: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
 };
 
 const measurementField = (
-    name: string,
+    name: MeasurementInput | "bmi",
     label: { en: string; nl: string },
     unit: string,
-    min: number,
-    max: number,
+    { min, max }: { min: number; max: number },
 ): Field => ({
     name,
     type: "number",
@@ -138,65 +146,59 @@ export const HealthMeasurements: CollectionConfig = {
             "height",
             { en: "Height", nl: "Lengte" },
             "cm",
-            50,
-            250,
+            MEASUREMENT_LIMITS.height,
         ),
         measurementField(
             "weight",
             { en: "Weight", nl: "Gewicht" },
             "kg",
-            20,
-            400,
+            MEASUREMENT_LIMITS.weight,
         ),
         measurementField(
             "bodyFatPercentage",
             { en: "Body fat", nl: "Vetpercentage" },
             "%",
-            1,
-            80,
+            MEASUREMENT_LIMITS.bodyFatPercentage,
         ),
         measurementField(
             "muscleMass",
             { en: "Muscle mass", nl: "Spiermassa" },
             "kg",
-            5,
-            200,
+            MEASUREMENT_LIMITS.muscleMass,
         ),
         measurementField(
             "visceralFat",
             { en: "Visceral fat", nl: "Visceraal vet" },
             "rating",
-            1,
-            59,
+            MEASUREMENT_LIMITS.visceralFat,
         ),
         measurementField(
             "boneMass",
             { en: "Bone mass", nl: "Botmassa" },
             "kg",
-            0.5,
-            10,
+            MEASUREMENT_LIMITS.boneMass,
         ),
-        measurementField("bmi", { en: "BMI", nl: "BMI" }, "kg/m²", 5, 100),
+        measurementField("bmi", { en: "BMI", nl: "BMI" }, "kg/m²", {
+            min: 5,
+            max: 100,
+        }),
         measurementField(
             "bmr",
             { en: "BMR", nl: "Basaal metabolisme (BMR)" },
             "kcal / day",
-            500,
-            6000,
+            MEASUREMENT_LIMITS.bmr,
         ),
         measurementField(
             "metabolicAge",
             { en: "Metabolic age", nl: "Metabolische leeftijd" },
             "years",
-            5,
-            120,
+            MEASUREMENT_LIMITS.metabolicAge,
         ),
         measurementField(
             "bodyWaterPercentage",
             { en: "Body water", nl: "Vochtpercentage" },
             "%",
-            10,
-            90,
+            MEASUREMENT_LIMITS.bodyWaterPercentage,
         ),
     ],
     // Serves the development graph: one user's measurements in date order.

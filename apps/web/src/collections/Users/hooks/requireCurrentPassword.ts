@@ -2,16 +2,87 @@ import {
     APIError,
     ValidationError,
     type CollectionBeforeOperationHook,
+    type Payload,
+    type PayloadRequest,
 } from "payload";
 
 import type { User } from "@/payload-types";
 import { createAttemptLimit } from "@/utilities/attemptLimit";
-import { languageOf, message, type MessageKey } from "@/utilities/messages";
+import {
+    languageOf,
+    message,
+    type Language,
+    type MessageKey,
+} from "@/utilities/messages";
 import { verifyPassword } from "@/utilities/verifyPassword";
 import { RolesEnum } from "../roles";
 
 /** Per account, so a borrowed session can't be used to guess the password. Only wrong ones count. */
 const attempts = createAttemptLimit({ max: 5, windowMs: 15 * 60 * 1000 });
+
+/**
+ * Refuses unless `currentPassword` is the user's password. Also called by the member zone's
+ * password form, which asks admins too: a field that isn't checked would mislead them.
+ */
+export const checkCurrentPassword = async ({
+    currentPassword,
+    language,
+    payload,
+    req,
+    user,
+}: {
+    currentPassword: unknown;
+    language: Language;
+    payload: Payload;
+    req?: PayloadRequest;
+    user: Pick<User, "id">;
+}): Promise<void> => {
+    const refuse = (key: MessageKey) =>
+        new ValidationError(
+            {
+                collection: "users",
+                errors: [
+                    {
+                        label: message(language, "currentPassword"),
+                        path: "currentPassword",
+                        message: message(language, key),
+                    },
+                ],
+            },
+            req?.t,
+        );
+
+    if (typeof currentPassword !== "string" || !currentPassword) {
+        throw refuse("currentPasswordRequired");
+    }
+
+    const key = String(user.id);
+
+    if (!attempts.take(key)) {
+        throw new APIError(
+            message(language, "tooManyAttempts"),
+            429,
+            undefined,
+            true,
+        );
+    }
+
+    const stored = await payload.db.findOne<{
+        id: number;
+        hash?: string | null;
+        salt?: string | null;
+    }>({
+        collection: "users",
+        where: { id: { equals: user.id } },
+        req,
+    });
+
+    if (!(await verifyPassword(currentPassword, stored))) {
+        throw refuse("currentPasswordWrong");
+    }
+
+    attempts.refund(key);
+};
 
 /**
  * Members, coaches and editors have to know their current password to change it (`currentPassword`
@@ -42,50 +113,11 @@ export const requireCurrentPassword: CollectionBeforeOperationHook = async ({
 
     if (user.roles?.includes(RolesEnum.ADMIN)) return;
 
-    const language = languageOf(user, req.headers);
-    const refuse = (key: MessageKey) =>
-        new ValidationError(
-            {
-                collection: "users",
-                errors: [
-                    {
-                        label: message(language, "currentPassword"),
-                        path: "currentPassword",
-                        message: message(language, key),
-                    },
-                ],
-            },
-            req.t,
-        );
-
-    if (typeof currentPassword !== "string" || !currentPassword) {
-        throw refuse("currentPasswordRequired");
-    }
-
-    const key = String(user.id);
-
-    if (!attempts.take(key)) {
-        throw new APIError(
-            message(language, "tooManyAttempts"),
-            429,
-            undefined,
-            true,
-        );
-    }
-
-    const stored = await req.payload.db.findOne<{
-        id: number;
-        hash?: string | null;
-        salt?: string | null;
-    }>({
-        collection: "users",
-        where: { id: { equals: user.id } },
+    await checkCurrentPassword({
+        currentPassword,
+        language: languageOf(user, req.headers),
+        payload: req.payload,
         req,
+        user,
     });
-
-    if (!(await verifyPassword(currentPassword, stored))) {
-        throw refuse("currentPasswordWrong");
-    }
-
-    attempts.refund(key);
 };

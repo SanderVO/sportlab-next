@@ -8,6 +8,8 @@ import { focusRing } from "./styles";
 export type ChipOption = {
     value: string;
     label: string;
+    /** When the label is in another language than the page. */
+    lang?: string;
 };
 
 /**
@@ -43,6 +45,7 @@ export function ChipGroup({
                 <button
                     key={option.value}
                     type="button"
+                    lang={option.lang}
                     aria-pressed={option.value === value}
                     onClick={() => onChange(option.value)}
                     className={cn(

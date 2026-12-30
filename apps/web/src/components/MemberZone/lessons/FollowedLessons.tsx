@@ -3,21 +3,20 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 
 import type { PastEnrollment } from "@/memberZone/enrollments";
+import { gymYear } from "@/memberZone/dayMonth";
+import { LOGBOOK_PATH } from "@/memberZone/paths";
 import { partsInTimeZone } from "@/utilities/creditPeriod";
 import { cn } from "@/utilities/ui";
 import { EmptyState } from "../EmptyState";
 import { LessonThumb } from "../LessonThumb";
+import { OlderLink } from "../OlderLink";
 import { buttonClasses, focusRing, linkClasses } from "../styles";
-import { FollowedOlderLink } from "./FollowedOlderLink";
 
 type MonthGroup = {
     key: string;
     label: string;
     items: PastEnrollment[];
 };
-
-/** The year the member sees the page in; read once per server render. */
-const currentGymYear = (): number => partsInTimeZone(new Date()).year;
 
 function FollowedRow({ lesson }: { lesson: PastEnrollment }) {
     const t = useTranslations("lessons");
@@ -145,7 +144,7 @@ export function FollowedLessons({
 }) {
     const t = useTranslations("lessons");
     const format = useFormatter();
-    const currentYear = currentGymYear();
+    const currentYear = gymYear();
     const sorted = [...lessons].sort(
         (a, b) =>
             new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
@@ -196,7 +195,7 @@ export function FollowedLessons({
                     </p>
                 </div>
                 <Link
-                    href="/dashboard/voortgang"
+                    href={LOGBOOK_PATH}
                     className={linkClasses(
                         "-mt-2 inline-flex min-h-11 items-center type-button",
                     )}
@@ -226,7 +225,9 @@ export function FollowedLessons({
 
             {nextPage !== null && (
                 <div className="border-t border-line pt-5 max-md:border-t-0 max-md:pt-3">
-                    <FollowedOlderLink nextPage={nextPage} />
+                    <OlderLink param="gevolgd" nextPage={nextPage}>
+                        {t("followed.older")}
+                    </OlderLink>
                 </div>
             )}
         </section>

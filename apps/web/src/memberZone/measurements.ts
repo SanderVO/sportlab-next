@@ -1,5 +1,6 @@
 /** The health measurements of one member, server only. Never read them for anyone else. */
 import type { MemberZoneContext } from "@/memberZone/lessons";
+import type { MeasurementValue } from "@/memberZone/measurementForm";
 import type { HealthMeasurement, User } from "@/payload-types";
 import { cache } from "react";
 
@@ -86,5 +87,44 @@ export const getMeasurementOverview = cache(
                 )
                 .reverse(),
         };
+    },
+);
+
+/** One measurement with every value, for the list, the line and the form. */
+export type Measurement = {
+    id: number;
+    measuredAt: string;
+} & Record<MeasurementValue, number | null>;
+
+/** Every measurement of the member, newest first. */
+export const getMeasurements = cache(
+    async (
+        { payload, req }: MemberZoneContext,
+        user: User,
+    ): Promise<Measurement[]> => {
+        const { docs } = await payload.find({
+            collection: "health-measurements",
+            where: { user: { equals: user.id } },
+            sort: "-measuredAt",
+            pagination: false,
+            depth: 0,
+            overrideAccess: true,
+            req,
+        });
+
+        return docs.map((doc): Measurement => ({
+            id: doc.id,
+            measuredAt: doc.measuredAt,
+            height: doc.height ?? null,
+            weight: doc.weight ?? null,
+            bodyFatPercentage: doc.bodyFatPercentage ?? null,
+            muscleMass: doc.muscleMass ?? null,
+            bmi: doc.bmi ?? null,
+            visceralFat: doc.visceralFat ?? null,
+            boneMass: doc.boneMass ?? null,
+            bmr: doc.bmr ?? null,
+            metabolicAge: doc.metabolicAge ?? null,
+            bodyWaterPercentage: doc.bodyWaterPercentage ?? null,
+        }));
     },
 );

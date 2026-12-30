@@ -2,13 +2,16 @@ import { CirclePlus } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 
+import { inactiveTextKey } from "@/memberZone/inactiveText";
 import type { CreditOverview } from "@/memberZone/creditOverview";
+import { ME_PATH } from "@/memberZone/paths";
 import type {
     CreditAdjustmentDetail,
     CreditBalance,
 } from "@/utilities/credits";
 import { creditRefusal } from "@/utilities/bookingRules";
 import { cn } from "@/utilities/ui";
+import { InlineNotice } from "../InlineNotice";
 import { SegmentBar } from "../SegmentBar";
 import { linkClasses } from "../styles";
 
@@ -56,18 +59,6 @@ function AdjustmentLine({
             />
             <span className="min-w-0">{text}</span>
         </p>
-    );
-}
-
-function OutBox({ title, body }: { title: string; body: string }) {
-    return (
-        <div
-            data-theme="light"
-            className="flex flex-col gap-0.5 rounded-chip bg-sand px-3.5 py-3"
-        >
-            <p className="m-0 type-button text-ink">{title}</p>
-            <p className="m-0 type-app-meta text-text-body">{body}</p>
-        </div>
     );
 }
 
@@ -157,21 +148,6 @@ export function CreditsCard({ overview }: { overview: CreditOverview }) {
                   day: "numeric",
                   month: "short",
               });
-    };
-
-    const inactiveBody = (status: string | null) => {
-        switch (status) {
-            case "past_due":
-            case "unpaid":
-                return t("credits.inactivePayment");
-            case "paused":
-                return t("credits.inactivePaused");
-            case "incomplete":
-            case "incomplete_expired":
-                return t("credits.inactiveIncomplete");
-            default:
-                return t("credits.inactiveEnded");
-        }
     };
 
     return (
@@ -347,12 +323,12 @@ export function CreditsCard({ overview }: { overview: CreditOverview }) {
 
             {inactive && (
                 <div className="flex flex-col gap-2">
-                    <OutBox
+                    <InlineNotice
                         title={t("credits.inactiveTitle")}
-                        body={inactiveBody(inactive.subscriptionStatus)}
+                        body={t(inactiveTextKey(inactive.subscriptionStatus))}
                     />
                     <Link
-                        href="/dashboard/ik"
+                        href={ME_PATH}
                         className={linkClasses(
                             "inline-flex min-h-11 items-center self-start type-button max-md:hidden",
                         )}
@@ -375,7 +351,7 @@ export function CreditsCard({ overview }: { overview: CreditOverview }) {
                             : t("credits.ptOut");
 
                     return (
-                        <OutBox
+                        <InlineNotice
                             key={balance.creditType}
                             title={title}
                             body={t("credits.outText", {
@@ -394,7 +370,7 @@ export function CreditsCard({ overview }: { overview: CreditOverview }) {
                 </p>
                 {!inactive && (
                     <Link
-                        href="/dashboard/ik"
+                        href={ME_PATH}
                         className={linkClasses(
                             "inline-flex min-h-11 items-center self-start type-button max-md:hidden",
                         )}

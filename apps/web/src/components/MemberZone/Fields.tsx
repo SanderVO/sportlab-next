@@ -63,8 +63,18 @@ function FieldShell({
     );
 }
 
-const describedBy = (id: string, error?: string | null, hint?: string) =>
-    error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+const describedBy = (
+    id: string,
+    error?: string | null,
+    hint?: string,
+    unit?: string,
+) =>
+    [
+        unit ? `${id}-unit` : null,
+        error ? `${id}-error` : hint ? `${id}-hint` : null,
+    ]
+        .filter(Boolean)
+        .join(" ") || undefined;
 
 /** `.app-field` + `.app-input`: label above, 52px input, 16px text so iOS doesn't zoom. */
 export function TextField({
@@ -72,9 +82,13 @@ export function TextField({
     labelAside,
     error,
     hint,
+    unit,
     className,
     ...props
-}: InputProps) {
+}: InputProps & {
+    /** Inside the field, on the right (`.app-unit`), e.g. "kg". */
+    unit?: string;
+}) {
     const id = useId();
 
     return (
@@ -85,13 +99,23 @@ export function TextField({
             error={error}
             hint={hint}
         >
-            <input
-                id={id}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={describedBy(id, error, hint)}
-                className={cn(inputClasses, className)}
-                {...props}
-            />
+            <div className="relative">
+                <input
+                    id={id}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={describedBy(id, error, hint, unit)}
+                    className={cn(inputClasses, unit && "pr-12", className)}
+                    {...props}
+                />
+                {unit && (
+                    <span
+                        id={`${id}-unit`}
+                        className="pointer-events-none absolute top-3.5 right-4 type-app-input text-text-muted"
+                    >
+                        {unit}
+                    </span>
+                )}
+            </div>
         </FieldShell>
     );
 }

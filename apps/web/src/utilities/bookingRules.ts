@@ -27,7 +27,7 @@ export const MEMBER_BOOKABLE_TYPES = ["group", "semi_pt", "open_gym"] as const;
 export const isMemberBookable = (type: string | null | undefined): boolean =>
     MEMBER_BOOKABLE_TYPES.some((bookable) => bookable === type);
 
-const isPast = (date: string | null | undefined, now: Date): boolean =>
+export const isPast = (date: string | null | undefined, now: Date): boolean =>
     Boolean(date) && new Date(date as string).getTime() <= now.getTime();
 
 export type LessonRefusal =

@@ -1,4 +1,3 @@
-import { useTranslations } from "next-intl";
 import React from "react";
 
 import { cn } from "@/utilities/ui";
@@ -34,6 +33,7 @@ export function PageHeading({
  */
 export function Card({
     id,
+    eyebrow,
     title,
     aside,
     flush = false,
@@ -41,6 +41,8 @@ export function Card({
 }: {
     /** With a title, also links the section to it with aria-labelledby. */
     id?: string;
+    /** Above the title; `aside` is then centred against both lines. */
+    eyebrow?: string;
     title?: string;
     /** Right of the title, e.g. a link or a count. */
     aside?: React.ReactNode;
@@ -64,30 +66,31 @@ export function Card({
             )}
         >
             {(title || aside) && (
-                <div className="flex flex-wrap items-baseline justify-between gap-4">
+                <div
+                    className={cn(
+                        "flex flex-wrap justify-between gap-4",
+                        eyebrow ? "items-center" : "items-baseline",
+                    )}
+                >
                     {title && (
-                        <h2
-                            id={titleId}
-                            className="m-0 type-app-h2 text-text-strong"
-                        >
-                            {title}
-                        </h2>
+                        <div className="min-w-0">
+                            {eyebrow && (
+                                <p className="m-0 type-eyebrow text-text-eyebrow uppercase">
+                                    {eyebrow}
+                                </p>
+                            )}
+                            <h2
+                                id={titleId}
+                                className="m-0 type-app-h2 break-words text-text-strong"
+                            >
+                                {title}
+                            </h2>
+                        </div>
                     )}
                     {aside}
                 </div>
             )}
             {children}
         </section>
-    );
-}
-
-/** Placeholder for a section that isn't built yet. */
-export function ComingSoon({ children }: { children: React.ReactNode }) {
-    const t = useTranslations("common");
-
-    return (
-        <Card title={t("comingSoon")}>
-            <p className="m-0 type-web-small text-text-body">{children}</p>
-        </Card>
     );
 }

@@ -1,3 +1,4 @@
+import type { Subscription } from "@/payload-types";
 import { lockRow } from "@/utilities/lockRow";
 import type { Payload, PayloadRequest } from "payload";
 import {
@@ -26,6 +27,9 @@ export const FREE_CANCELLATION_MS = 5 * 60 * 1000;
 export const CREDIT_GIVING_STATUSES = ["active", "trialing"] as const;
 
 const SPOT_STATUSES = ["assigned", "started", "completed"];
+
+/** Enrollments that can use a credit: `isCreditUsed` decides about the cancelled ones. */
+export const CREDIT_USING_STATUSES = [...SPOT_STATUSES, "cancelled"];
 
 export const lessonTypesForCredit = (creditType: CreditType): LessonType[] =>
     creditType === "group" ? ["group"] : ["pt", "semi_pt"];
@@ -106,8 +110,48 @@ export const lockMemberCredits = async (
     await lockRow(context, "users", userId);
 };
 
+/** The member's subscriptions, newest first, with their plan and price. */
+export const findSubscriptions = async (
+    { payload, req }: Context,
+    userId: number,
+): Promise<Subscription[]> => {
+    const { docs } = await payload.find({
+        collection: "subscriptions",
+        where: { user: { equals: userId } },
+        sort: "-createdAt",
+        limit: 20,
+        depth: 1,
+        overrideAccess: true,
+        req: asRequest(req),
+    });
+
+    return docs;
+};
+
+/** The subscription that counts: the most recent one that gives credits, else the most recent one. */
+export const pickSubscription = (
+    subscriptions: Subscription[],
+): {
+    giving: Subscription | null;
+    subscription: Subscription | null;
+    access: SubscriptionAccess;
+} => {
+    const giving =
+        subscriptions.find(({ status }) => givesCredits(status)) ?? null;
+    const subscription = giving ?? subscriptions[0] ?? null;
+
+    return {
+        giving,
+        subscription,
+        access: giving ? "active" : subscription ? "inactive" : "none",
+    };
+};
+
 /** The plan credits for a type, from a populated subscription plan. */
-const planCreditsFor = (plan: unknown, creditType: CreditType): number => {
+export const planCreditsFor = (
+    plan: unknown,
+    creditType: CreditType,
+): number => {
     if (!plan || typeof plan !== "object") return 0;
 
     const record = plan as {
@@ -140,25 +184,11 @@ export const getCreditBalance = async (
     const endIso = period.end.toISOString();
     const request = asRequest(req);
 
-    // Subscription: the most recent one that gives credits, else the most recent one at all.
-    const subscriptions = await payload.find({
-        collection: "subscriptions",
-        where: { user: { equals: userId } },
-        sort: "-createdAt",
-        limit: 20,
-        depth: 1,
-        overrideAccess: true,
-        req: request,
-    });
-    const giving = subscriptions.docs.find((subscription) =>
-        givesCredits(subscription.status),
-    );
-    const latest = giving ?? subscriptions.docs[0];
-    const access: SubscriptionAccess = giving
-        ? "active"
-        : latest
-          ? "inactive"
-          : "none";
+    const {
+        giving,
+        subscription: latest,
+        access,
+    } = pickSubscription(await findSubscriptions({ payload, req }, userId));
     const planCredits = giving ? planCreditsFor(giving.plan, creditType) : 0;
 
     // Credit adjustments of this period and type (periodStart is the first moment of the period).
@@ -228,7 +258,7 @@ export const getCreditBalance = async (
                 and: [
                     { user: { equals: userId } },
                     { lesson: { in: [...lessonStarts.keys()] } },
-                    { status: { in: [...SPOT_STATUSES, "cancelled"] } },
+                    { status: { in: CREDIT_USING_STATUSES } },
                     ...(excludeEnrollmentId
                         ? [{ id: { not_equals: excludeEnrollmentId } }]
                         : []),
