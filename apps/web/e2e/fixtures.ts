@@ -92,5 +92,13 @@ export const cookieSecondsLeft = (expires: number) =>
 export const greeting = (firstName: string) =>
     new RegExp(`^Goede(morgen|middag|navond), ${firstName}\\.$`);
 
-export const englishGreeting = (firstName: string) =>
-    new RegExp(`^Good (morning|afternoon|evening), ${firstName}\\.$`);
+/** The Overzicht heading of anyone: the greeting, or the welcome for a member without any data. */
+export const overviewHeading = (firstName: string) =>
+    new RegExp(
+        `^(Goede(morgen|middag|navond), ${firstName}|Welkom bij Sportlab, ${firstName})\\.$`,
+    );
+
+export const englishOverviewHeading = (firstName: string) =>
+    new RegExp(
+        `^(Good (morning|afternoon|evening), ${firstName}|Welcome to Sportlab, ${firstName})\\.$`,
+    );

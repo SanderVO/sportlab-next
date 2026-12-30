@@ -3,8 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import {
     E2E_PASSWORD,
     USERS,
-    englishGreeting,
-    greeting,
+    englishOverviewHeading,
+    overviewHeading,
     loginViaForm,
 } from "./fixtures";
 
@@ -75,7 +75,9 @@ test.describe("Language", () => {
         }) => {
             const user = USERS[role];
             await loginViaForm(page, user.email);
-            await expect(heading(page)).toHaveText(greeting(user.firstName));
+            await expect(heading(page)).toHaveText(
+                overviewHeading(user.firstName),
+            );
             await page.goto("/dashboard/ik");
 
             try {
@@ -89,7 +91,7 @@ test.describe("Language", () => {
                 await context.clearCookies({ name: "sportlab-language" });
                 await page.goto("/dashboard");
                 await expect(heading(page)).toHaveText(
-                    englishGreeting(user.firstName),
+                    englishOverviewHeading(user.firstName),
                 );
                 await expect(
                     page.getByText(/^[A-Z][a-z]+ \d{1,2} [A-Z][a-z]+$/),
@@ -130,7 +132,9 @@ test.describe("Language", () => {
                 password: "Password",
                 submit: "Log in",
             });
-            await expect(heading(page)).toHaveText(englishGreeting(firstName));
+            await expect(heading(page)).toHaveText(
+                englishOverviewHeading(firstName),
+            );
 
             // Another device, nothing chosen: a Dutch login screen, then the account's English.
             await context.clearCookies();
@@ -141,7 +145,9 @@ test.describe("Language", () => {
                 password: "Wachtwoord",
                 submit: "Inloggen",
             });
-            await expect(heading(page)).toHaveText(englishGreeting(firstName));
+            await expect(heading(page)).toHaveText(
+                englishOverviewHeading(firstName),
+            );
         } finally {
             await page.goto("/dashboard/ik");
             await switchTo(page, "Nederlands");

@@ -4,7 +4,7 @@ import {
     CREDENTIALS_ERROR,
     E2E_PASSWORD,
     USERS,
-    englishGreeting,
+    englishOverviewHeading,
     loginViaForm,
     readState,
 } from "./fixtures";
@@ -209,7 +209,7 @@ test.describe("Nieuw wachtwoord (/reset-password)", () => {
 
             await expect(page).toHaveURL(/\/dashboard$/);
             await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-                englishGreeting(USERS.reset.firstName),
+                englishOverviewHeading(USERS.reset.firstName),
             );
         });
 

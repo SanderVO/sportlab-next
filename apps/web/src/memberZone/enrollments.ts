@@ -4,6 +4,8 @@
  * reads without options are cached per request, so a layout and a page that both need one run it
  * once (`cache` compares arguments by reference, so an options object would never hit).
  */
+import { rolesOf } from "@/access/rolesOf";
+import { RolesEnum } from "@/collections/Users/roles";
 import {
     asMedia,
     buildMemberLessons,
@@ -284,12 +286,17 @@ const loggedOf = (
 
 /**
  * The lessons the member was in, once they were over and weren't cancelled by the gym: newest
- * first, 5 at a time, sorted and paged in the database. `page` is 1-based.
+ * first, 5 at a time unless `limit` says otherwise, sorted and paged in the database. `page` is
+ * 1-based. `followedOnly` leaves out the cancelled and missed ones, for the logbook.
  */
 export const getPastEnrollments = async (
     context: MemberZoneContext,
     user: User,
-    { page = 1 }: { page?: number } = {},
+    {
+        page = 1,
+        limit = PAST_PAGE_SIZE,
+        followedOnly = false,
+    }: { page?: number; limit?: number; followedOnly?: boolean } = {},
 ): Promise<{ items: PastEnrollment[]; hasMore: boolean }> => {
     const { payload, req } = context;
     const nowIso = new Date().toISOString();
@@ -330,8 +337,12 @@ export const getPastEnrollments = async (
         cancelledAt?: string | null;
     }>) {
         const lessonId = toId(enrollment.lesson);
+        const isLeftOut =
+            followedOnly &&
+            (enrollment.status === "cancelled" ||
+                enrollment.attendance === "absent");
 
-        if (lessonId !== undefined) {
+        if (lessonId !== undefined && !isLeftOut) {
             myEnrollments.set(lessonId, enrollment);
         }
     }
@@ -350,7 +361,7 @@ export const getPastEnrollments = async (
             ],
         },
         sort: "-startDate",
-        limit: PAST_PAGE_SIZE,
+        limit,
         page: Math.max(1, page),
         depth: 2,
         select: memberLessonSelect as SelectType,
@@ -413,11 +424,21 @@ export const getPastEnrollments = async (
 
 /**
  * Whether the member is brand new: without a booking (cancelled ones don't count), a program
- * and a health measurement. The Overzicht shows them the new-member hero instead.
+ * and a health measurement. The Overzicht shows them the new-member hero instead. Never for
+ * coaches and admins: the first steps are not for them.
  */
 export const isNewMember = cache(
     async (context: MemberZoneContext, user: User): Promise<boolean> => {
         const { payload, req } = context;
+        const roles = rolesOf(user);
+
+        if (
+            roles.includes(RolesEnum.ADMIN) ||
+            roles.includes(RolesEnum.COACH)
+        ) {
+            return false;
+        }
+
         const [enrollments, programs, measurements] = await Promise.all([
             payload.count({
                 collection: "lesson-enrollments",

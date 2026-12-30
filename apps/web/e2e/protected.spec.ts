@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
     USERS,
     authCookie,
-    greeting,
+    overviewHeading,
     loginViaApi,
     loginViaForm,
 } from "./fixtures";
@@ -137,7 +137,7 @@ test.describe("Member zone on a phone (360px)", () => {
         await page.goto("/dashboard");
 
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-            greeting(USERS.member.firstName),
+            overviewHeading(USERS.member.firstName),
         );
         await expect(
             page.getByRole("link", { name: "Les boeken" }),

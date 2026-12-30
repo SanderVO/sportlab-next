@@ -4,7 +4,7 @@ import {
     CREDENTIALS_ERROR,
     E2E_PASSWORD,
     USERS,
-    greeting,
+    overviewHeading,
     loginViaApi,
     loginViaForm,
 } from "./fixtures";
@@ -39,7 +39,7 @@ test.describe("Login", () => {
 
         await expect(page).toHaveURL(/\/dashboard$/);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-            greeting(USERS.member.firstName),
+            overviewHeading(USERS.member.firstName),
         );
     });
 
@@ -60,7 +60,7 @@ test.describe("Login", () => {
 
             await expect(page).toHaveURL(/\/dashboard$/);
             await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-                greeting(user.firstName),
+                overviewHeading(user.firstName),
             );
             await context.close();
         }

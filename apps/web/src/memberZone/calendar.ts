@@ -35,6 +35,17 @@ export const dayKey = (date: Date): string => {
 };
 
 /** Whether two moments are on the same Amsterdam calendar day. */
+/** How many calendar days `to` is after `from`, by the gym's calendar: tomorrow is 1. */
+export const daysBetween = (from: Date, to: Date): number => {
+    const dayNumber = (date: Date): number => {
+        const { year, month, day } = partsInTimeZone(date);
+
+        return Date.UTC(year, month - 1, day) / MS_PER_DAY;
+    };
+
+    return dayNumber(to) - dayNumber(from);
+};
+
 export const isSameDay = (a: Date, b: Date): boolean => dayKey(a) === dayKey(b);
 
 /** The part of the day a lesson falls in: before noon, before six, evening. */
